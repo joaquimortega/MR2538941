@@ -188,14 +188,11 @@ theorem proposition2_10 (Cd : ℝ≥0) :
   obtain ⟨P₀, hP₀, hpeak⟩ := appendix_peak Cd 2
   obtain ⟨C, hC, hsq⟩ := norm_kernel_sq_le Cd
   set I := max 1 (∫ u : ℂ, (1 + ‖u‖) ^ (-4 : ℝ))
-  have : 0 < I := zero_lt_one.trans_le (le_max_left _ _)
   refine ⟨max C (P₀ ^ 2 * I), lt_max_of_lt_left hC, fun φ μ hφ hd K hK z ↦ ?_⟩
   have hρ := (hφ.isDoublingMeasure hd).massRadius_pos z
   set ρ := massRadius μ z with hρdef
   have hE : Real.exp (2 * φ z) * Real.exp (-2 * φ z) = 1 := by
     rw [← Real.exp_add, show 2 * φ z + -2 * φ z = 0 by ring, Real.exp_zero]
-  have := Real.exp_pos (2 * φ z)
-  have := Real.exp_pos (-2 * φ z)
   have hX : 0 < Real.exp (2 * φ z) / ρ ^ 2 := by positivity
   -- the lower bound, with the peak function
   obtain ⟨P, hPd, hP1, hPb⟩ := hpeak φ μ hφ hd z
@@ -308,7 +305,6 @@ theorem proposition2_11_lower (Cd : ℝ≥0) :
   have hB0 : 0 < B := Real.sqrt_pos.2 (mul_pos hM hC)
   set ε := C⁻¹ / (2 * B) with hε
   obtain ⟨δ, hδ, hosc⟩ := oscillation_small Cd 1 one_pos ε (by positivity)
-  have : 0 < A := zero_lt_one.trans_le hA
   refine ⟨min δ 1, C⁻¹ / (2 * A), lt_min hδ one_pos, by positivity,
     fun φ μ hφ hd K hK z ζ hzζ ↦ ?_⟩
   have hμ := hφ.isDoublingMeasure hd
@@ -346,7 +342,6 @@ theorem proposition2_11_lower (Cd : ℝ≥0) :
   have h1 := (hosc φ μ hφ hd 2 one_le_two f z hfd.differentiableOn ζ hdist).trans
     (mul_le_mul_right hN _)
   rw [← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
-  have : 0 < Real.exp (φ z) / ρ ^ 2 := by positivity
   have h2 : ε * (B * (Real.exp (φ z) / ρ ^ 2)) = C⁻¹ / 2 * (Real.exp (φ z) / ρ ^ 2) := by
     rw [hε]
     field_simp
