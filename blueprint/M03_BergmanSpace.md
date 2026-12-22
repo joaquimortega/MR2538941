@@ -25,3 +25,11 @@ Otherwise `h ∈ F²_φ`, `u ⊥ h`, `‖v‖² = ‖u‖²+‖h‖² ≥ ‖u�
 **ae_eq.** `u - v = h` a.e., `h ∈ F²_φ`, `h ⊥ h`. **isCanonicalSolution_sub_bergmanProj.** From the characterization and the two properties of `P`.
 
 Measurability: `eLpNorm` is `∞` for functions that are not a.e. strongly measurable, so the passage between `eLpNorm … 2` and `∫‖·‖²` needs `AEStronglyMeasurable` (entire functions; locally integrable solutions). The same in M05.
+
+## Implementation notes
+The results are proved in `WeightedFock/BergmanSpace.lean`.
+* `norm_sq_le` has no continuity hypothesis, so it applies the Cauchy-Schwarz inequality to `f e^{-φ}` and `K_z e^{-φ}` in `L²(dm)`.
+* In `isCanonicalSolution_iff` (⇒) the orthogonal projection of `u` onto `F²_φ` is taken directly in the Hilbert space, so no Bergman kernel is needed.
+* Helpers: `IsBergmanKernel.bergmanProj_eq_representative` (`P g` is the holomorphic representative of the projection), `MemFock.toLp_mem_weightedBergmanSpace`, `norm_mul_ofReal_exp_sq`.
+* SIMPLIFICATION: uniqueness of the kernel also follows from the argument of `conj_symm` applied to two kernels `K`, `K'` (`K' z ζ = conj (K ζ z) = K z ζ`), without integrability or continuity.
+  The written proof (`∫ |K_z - K'_z|² e^{-2φ} = 0`) is the one formalized.
