@@ -9,3 +9,11 @@ Take `ε₀ < min(1, δ)` with `2ε₀B² ≤ κ`, `4A²ε₀² ≤ κ`. (Paper:
 
 **lemma3_3.** `lemma3_2` with `κ = (max A 1)⁻¹/8` (`1 ≤ A` is known only after a regularization is given; then `max A 1 = A`): `Δψ = 4∂∂̄ψ ≤ (A⁻¹/2)ρ⁻² ≤ ½ΔΦ`. `ϱ = Φ-ψ` is `C²`, `½ΔΦ ≤ Δϱ ≤ ΔΦ`. `ν = densityMeasure(Δϱ)`; `isSubharmonicWeight_of_contDiffOn`; `½μ' ≤ ν ≤ μ'` with `μ' = densityMeasure(ΔΦ)`, so
 `ν(D(z,2r)) ≤ μ'(D(z,2r)) ≤ Cd'μ'(D(z,r)) ≤ 2Cd'ν(D(z,r))`; `ν ≠ 0`. (`Measure.restrict_univ` after `isSubharmonicWeight_of_contDiffOn`.) `massRadius_antitone_measure` (the ball of mass `≥ 1` comes from `IsDoublingMeasure.one_le_measure_ball_iff`, `massRadius_pos` for `ν` and for `½μ'`): `ρ_{μ'} ≤ ρ_ν ≤ ρ_{μ'/2}` and `ρ_{μ'/2} ≤ Bρ_{μ'}` (`massRadius_smul_comparison Cd' (1/2)`); combine with the fields `massRadius_le`, `le_massRadius`.
+
+## Implementation notes
+
+* `lemma3_2`: the two cases (`D(w)` meets `D²(ζ)` or not) are replaced by `|w-ζ| < ρ(w)+2ρ₀` or not;
+  only this inequality is used in either case. The constant `ε₀` is also taken `≤ 1/2`, which gives
+  `ε₀ < 1` and `s ≤ 2`.
+* NOTEBOOK: in Case 2 of the proof of Lemma 3.2 the paper writes `D(0,ρ(ζ))` where `D(ζ,ρ(ζ))` is
+  meant (typo).

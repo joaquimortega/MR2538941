@@ -12,15 +12,6 @@ public import WeightedFock.Regularization
 # The function `ψ` (Lemmas 3.1, 3.2 and 3.3)
 
 `Δ` in the paper is here `∂∂̄ = ddbar`, one quarter of the standard Laplacian.
-
-## Implementation notes
-
-* `lemma3_2`: the two cases of the paper (`D(w)` meets `D²(ζ)` or not) are replaced by
-  `|w - ζ| < ρ(w) + 2 ρ(ζ)` or not; only this inequality is used in either case.
-* `lemma3_3`: the constant `κ` of `lemma3_2` is chosen with `max A 1`, since `1 ≤ A` is known only
-  once a regularization is given.
-* NOTEBOOK: in Case 2 of the proof of Lemma 3.2 the paper writes `D(0, ρ(ζ))` where
-  `D(ζ, ρ(ζ))` is meant (typo).
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
