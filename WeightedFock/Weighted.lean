@@ -35,13 +35,14 @@ constant. -/
 theorem proposition1_4_bounded (Cd : ℝ≥0) :
     ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ Cd →
       ∃ T : Lp ℂ 2 (rhoFockMeasure φ μ) →L[ℂ] Lp ℂ 2 (fockMeasure φ),
-        ‖T‖ ≤ C ∧ ∀ f, IsCanonicalSolution φ f (T f) := by
+        ‖T‖ ≤ C ∧ ∀ f : Lp ℂ 2 (rhoFockMeasure φ μ), IsCanonicalSolution φ f (T f) := by
   sorry
 
 /-- **Proposition 1.4**, third part: this operator is never compact. -/
 theorem proposition1_4_not_compact (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight φ μ)
     (T : Lp ℂ 2 (rhoFockMeasure φ μ) →L[ℂ] Lp ℂ 2 (fockMeasure φ))
-    (hT : ∀ f, IsCanonicalSolution φ f (T f)) : ¬ IsCompactOperator T := by
+    (hT : ∀ f : Lp ℂ 2 (rhoFockMeasure φ μ), IsCanonicalSolution φ f (T f)) : ¬ IsCompactOperator T
+      := by
   sorry
 
 end WeightedFock

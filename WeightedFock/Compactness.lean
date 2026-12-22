@@ -22,7 +22,8 @@ namespace WeightedFock
 /-- If the canonical solution operator is bounded on `L²(e^{-2φ})` then `ρ` is bounded. -/
 theorem massRadius_bounded_of_bounded {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
     (T : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ))
-    (hT : ∀ f, IsCanonicalSolution φ f (T f)) : ∃ B : ℝ, ∀ z, massRadius μ z ≤ B := by
+    (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) : ∃ B : ℝ, ∀ z, massRadius μ
+      z ≤ B := by
   sorry
 
 /-- If `ρ` is bounded, a kernel with the estimates of Theorem 1.2 defines a bounded operator on
@@ -46,14 +47,15 @@ theorem isCompactOperator_of_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
 /-- The canonical solution operator is bounded on `L²(e^{-2φ})` if and only if `ρ` is bounded. -/
 theorem bounded_canonicalOperator_iff (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight φ μ) :
     (∃ T : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ),
-        ∀ f, IsCanonicalSolution φ f (T f)) ↔ ∃ B : ℝ, ∀ z, massRadius μ z ≤ B := by
+        ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) ↔ ∃ B : ℝ, ∀ z, massRadius μ z
+          ≤ B := by
   sorry
 
 /-- **Theorem 1.3.**  The canonical solution operator is a bounded compact operator from
 `L²(e^{-2φ})` to itself if and only if `ρ(z) → 0` when `|z| → ∞`. -/
 theorem theorem1_3 (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight φ μ) :
     (∃ T : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ),
-        IsCompactOperator T ∧ ∀ f, IsCanonicalSolution φ f (T f)) ↔
+        IsCompactOperator T ∧ ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) ↔
       Tendsto (massRadius μ) (cocompact ℂ) (𝓝 0) := by
   sorry
 

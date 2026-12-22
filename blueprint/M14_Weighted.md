@@ -1,0 +1,8 @@
+# M14 Weighted (Proposition 1.4)
+**proposition1_4.** `C = A` of `eLpNorm_kernelOp_le` for the canonical kernel. If the right hand side is `∞` nothing to prove (`C > 0`). Otherwise `fe^{-φ}ρ ∈ L^p` (`f` is a.e. measurable, being locally integrable), `f` is admissible, and there is a solution in `L²(e^{-2φ})`, namely `u`. By `theorem1_2`-type
+`isCanonicalSolution_kernelOp_of_exists` and uniqueness, `u = kernelOp φ C_φ f` a.e.; `eLpNorm_kernelOp_le`.
+
+**proposition1_4_bounded.** `T f = [kernelOp φ C_φ f]`, `eLpNorm_kernelOp_le` with `p=2` and `isCanonicalSolution_kernelOp`; the norm of `Lp ℂ 2 (rhoFockMeasure φ μ)` is `‖fe^{-φ}ρ‖₂`.
+
+**proposition1_4_not_compact.** `f_w = k_w/ρ(w)`. `‖f_w‖² = ρ(w)⁻²∫|k_w|²e^{-2φ}ρ² dm ≤ Cρ(w)⁻²∫ρ(z)²e^{-2d^ε}dσ ≤ C'` (`norm_normKernel_le`; `massRadius_rpow_mul_exp_le`, `s=2`; `lemma2_7`, `k=0`). (The paper has the weight `ρ` instead of `ρ²`; NOTEBOOK.) `T f_w = u_w/ρ(w)` a.e. Let `w_n = n` and pass to a subsequence as in M13
+with `η = C⁻²/2`: `‖Tf_{w_i}-Tf_{w_j}‖² ≥ 2C⁻²-2η = C⁻²`. So `T f_{w_n}` has no convergent subsequence although `f_{w_n}` is bounded. (Disjoint discs `D(z_j)`, as in the paper, are not enough: the distance must be large compared with `ρ`; NOTEBOOK.)

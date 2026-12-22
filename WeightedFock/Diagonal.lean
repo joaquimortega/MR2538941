@@ -7,7 +7,6 @@ module
 
 public import WeightedFock.BergmanSpace
 public import MarcoMassanedaOrtega.Local
-public import MarcoMassanedaOrtega.Appendix
 
 /-!
 # Estimates of the Bergman kernel near the diagonal (Lemma 2.8, Propositions 2.10 and 2.11)

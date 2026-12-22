@@ -79,13 +79,21 @@ theorem exists_exp_neg_mul_rpow_le {ε ε' c : ℝ} (hε' : 0 < ε') (h : ε' < 
     ∃ C : ℝ, 0 < C ∧ ∀ d : ℝ, 0 ≤ d → Real.exp (-(c * d ^ ε)) ≤ C * Real.exp (-d ^ ε') := by
   sorry
 
-/-- The integrals in each variable of a solution kernel, weighted for data with `f e^{-φ} ρ ∈ L^p`:
-the two hypotheses of Schur's test. -/
+/-- The estimate of Theorem 1.2 holds also with a smaller exponent. -/
+theorem HasKernelBound.mono {μ : Measure ℂ} {C C' ε ε' : ℝ} {G : ℂ → ℂ → ℂ} (hC : 0 ≤ C)
+    (h : HasKernelBound μ C ε G) (hε' : 0 < ε') (hε : ε' ≤ ε) (hC' : Real.exp 1 * C ≤ C') :
+    HasKernelBound μ C' ε' G := by
+  sorry
+
+/-- The integrals in each variable of a solution kernel, divided by `ρ(z)` or by `ρ(ζ)`: the
+hypotheses of Schur's test. -/
 theorem lintegral_kernel_le (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) :
     ∃ A : ℝ, 0 < A ∧ ∀ μ : Measure ℂ, IsDoublingMeasure μ Cd → ∀ G : ℂ → ℂ → ℂ,
       HasKernelBound μ C ε G →
-        (∀ z, ∫⁻ ζ, ENNReal.ofReal (‖G z ζ‖ / massRadius μ ζ) ≤ ENNReal.ofReal A) ∧
-          ∀ ζ, ∫⁻ z, ENNReal.ofReal (‖G z ζ‖ / massRadius μ ζ) ≤ ENNReal.ofReal A := by
+        (∀ z, ∫⁻ ζ, ENNReal.ofReal (‖G z ζ‖ / min (massRadius μ z) (massRadius μ ζ)) ≤
+          ENNReal.ofReal A) ∧
+          ∀ ζ, ∫⁻ z, ENNReal.ofReal (‖G z ζ‖ / min (massRadius μ z) (massRadius μ ζ)) ≤
+            ENNReal.ofReal A := by
   sorry
 
 /-- **The `L^p` estimate for the solution kernels**, `1 ≤ p ≤ ∞`:

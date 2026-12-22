@@ -1,0 +1,18 @@
+# M13 Compactness (Theorem 1.3)
+`ν = fockMeasure φ`; `ν` and `m` have the same null sets; `Lp ℂ 2 ν` is `{f : fe^{-φ} ∈ L²(m)}` with the same norm (dictionary of M03).
+**massRadius_bounded_of_bounded.** `f_w = [k_w] ∈ L²(ν)`, `‖f_w‖ = 1`. `T f_w` is canonical for `f_w = k_w` a.e. (`IsWeakDbarSol.congr_ae`), so `T f_w = u_w` a.e.; `C⁻¹ρ(w) ≤ ‖u_w‖ ≤ ‖T‖`.
+
+**exists_clm_kernelOp.** `eLpNorm_kernelOp_le` with `p=2`: `‖kernelOp φ G f‖ ≤ A‖fe^{-φ}ρ‖₂ ≤ AB‖f‖`. Linear a.e. by `integrable_kernelOp`. `LinearMap.mkContinuous`.
+
+**isCompactOperator_of_kernelOp.** `ρ` is continuous and tends to `0`, so `ρ ≤ B`. For `0<δ≤δ₀`, `R>0` let `H = χ_{|z|<R}χ_{d(z,ζ)>δ}G`, `G₁ = χ_{d≤δ}G`, `G₂ = χ_{|z|≥R}χ_{d>δ}G`: `G = H+G₁+G₂`.
+*`H` is Hilbert-Schmidt.* The operator with kernel `H` on `L²(ν)` is `integralOperatorL2` of `h(z,ζ) = e^{φ(z)+φ(ζ)}H(z,ζ)`: `∫h f dν = ∫e^{φ(z)-φ(ζ)}Hf dm`. `∬|h|²dνdν = ∬|H|²dmdm`. If `d(z,ζ) > δ` then `|z-ζ| ≥ c_δρ(z)` (`lemma2_6_near`), so `|G|² ≤ C_δρ(z)⁻²e^{-d^ε}` and
+`∫|H|²dm(ζ) ≤ C_δρ(z)⁻²∫ρ(ζ)²e^{-d^ε}dσ(ζ) ≤ C_δ` for `|z|<R`: finite. `integralOperatorL2_mem_finiteSubmodule_hilbertSchmidt` (Tau Ceti) and `isCompactOperator_of_schattenGauge_lt_top`-type results give compactness.
+*`G₁` is small.* If `d ≤ δ ≤ δ₀` then `|z-ζ| ≤ C₁δρ(z)` and `≤ C₁δρ(ζ)` (`phiDist_comm`; if `|z-ζ| > ρ(z)` then `d ≥ C⁻¹` by `lemma2_6_far` with `r = 1`). So `∫|G₁|dm(ζ) ≤ C·2πC₁δρ(z) ≤ C'δB`, and the same in `z`. Schur: norm `≤ C'δB`.
+*`G₂` is small.* Let `s_R = sup_{|z|≥R}ρ(z) → 0`. `∫|G₂(z,ζ)|dm(ζ) ≤ χ_{|z|≥R}ρ(z)∫|G|/ρ(z)dm(ζ) ≤ As_R`; `∫|G₂(z,ζ)|dm(z) ≤ s_R∫|G|/ρ(z)dm(z) ≤ As_R` (`lintegral_kernel_le`). Schur: norm `≤ As_R`.
+So `M` is a norm limit of compact operators (`isCompactOperator_of_tendsto`, or closedness). (The paper uses the bounds in `L¹` and `L^∞` and Marcinkiewicz: the same integrals; NOTEBOOK.)
+
+**bounded_canonicalOperator_iff.** (⇒) first theorem. (⇐) `exists_clm_kernelOp` for the canonical kernel; every `f ∈ L²(ν)` has `fe^{-φ}ρ ∈ L²` because `ρ ≤ B`; `isCanonicalSolution_kernelOp`.
+
+**theorem1_3.** (⇐) `ρ → 0`: `M` for the kernel `G` is bounded and compact; `N = M - PM`, `P` the orthogonal projection on `weightedBergmanSpace` as an operator of `L²(ν)`, is compact, and `Nf` is canonical by `isCanonicalSolution_sub_bergmanProj` (`Mf ∈ L²` solves the equation).
+(⇒) Let `T` be compact and suppose `ρ ↛ 0`: there are `c>0` and `w_n → ∞` with `ρ(w_n) ≥ c`. With the constant `C` of `eLpNorm_testSolution` let `η = C⁻²/2` and `R` of `norm_inner_testSolution_le`; pass to the subsequence of `exists_subseq_far`. `‖f_{w_n}‖ = 1`, so a subsequence of `T f_{w_n} = u_{w_n}` converges. But for `i ≠ j`
+`‖u_i-u_j‖² = ‖u_i‖²+‖u_j‖²-2Re⟨u_i,u_j⟩ ≥ C⁻²(ρ_i²+ρ_j²)-2ηρ_iρ_j ≥ (C⁻²-η)(ρ_i²+ρ_j²) ≥ C⁻²c²`, contradiction. (The sign of the last term is `+` in the paper; NOTEBOOK. Remark after the theorem: only the data `k_w`, holomorphic, are used.)
