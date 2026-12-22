@@ -34,6 +34,9 @@ open scoped ENNReal NNReal ComplexConjugate
 
 @[expose] public noncomputable section
 
+-- As in Mathlib: needed to find the instances on `ℂ →L[ℝ] ℂ →L[ℝ] ℝ`.
+set_option maxSynthPendingDepth 3
+
 namespace WeightedFock
 
 /-- The mean of `|x - u|^s` over the unit disc. -/
@@ -265,7 +268,8 @@ private theorem approx_powA {ε : ℝ} (hε : 0 < ε) :
       (∀ n : ℕ, LocallyIntegrable (powA ε (1 / ((n : ℝ) + 1))) volume) ∧
       ∀ R : ℝ, Tendsto (fun n : ℕ ↦ ∫ y in ball (0 : ℂ) R,
         ‖powA ε (1 / ((n : ℝ) + 1)) y - powA ε 0 y‖) atTop (𝓝 0) := by
-  refine locallyIntegrable_and_tendsto (q := ε) (by linarith) (fun _ ↦ 1) (fun R ↦ (R ^ 2 + 1) ^ (ε / 2))
+  refine locallyIntegrable_and_tendsto (q := ε) (by linarith) (fun _ ↦ 1)
+    (fun R ↦ (R ^ 2 + 1) ^ (ε / 2))
     (fun a ↦ ?_) (fun R a y hy hR ha ha1 ↦ norm_powA_le hy hR ha ha1)
     (fun y hy ↦ continuousAt_base_rpow hy _)
   exact (show Measurable (powA ε a) by unfold powA; fun_prop).aestronglyMeasurable
@@ -297,8 +301,8 @@ private theorem approx_powD2 {ε : ℝ} (hε : 0 < ε) :
   have h1 : Measurable fun y : ℂ ↦ ε * (‖y‖ ^ 2 + a) ^ (ε / 2 - 1) := by fun_prop
   have h2 : Measurable fun y : ℂ ↦ ε * (ε - 2) * (‖y‖ ^ 2 + a) ^ (ε / 2 - 2) := by fun_prop
   have h3 : Continuous fun y : ℂ ↦ (realInner y).smulRight (realInner y) :=
-    (ContinuousLinearMap.smulRightL ℝ ℂ (ℂ →L[ℝ] ℝ)).continuous₂.comp₂ realInner.continuous
-      realInner.continuous
+    isBoundedBilinearMap_smulRight.continuous.comp
+      (realInner.continuous.prodMk realInner.continuous)
   unfold powD2
   exact AEStronglyMeasurable.add (h1.aestronglyMeasurable.smul_const realInner)
     (h2.aestronglyMeasurable.smul h3.aestronglyMeasurable)
@@ -324,7 +328,7 @@ private theorem hasFDerivAt_avgPow {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     (fun n ↦ contDiff_powA ε (by positivity)) h0 h0' hlim
     (fun R ↦ (hlim' R).congr fun n ↦ by rw [fderiv_powA ε (by positivity)])
   rw [avgPow_eq_powA]
-  exact (h.1 x).const_mul _
+  exact (h.1 x).const_mul Real.pi⁻¹
 
 private theorem hasFDerivAt_setIntegral_powD {ε : ℝ} (hε : 0 < ε) :
     (∀ x, HasFDerivAt (fun x ↦ ∫ u in ball (0 : ℂ) 1, powD ε 0 (x - u))
@@ -345,7 +349,7 @@ private theorem hasFDerivAt_fderiv_avgPow {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     HasFDerivAt (fderiv ℝ (avgPow ε))
       (Real.pi⁻¹ • ∫ u in ball (0 : ℂ) 1, powD2 ε 0 (x - u)) x := by
   rw [fderiv_avgPow hε]
-  exact ((hasFDerivAt_setIntegral_powD hε).1 x).const_smul _
+  exact ((hasFDerivAt_setIntegral_powD hε).1 x).const_smul Real.pi⁻¹
 
 /-- The mean of `|x - u|^ε` is of class `C²`. -/
 theorem contDiff_avgPow {ε : ℝ} (hε : 0 < ε) : ContDiff ℝ 2 (avgPow ε) := by
@@ -353,7 +357,7 @@ theorem contDiff_avgPow {ε : ℝ} (hε : 0 < ε) : ContDiff ℝ 2 (avgPow ε) :
   have h1 : ContDiff ℝ 1 (fderiv ℝ (avgPow ε)) := by
     refine contDiff_one_iff_fderiv.2 ⟨fun x ↦ (h2 x).differentiableAt, ?_⟩
     rw [funext fun x ↦ (h2 x).fderiv]
-    exact (hasFDerivAt_setIntegral_powD hε).2.const_smul _
+    exact (hasFDerivAt_setIntegral_powD hε).2.const_smul Real.pi⁻¹
   rw [show (2 : WithTop ℕ∞) = 1 + 1 from rfl, contDiff_succ_iff_fderiv]
   exact ⟨fun x ↦ (hasFDerivAt_avgPow hε x).differentiableAt, by simp, h1⟩
 
@@ -538,7 +542,7 @@ theorem rpow_le_avgPow {ε : ℝ} (hε : 0 < ε) (x : ℂ) : ‖x‖ ^ ε ≤ av
   have hmvi : ∀ n : ℕ, powA ε (1 / ((n : ℝ) + 1)) x ≤
       Real.pi⁻¹ * ∫ u in ball (0 : ℂ) 1, powA ε (1 / ((n : ℝ) + 1)) (x - u) := by
     intro n
-    set a : ℝ := 1 / ((n : ℝ) + 1) with ha
+    set a : ℝ := 1 / ((n : ℝ) + 1)
     have ha0 : 0 < a := by positivity
     have hsm : ContDiff ℝ 2 (powA ε a) := contDiff_powA ε ha0
     have hΔ : ∀ y : ℂ, 0 ≤ Laplacian.laplacian (powA ε a) y := by
