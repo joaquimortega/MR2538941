@@ -38,8 +38,6 @@ def massRadius (μ : Measure X) (x : X) : ℝ :=
 
 end Pseudo
 
-variable {X : Type*} [MetricSpace X] [BallGeometry X] [MeasurableSpace X]
-
 end AnalysisToolkit
 
 end
@@ -277,7 +275,6 @@ namespace WeightedFock
 
 variable {φ : ℂ → ℝ} {K : ℂ → ℂ → ℂ}
 
-open TauCeti.WeightedBergmanSpace
 
 /-- **The Bergman kernel exists and is unique.** -/
 theorem existsUnique_isBergmanKernel (hφ : Continuous φ) : ∃! K, IsBergmanKernel φ K := by

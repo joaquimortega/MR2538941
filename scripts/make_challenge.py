@@ -100,6 +100,11 @@ def skeleton(mod, keep, decls, sorry=()):
     empty = re.compile(r"^section( \S+)?\n(?:\n|(?:open|variable|universe)\b[^\n]*\n(?:  [^\n]*\n)*)*end\1\n", re.M)
     while empty.search(text):
         text = empty.sub("", text)
+    # Drop the commands after the last declaration: nothing uses them, and they can mention names of the
+    # libraries that are not copied.
+    tail = re.compile(r"(?:open|variable|universe)\b[^\n]*\n(?:  [^\n]*\n)*(?=\n*(?:end\b[^\n]*\n*)*\Z)", re.M)
+    while (m := re.search(r"^" + tail.pattern, text, re.M)):
+        text = text[:m.start()] + text[m.end():]
     text += "".join(f"\nend {x}".rstrip() + "\n" for x in reversed(opened))
     return f"{RESET % mod}\n\nsection\n\n{text}\nend\n"
 

@@ -1,0 +1,31 @@
+Resolving dependencies
+Building WeightedFockChallenge
+✖ [18399/18401] Building WeightedFockChallenge (4.4s)
+trace: .> LEAN_PATH=/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/Cli/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/batteries/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/Qq/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/aesop/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/proofwidgets/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/importGraph/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/LeanSearchClient/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/plausible/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/mathlib/.lake/build/lib/lean:/data/lean/lean-packages/v4.37.0-rc2-mathlib-a7bad5ae-tauceti-b1f62893/TauCeti/.lake/build/lib/lean:/data/lean/papers-lean/toolkit-releases/v0.2.0/.lake/build/lib/lean:/data/lean/papers-lean/wt-MR2538941/lead/.lake/build/lib/lean /data/lean/elan/toolchains/leanprover--lean4---v4.37.0-rc2/bin/lean /data/lean/papers-lean/wt-MR2538941/lead/WeightedFockChallenge.lean -o /data/lean/papers-lean/wt-MR2538941/lead/.lake/build/lib/lean/WeightedFockChallenge.olean -i /data/lean/papers-lean/wt-MR2538941/lead/.lake/build/lib/lean/WeightedFockChallenge.ilean -c /data/lean/papers-lean/wt-MR2538941/lead/.lake/build/ir/WeightedFockChallenge.c --setup /data/lean/papers-lean/wt-MR2538941/lead/.lake/build/ir/WeightedFockChallenge.setup.json --json
+error: WeightedFockChallenge.lean:41:38: Unknown identifier `BallGeometry`
+
+Note: It is not possible to treat `BallGeometry` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: WeightedFockChallenge.lean:280:5: unknown namespace `TauCeti.WeightedBergmanSpace`
+warning: WeightedFockChallenge.lean:283:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:313:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:352:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:360:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:367:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:396:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:404:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:433:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:464:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:474:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:510:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:545:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:553:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:561:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:570:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:600:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:611:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:618:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:647:8: declaration uses `sorry`
+Some required targets logged failures:
+- WeightedFockChallenge
+error: build failed
+error: Child exited with 1
