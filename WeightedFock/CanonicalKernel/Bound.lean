@@ -59,20 +59,53 @@ theorem exists_lintegral_column_le (Cd : ℝ≥0) {ε c : ℝ} (hε : 0 < ε) (h
         rw [ENNReal.ofReal_mul hC₁.le]
         exact mul_le_mul_right ((h₂ μ hμ G₀ hG).2 ζ) _
 
-/-- The splitting of the exponentials in the composition of two kernels: if `D ≤ a + b` then one
-of `a`, `b` is at least `D / 2`. -/
-theorem exp_mul_exp_le_of_le_add {ε a b D : ℝ} (hε : 0 < ε) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hD : 0 ≤ D) (h : D ≤ a + b) :
+/-! ### The three regions of the composition estimate
+
+As in the paper, with `η = 1/2`, the integral over `ξ` of the composition `K G` is split into the
+regions (i) `d_φ(ξ, ζ) ≤ d_φ(z, ζ) / 2`, (ii) `d_φ(ξ, z) ≤ d_φ(z, ζ) / 2` and (iii) both
+distances larger.  In the next three statements `a = d_φ(ξ, z)`, `b = d_φ(ξ, ζ)` and
+`D = d_φ(z, ζ)`. -/
+
+/-- Region (i): `ξ` is close to `ζ`, hence far from `z`. -/
+theorem exp_mul_exp_le_of_near_right {ε a b D : ℝ} (hε : 0 < ε) (hb : 0 ≤ b) (hD : 0 ≤ D)
+    (h : D ≤ a + b) (hi : b ≤ D / 2) :
     Real.exp (-a ^ ε) * Real.exp (-(1 / 2 * b ^ ε)) ≤
       Real.exp (-(1 / 4 * (D / 2) ^ ε)) * Real.exp (-(1 / 4 * b ^ ε)) := by
   rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
-  have hae : 0 ≤ a ^ ε := Real.rpow_nonneg ha ε
+  have ha : (D / 2) ^ ε ≤ a ^ ε :=
+    Real.rpow_le_rpow (by positivity) (by linarith) hε.le
   have hbe : 0 ≤ b ^ ε := Real.rpow_nonneg hb ε
-  have hD2 : 0 ≤ D / 2 := by positivity
-  rcases le_total (D / 2) a with h1 | h1
-  · have := Real.rpow_le_rpow hD2 h1 hε.le
-    linarith
-  · have := Real.rpow_le_rpow hD2 (show D / 2 ≤ b by linarith) hε.le
-    linarith
+  have hDe : 0 ≤ (D / 2) ^ ε := Real.rpow_nonneg (by positivity) ε
+  linarith
+
+/-- Region (ii): `ξ` is close to `z`, hence far from `ζ`. -/
+theorem exp_mul_exp_le_of_near_left {ε a b D : ℝ} (hε : 0 < ε) (ha : 0 ≤ a) (hD : 0 ≤ D)
+    (h : D ≤ a + b) (hii : a ≤ D / 2) :
+    Real.exp (-a ^ ε) * Real.exp (-(1 / 2 * b ^ ε)) ≤
+      Real.exp (-(1 / 4 * (D / 2) ^ ε)) * Real.exp (-(1 / 4 * b ^ ε)) := by
+  rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+  have hb : (D / 2) ^ ε ≤ b ^ ε :=
+    Real.rpow_le_rpow (by positivity) (by linarith) hε.le
+  have hae : 0 ≤ a ^ ε := Real.rpow_nonneg ha ε
+  linarith
+
+/-- Region (iii): `ξ` is far from both points.  Only the distance to `z` is needed here. -/
+theorem exp_mul_exp_le_of_far {ε a b D : ℝ} (hε : 0 < ε) (hb : 0 ≤ b) (hD : 0 ≤ D)
+    (hiii : D / 2 < a) :
+    Real.exp (-a ^ ε) * Real.exp (-(1 / 2 * b ^ ε)) ≤
+      Real.exp (-(1 / 4 * (D / 2) ^ ε)) * Real.exp (-(1 / 4 * b ^ ε)) := by
+  rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+  have ha : (D / 2) ^ ε ≤ a ^ ε := Real.rpow_le_rpow (by positivity) hiii.le hε.le
+  have hbe : 0 ≤ b ^ ε := Real.rpow_nonneg hb ε
+  have hDe : 0 ≤ (D / 2) ^ ε := Real.rpow_nonneg (by positivity) ε
+  linarith
+
+/-- The integral over `ℂ` is the sum of the integrals over the three regions defined by two sets
+`S` and `T`: `S`, `T \ S` and the complement of `S ∪ T`. -/
+theorem lintegral_eq_add_three_regions (g : ℂ → ℝ≥0∞) {S T : Set ℂ} (hS : MeasurableSet S)
+    (hT : MeasurableSet T) :
+    ∫⁻ ξ, g ξ = (∫⁻ ξ in S, g ξ) + (∫⁻ ξ in T \ S, g ξ) + ∫⁻ ξ in (S ∪ T)ᶜ, g ξ := by
+  rw [← lintegral_union (hT.diff hS) disjoint_sdiff_self_right, union_sdiff_self,
+    lintegral_add_compl g (hS.union hT)]
 
 end WeightedFock

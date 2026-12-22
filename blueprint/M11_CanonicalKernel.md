@@ -24,7 +24,8 @@ So `v - Pv = kernelOp φ (canonicalKernel φ K G) f` for almost every `z` (where
 ## Implementation notes
 Files: `CanonicalKernel/Bound.lean` (the definition of `canonicalKernel`, the column integral, the splitting of the exponentials), `CanonicalKernel/Growth.lean` (admissible data, decay of `G` and `K`), `CanonicalKernel/Projection.lean` (Bergman projection of admissible data, `C = G - PG`), `CanonicalKernel.lean` (the frozen theorems and step (c)).
 SIMPLIFICATION (same argument, shorter):
-* The column integral is obtained from `lintegral_kernel_le` for the kernel `|ξ-ζ|⁻¹e^{-d^{ε/2}}`, not by splitting `ℂ` into `D(ζ)` and its complement. The composition estimate uses one pointwise inequality, with no splitting of the domain.
+* The column integral is obtained from `lintegral_kernel_le` for the kernel `|ξ-ζ|⁻¹e^{-d^{ε/2}}`, not by splitting `ℂ` into `D(ζ)` and its complement. The composition estimate is proved as written, through the three regions (i)-(iii) with `η = 1/2` (region (ii) is taken without (i), so that they are disjoint).
+* SIMPLIFICATION, not used: the splitting of the domain is avoidable. Since `d(z,ζ) ≤ d(z,ξ)+d(ξ,ζ)`, one of the two distances is `≥ d(z,ζ)/2`, so the pointwise inequality `e^{-d(z,ξ)^ε}e^{-d(ξ,ζ)^ε/2} ≤ e^{-(1/4)(d(z,ζ)/2)^ε}e^{-d(ξ,ζ)^ε/4}` holds for every `ξ` and the integral can be estimated at once.
 * (a) is proved without the regions `|ξ| ≷ |ζ|/2`: `1+|ζ| ≤ (1+|ξ|)(1+ρ(ζ))(1+|ξ-ζ|/ρ(ζ))`, the last factor being absorbed by the exponential.
 * One Fubini lemma (`kernelOp_canonicalKernel_ae`, for admissible `f`) serves both theorems; the Schur argument for absolute convergence is not needed.
 * (c) does not use `lemma19a` or a pointwise bound of `h`: the right side is bounded by `(C_z/R)∫|h|e^{-φ}(1+|ζ|)^{-N}`, finite because `h` is admissible. The cutoffs have radius `2(n+1)`.

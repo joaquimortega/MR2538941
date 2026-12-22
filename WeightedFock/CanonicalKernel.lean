@@ -51,18 +51,27 @@ theorem hasKernelBound_canonicalKernel (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C) 
     set B := Real.exp (φ z) * (Real.exp 1 * C₁ * C₂) * (massRadius μ z)⁻¹ *
       Real.exp (-(1 / 4 * (D / 2) ^ η)) with hBdef
     have hB : 0 ≤ B := by positivity
-    have key : ∀ᵐ ξ : ℂ, ENNReal.ofReal ‖K z ξ * G ξ ζ * (Real.exp (-φ ξ) : ℂ)‖ ≤
-        ENNReal.ofReal B * ENNReal.ofReal ((dist ξ ζ)⁻¹ *
-          Real.exp (-(1 / 4 * phiDist μ ξ ζ ^ η)) / min (massRadius μ ξ) (massRadius μ ζ)) := by
-      filter_upwards [volume.ae_ne ζ] with ξ hξ
+    set F : ℂ → ℂ := fun ξ ↦ K z ξ * G ξ ζ * (Real.exp (-φ ξ) : ℂ)
+    set col : ℂ → ℝ≥0∞ := fun ξ ↦ ENNReal.ofReal ((dist ξ ζ)⁻¹ *
+      Real.exp (-(1 / 4 * phiDist μ ξ ζ ^ η)) / min (massRadius μ ξ) (massRadius μ ζ))
+    -- the bound on a region where the exponentials can be redistributed
+    have region : ∀ S : Set ℂ, MeasurableSet S →
+        (∀ ξ ∈ S, Real.exp (-phiDist μ ξ z ^ η) * Real.exp (-(1 / 2 * phiDist μ ξ ζ ^ η)) ≤
+          Real.exp (-(1 / 4 * (D / 2) ^ η)) * Real.exp (-(1 / 4 * phiDist μ ξ ζ ^ η))) →
+        ∫⁻ ξ in S, ENNReal.ofReal ‖F ξ‖ ≤ ENNReal.ofReal B * ∫⁻ ξ in S, col ξ := by
+      intro S hS h3
+      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine lintegral_mono_ae ?_
+      filter_upwards [ae_restrict_mem hS, ae_restrict_of_ae (volume.ae_ne ζ)] with ξ hξS hξ
       rw [← ENNReal.ofReal_mul hB]
       refine ENNReal.ofReal_le_ofReal ?_
       have hρξ := h.massRadius_pos ξ
       have hρζ := h.massRadius_pos ζ
+      have h3 := h3 ξ hξS
+      rw [phiDist_comm μ ξ z] at h3
       set a := phiDist μ z ξ with ha
       set b := phiDist μ ξ ζ
       have ha0 : 0 ≤ a := phiDist_nonneg μ z ξ
-      have hb0 : 0 ≤ b := phiDist_nonneg μ ξ ζ
       have hexp : Real.exp (-a ^ ε₁) ≤ Real.exp 1 * Real.exp (-a ^ η) := by
         rw [← Real.exp_add, Real.exp_le_exp]
         have : a ^ η ≤ 1 + a ^ ε₁ := by
@@ -79,11 +88,11 @@ theorem hasKernelBound_canonicalKernel (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C) 
         exact mul_le_mul_of_nonneg_left hexp (Real.exp_pos _).le
       have h2 : ‖G ξ ζ‖ ≤ C₂ * (dist ξ ζ)⁻¹ * Real.exp (-(1 / 2 * b ^ η)) :=
         HG μ h G hGη ξ ζ hξ
-      have h3 := exp_mul_exp_le_of_le_add hη ha0 hb0 hD (phiDist_triangle μ z ξ ζ)
       have hmin : (massRadius μ ξ)⁻¹ ≤ (min (massRadius μ ξ) (massRadius μ ζ))⁻¹ :=
         inv_anti₀ (lt_min hρξ hρζ) (min_le_left _ _)
       have hc : Real.exp (φ z + φ ξ) * Real.exp (-φ ξ) = Real.exp (φ z) := by
         rw [← Real.exp_add, add_neg_cancel_right]
+      simp only [F]
       rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
       calc ‖K z ξ‖ * ‖G ξ ζ‖ * Real.exp (-φ ξ)
           ≤ (C₁ * (1 / (massRadius μ z * massRadius μ ξ)) *
@@ -102,11 +111,30 @@ theorem hasKernelBound_canonicalKernel (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C) 
             gcongr
         _ = B * ((dist ξ ζ)⁻¹ * Real.exp (-(1 / 4 * b ^ η)) /
               min (massRadius μ ξ) (massRadius μ ζ)) := by rw [hBdef]; ring
-    have hI : ‖∫ ξ, K z ξ * G ξ ζ * (Real.exp (-φ ξ) : ℂ)‖ ≤ B * A := by
+    have hm : ∀ w, MeasurableSet {ξ | phiDist μ ξ w ≤ D / 2} := fun w ↦
+      (isClosed_le ((continuous_phiDist h).comp (continuous_id.prodMk continuous_const))
+        continuous_const).measurableSet
+    have htri : ∀ ξ, D ≤ phiDist μ ξ z + phiDist μ ξ ζ := fun ξ ↦ by
+      rw [phiDist_comm μ ξ z]
+      exact phiDist_triangle μ z ξ ζ
+    -- region (i): `d(ξ, ζ) ≤ D / 2`
+    have R1 := region {ξ | phiDist μ ξ ζ ≤ D / 2} (hm ζ) fun ξ hξ ↦
+      exp_mul_exp_le_of_near_right hη (phiDist_nonneg μ ξ ζ) hD (htri ξ) hξ
+    -- region (ii): `d(ξ, z) ≤ D / 2`
+    have R2 := region ({ξ | phiDist μ ξ z ≤ D / 2} \ {ξ | phiDist μ ξ ζ ≤ D / 2})
+      ((hm z).diff (hm ζ)) fun ξ hξ ↦
+      exp_mul_exp_le_of_near_left hη (phiDist_nonneg μ ξ z) hD (htri ξ) hξ.1
+    -- region (iii): both distances are larger than `D / 2`
+    have R3 := region ({ξ | phiDist μ ξ ζ ≤ D / 2} ∪ {ξ | phiDist μ ξ z ≤ D / 2})ᶜ
+      ((hm ζ).union (hm z)).compl fun ξ hξ ↦
+      exp_mul_exp_le_of_far hη (phiDist_nonneg μ ξ ζ) hD (not_le.1 (not_or.1 hξ).2)
+    have hI : ‖∫ ξ, F ξ‖ ≤ B * A := by
       refine (norm_integral_le_lintegral_norm _).trans
         (ENNReal.toReal_le_of_le_ofReal (by positivity) ?_)
-      refine (lintegral_mono_ae key).trans ?_
-      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ENNReal.ofReal_mul hB]
+      rw [lintegral_eq_add_three_regions _ (hm ζ) (hm z)]
+      refine (add_le_add (add_le_add R1 R2) R3).trans ?_
+      rw [← mul_add, ← mul_add, ← lintegral_eq_add_three_regions col (hm ζ) (hm z),
+        ENNReal.ofReal_mul hB]
       exact mul_le_mul_right (HA μ h ζ) _
     have hhalf : Real.exp (-(1 / 4 * (D / 2) ^ η)) ≤
         C₃ * Real.exp (-D ^ (η / 2)) := by
