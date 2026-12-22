@@ -611,7 +611,8 @@ theorem eLpNorm_kernelOp_le (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C) (hε : 0 < 
       (Eventually.of_forall fun z ↦ (lintegral_mono (hkle z)).trans ((HA μ hμ G hG).1 z))
       (Eventually.of_forall fun ζ ↦
         (lintegral_mono fun z ↦ hkle z ζ).trans ((HA μ hμ G hG).2 ζ))).trans_eq ?_
-    rw [eLpNorm_eNorm hF.aestronglyMeasurable, ← ENNReal.rpow_add _ _ (ENNReal.ofReal_pos.2 hA).ne'
+    rw [eLpNorm_eNorm F hF.aestronglyMeasurable, ← ENNReal.rpow_add _ _
+      (ENNReal.ofReal_pos.2 hA).ne'
       ENNReal.ofReal_ne_top, sub_add_cancel, ENNReal.rpow_one]
   rw [hrepr]
   refine ⟨?_, hbound⟩
@@ -647,7 +648,8 @@ private theorem integrable_mul_one_add_norm_rpow {p : ℝ≥0∞} (hp : 1 ≤ p)
     push_cast
     linarith
   refine (integrable_one_add_norm (μ := volume) hfin).congr (Eventually.of_forall fun ζ ↦ ?_)
-  rw [hn, ← Real.rpow_mul (by positivity), neg_mul]
+  simp only [hn]
+  rw [← Real.rpow_mul (by positivity), neg_mul]
 
 /-- If `f e^{-φ} ∈ L^p` for some `1 ≤ p ≤ ∞` then `f` is admissible. -/
 theorem isAdmissible_of_memLp {φ : ℂ → ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℂ → ℂ}
@@ -661,7 +663,7 @@ theorem isAdmissible_of_memLp_mul_massRadius {φ : ℂ → ℝ} {μ : Measure �
     (hf : MemLp (fun z ↦ f z * ((Real.exp (-φ z) * massRadius μ z : ℝ) : ℂ)) p volume) :
     IsAdmissible φ f := by
   obtain ⟨Cd, hμ⟩ := hφ.exists_isDoublingMeasure
-  obtain ⟨C₀, η, -, hC₀, hη, -, -, h15⟩ := remark1_five hμ
+  obtain ⟨C₀, η, β, hC₀, hη, -, -, h15⟩ := remark1_five hμ
   have hρm : Measurable fun w ↦ massRadius μ w := (continuous_massRadius μ).measurable
   obtain ⟨B, hB⟩ := (isCompact_closedBall (0 : ℂ) 1).exists_bound_of_continuousOn
     (f := fun ζ ↦ (massRadius μ ζ)⁻¹)
@@ -710,14 +712,14 @@ theorem integrable_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
         LocallyIntegrable (kernelOp φ G f) volume := by
   obtain ⟨Cd, hμ⟩ := hφ.exists_isDoublingMeasure
   obtain ⟨M₀, hM₀⟩ := hf
-  set M := max M₀ 0 with hM
-  have hM0 : 0 ≤ M := le_max_right _ _
+  set M := max M₀ 0
   have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
   have hφm : Measurable φ := hφc.measurable
   set F : ℂ → ℂ := fun ζ ↦ f ζ * ((Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) : ℝ) : ℂ) with hF
   have hFi : Integrable F := by
     refine (hM₀.mul_bdd (c := 1) (g := fun ζ : ℂ ↦ (((1 + ‖ζ‖) ^ (M₀ - M) : ℝ) : ℂ))
-      (by fun_prop) (Eventually.of_forall fun ζ ↦ ?_)).congr (Eventually.of_forall fun ζ ↦ ?_)
+      (by fun_prop : Measurable _).aestronglyMeasurable
+      (Eventually.of_forall fun ζ ↦ ?_)).congr (Eventually.of_forall fun ζ ↦ ?_)
     · rw [Complex.norm_of_nonneg (by positivity)]
       exact Real.rpow_le_one_of_one_le_of_nonpos (by simp) (sub_nonpos.2 (le_max_left _ _))
     · simp only [hF]
@@ -725,7 +727,8 @@ theorem integrable_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
       ring_nf
   have hfm : AEStronglyMeasurable f volume := by
     have hm : Measurable fun ζ : ℂ ↦ ((Real.exp (φ ζ) * (1 + ‖ζ‖) ^ M : ℝ) : ℂ) := by fun_prop
-    refine (hFi.aestronglyMeasurable.mul hm.aestronglyMeasurable).congr (Eventually.of_forall fun ζ ↦ ?_)
+    refine (hFi.aestronglyMeasurable.mul hm.aestronglyMeasurable).congr
+      (Eventually.of_forall fun ζ ↦ ?_)
     have h1 : Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) * (Real.exp (φ ζ) * (1 + ‖ζ‖) ^ M) = 1 := by
       rw [Real.exp_neg, Real.rpow_neg (by positivity)]
       have : (1 + ‖ζ‖) ^ M ≠ 0 := (by positivity : (0 : ℝ) < (1 + ‖ζ‖) ^ M).ne'
@@ -755,10 +758,9 @@ theorem integrable_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
     obtain ⟨E, hE⟩ := (isCompact_closedBall (0 : ℂ) R).exists_bound_of_continuousOn
       (f := fun z ↦ Real.exp (φ z)) (Real.continuous_exp.comp hφc).continuousOn
     have hE0 : 0 ≤ E := (norm_nonneg _).trans (hE 0 (mem_closedBall_self hR.le))
-    set P := massRadius μ 0 + R with hP
+    set P := massRadius μ 0 + R
     have hP0 : 0 ≤ P := add_nonneg (massRadius_nonneg _ _) hR.le
     set B := C₁ * K * (1 + R + P) ^ M with hB
-    have hB0 : 0 ≤ B := by positivity
     have key : ∀ z ∈ ball (0 : ℂ) R, ∀ ζ, z ≠ ζ →
         ‖h (z, ζ)‖ ≤ E * B * (dist ζ z)⁻¹ * ‖F ζ‖ := by
       intro z hz ζ hne
@@ -808,7 +810,7 @@ theorem integrable_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
       rw [h10, mul_assoc E]
       gcongr
     refine ⟨hhm, ?_⟩
-    rw [hasFiniteIntegral_iff_enorm, lintegral_prod_symm _ hhm.enorm]
+    rw [hasFiniteIntegral_iff_eNorm, lintegral_prod_symm _ hhm.eNorm]
     have hin : ∀ ζ, ∫⁻ z in ball 0 R, ‖h (z, ζ)‖ₑ ≤
         ENNReal.ofReal (E * B) * ENNReal.ofReal (2 * Real.pi * R) * ‖F ζ‖ₑ := by
       intro ζ
@@ -822,7 +824,7 @@ theorem integrable_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
               ← ENNReal.ofReal_mul (by positivity)]
             exact ENNReal.ofReal_le_ofReal ((key z hz ζ hne).trans_eq (by ring))
         _ ≤ ENNReal.ofReal (E * B) * ‖F ζ‖ₑ * ENNReal.ofReal (2 * Real.pi * R) := by
-            rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top enorm_ne_top)]
+            rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top)]
             gcongr
             exact lintegral_ball_inv_dist_le _ _ _
         _ = _ := by ring
