@@ -12,20 +12,19 @@ public import AnalysisToolkit.Complex.WeakDbar
 /-!
 # The space `F²_φ`, its Bergman kernel and projection, and the canonical solution
 
-Only the continuity of `φ` is used here.
+For a continuous weight `φ`, `F²_φ` is the space of entire functions in `L²(e^{-2φ} dm)`.  This
+file proves that it has a unique Bergman kernel `K` (`existsUnique_isBergmanKernel`), which is
+hermitian and continuous, that the Bergman projection `bergmanProj` given by `K` is the orthogonal
+projection of `L²(e^{-2φ} dm)` onto `F²_φ`, and that the canonical solution of `∂̄u = f` is the
+solution which is orthogonal to `F²_φ` (`isCanonicalSolution_iff`).  See the introduction of
+J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the Bergman kernel of the weighted Fock
+space*, J. Geom. Anal. 19 (2009).
 
-## Implementation notes
-
-* The dictionary between `L²(fockMeasure φ)` and `u e^{-φ} ∈ L²(dm)` is public
-  (`memLp_fockMeasure_iff`, `eLpNorm_fockMeasure`, `integral_fockMeasure`,
-  `inner_toLp_fockMeasure`, …).
-* `IsBergmanKernel.norm_sq_le` has no continuity hypothesis, so it applies the Cauchy–Schwarz
-  inequality to `f e^{-φ}` and `K_z e^{-φ}` in `L²(dm)`.
-* In `isCanonicalSolution_iff` (⇒) the orthogonal projection of `u` onto `F²_φ` is taken directly in
-  the Hilbert space, so no Bergman kernel is needed.
-* SIMPLIFICATION: uniqueness of the kernel also follows from the argument of `conj_symm` applied to
-  two kernels `K`, `K'` (`K' z ζ = conj (K ζ z) = K z ζ`), without integrability or continuity. The
-  written proof (`∫ |K_z - K'_z|² e^{-2φ} = 0`) is the one formalized.
+The space `F²_φ` is identified with the weighted Bergman space of Tau Ceti on the whole plane, which
+is a reproducing kernel Hilbert space: this gives the kernel and the projection.  The dictionary
+between `L²(fockMeasure φ)` and `u e^{-φ} ∈ L²(dm)` is `memLp_fockMeasure_iff`,
+`eLpNorm_fockMeasure`, `integral_fockMeasure` and `inner_toLp_fockMeasure`.  Weyl's lemma shows that
+two solutions of the same equation differ by an entire function.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -48,10 +47,15 @@ private theorem mul_conj_exp (f g : ℂ → ℂ) (z : ℂ) :
       f z * conj (g z) * (Real.exp (-2 * φ z) : ℂ) := by
   rw [map_mul, conj_ofReal, ← exp_neg_mul_exp_neg]; ring
 
+/-- `|c e^s|² = |c|² e^{2s}` for a complex number `c` and a real number `s`. -/
+theorem norm_mul_ofReal_exp_sq (c : ℂ) (s : ℝ) :
+    ‖c * (Real.exp s : ℂ)‖ ^ 2 = ‖c‖ ^ 2 * Real.exp (2 * s) := by
+  rw [norm_mul, norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, mul_pow, ← Real.exp_natCast_mul]
+  norm_num
+
 private theorem norm_mul_exp_sq (f : ℂ → ℂ) (z : ℂ) :
     ‖f z * (Real.exp (-φ z) : ℂ)‖ ^ 2 = ‖f z‖ ^ 2 * Real.exp (-2 * φ z) := by
-  rw [norm_mul, norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, mul_pow, ← Real.exp_natCast_mul]
-  push_cast; ring_nf
+  rw [norm_mul_ofReal_exp_sq]; ring_nf
 
 /-- `f \bar g e^{-2φ}` is integrable if `f e^{-φ}` and `g e^{-φ}` are square integrable. -/
 theorem integrable_mul_conj_exp {f g : ℂ → ℂ}
@@ -153,43 +157,57 @@ theorem isBergmanMeasure_fockMeasure (hφ : Continuous φ) :
 /-- `F²_φ` as a closed subspace of `L²(e^{-2φ} dm)`. -/
 local notation "H" φ => TauCeti.weightedBergmanSpace ℂ ⊤ (fockMeasure φ)
 
-open TauCeti.WeightedBergmanSpace
-
-private theorem differentiable_representative (u : H φ) : Differentiable ℂ (representative u) :=
-  differentiableOn_univ.1 (differentiableOn_representative u)
+private theorem differentiable_representative (u : H φ) :
+    Differentiable ℂ (TauCeti.WeightedBergmanSpace.representative u) :=
+  differentiableOn_univ.1 (TauCeti.WeightedBergmanSpace.differentiableOn_representative u)
 
 private theorem memFock_representative (hφ : Continuous φ) (u : H φ) :
-    MemFock φ 2 (representative u) :=
+    MemFock φ 2 (TauCeti.WeightedBergmanSpace.representative u) :=
   (memFock_two_iff hφ).2 ⟨differentiable_representative u,
-    (Lp.memLp (u : Lp ℂ 2 (fockMeasure φ))).ae_eq (coeFn_ae_eq_representative u)⟩
+    (Lp.memLp (u : Lp ℂ 2 (fockMeasure φ))).ae_eq
+      (TauCeti.WeightedBergmanSpace.coeFn_ae_eq_representative u)⟩
+
+/-- An entire function in `L²(e^{-2φ} dm)` defines an element of the Bergman space `F²_φ`. -/
+theorem _root_.WeightedFock.MemFock.toLp_mem_weightedBergmanSpace {h : ℂ → ℂ}
+    (hh : MemFock φ 2 h) (hh' : MemLp h 2 (fockMeasure φ)) :
+    hh'.toLp h ∈ H φ :=
+  (TauCeti.mem_weightedBergmanSpace_iff _ _ _).2 ⟨h, hh.1.differentiableOn, hh'.coeFn_toLp⟩
+
+private theorem toLp_representative (u : H φ)
+    (hu : MemLp (TauCeti.WeightedBergmanSpace.representative u) 2 (fockMeasure φ)) :
+    hu.toLp _ = (u : Lp ℂ 2 (fockMeasure φ)) :=
+  Lp.ext (hu.coeFn_toLp.trans
+    (TauCeti.WeightedBergmanSpace.coeFn_ae_eq_representative u).symm)
 
 /-- The kernel given by the reproducing kernel Hilbert space structure of `F²_φ`. -/
 private theorem isBergmanKernel_rkhs (hφ : Continuous φ)
     [TauCeti.IsBergmanMeasure ⊤ (fockMeasure φ)] :
     IsBergmanKernel φ fun z ζ ↦
-      conj (representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1) ζ) where
+      conj (TauCeti.WeightedBergmanSpace.representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1) ζ) where
   memFock z := by
     simpa only [conj_conj] using
       memFock_representative hφ (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1)
   reproducing f hf z := by
     obtain ⟨hd, hm⟩ := (memFock_two_iff hφ).1 hf
     have hd' : DifferentiableOn ℂ f (⊤ : TopologicalSpace.Opens ℂ) := hd.differentiableOn
-    have h := kerFun_one_inner (μ := fockMeasure φ) ⟨z, trivial⟩ (of f hd' hm)
-    rw [representative_of f hd' hm (TopologicalSpace.Opens.mem_top z), Submodule.coe_inner,
-      L2.inner_def] at h
+    have h := TauCeti.WeightedBergmanSpace.kerFun_one_inner (μ := fockMeasure φ) ⟨z, trivial⟩
+      (TauCeti.WeightedBergmanSpace.of f hd' hm)
+    rw [TauCeti.WeightedBergmanSpace.representative_of f hd' hm (TopologicalSpace.Opens.mem_top z),
+      Submodule.coe_inner, L2.inner_def] at h
     rw [← h, ← integral_fockMeasure hφ fun ζ ↦
-      f ζ * conj (representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1) ζ)]
+      f ζ * conj (TauCeti.WeightedBergmanSpace.representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1) ζ)]
     refine integral_congr_ae ?_
-    filter_upwards [coeFn_of f hd' hm,
-      coeFn_ae_eq_representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1)] with ζ h1 h2
+    filter_upwards [TauCeti.WeightedBergmanSpace.coeFn_of f hd' hm,
+      TauCeti.WeightedBergmanSpace.coeFn_ae_eq_representative
+        (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1)] with ζ h1 h2
     rw [h1, h2, RCLike.inner_apply]
-
 
 /-- **The Bergman kernel exists and is unique.** -/
 theorem existsUnique_isBergmanKernel (hφ : Continuous φ) : ∃! K, IsBergmanKernel φ K := by
   have := isBergmanMeasure_fockMeasure hφ
   refine ⟨_, isBergmanKernel_rkhs hφ, fun K hK ↦ ?_⟩
-  set K' := fun z ζ ↦ conj (representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1) ζ)
+  set K' := fun z ζ ↦
+    conj (TauCeti.WeightedBergmanSpace.representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1) ζ)
   have hK' : IsBergmanKernel φ K' := isBergmanKernel_rkhs hφ
   funext z ζ
   set h := fun w ↦ conj (K z w) - conj (K' z w) with hh
@@ -228,7 +246,8 @@ theorem IsBergmanKernel.conj_symm (hK : IsBergmanKernel φ K) (z ζ : ℂ) :
 /-- The Bergman kernel is the reproducing kernel of the Hilbert space `F²_φ`. -/
 private theorem IsBergmanKernel.eq_conj_representative (hφ : Continuous φ)
     (hK : IsBergmanKernel φ K) [TauCeti.IsBergmanMeasure ⊤ (fockMeasure φ)] (z ζ : ℂ) :
-    K z ζ = conj (representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1) ζ) :=
+    K z ζ =
+      conj (TauCeti.WeightedBergmanSpace.representative (RKHS.kerFun (H φ) ⟨z, trivial⟩ 1) ζ) :=
   congrFun₂ ((existsUnique_isBergmanKernel hφ).unique hK (isBergmanKernel_rkhs hφ)) z ζ
 
 /-- The Bergman kernel is jointly continuous. -/
@@ -239,12 +258,13 @@ theorem IsBergmanKernel.continuous (hφ : Continuous φ) (hK : IsBergmanKernel �
       RKHS.kernel (H φ) ⟨p.1, trivial⟩ ⟨p.2, trivial⟩ 1 := by
     funext ⟨z, ζ⟩
     rw [Function.uncurry_apply_pair, ← hK.conj_symm ζ z, hK.eq_conj_representative hφ, conj_conj]
-    exact representative_kerFun (μ := fockMeasure φ) ⟨z, trivial⟩ ⟨ζ, trivial⟩
+    exact TauCeti.WeightedBergmanSpace.representative_kerFun (μ := fockMeasure φ) ⟨z, trivial⟩
+      ⟨ζ, trivial⟩
   rw [e]
   have hi : Continuous fun p : ℂ × ℂ ↦
       ((⟨p.1, trivial⟩ : (⊤ : TopologicalSpace.Opens ℂ)),
         (⟨p.2, trivial⟩ : (⊤ : TopologicalSpace.Opens ℂ))) := by fun_prop
-  exact (continuous_kernel.comp hi).clm_apply continuous_const
+  exact (TauCeti.WeightedBergmanSpace.continuous_kernel.comp hi).clm_apply continuous_const
 
 /-- `K(z, z) = ‖K_z‖² = ∫ |K(z, ζ)|² e^{-2φ(ζ)} dm(ζ)`; in particular it is real and `≥ 0`. -/
 theorem IsBergmanKernel.self_eq_integral (hK : IsBergmanKernel φ K) (z : ℂ) :
@@ -288,13 +308,16 @@ theorem IsBergmanKernel.norm_sq_le (hK : IsBergmanKernel φ K) {f : ℂ → ℂ}
 def bergmanProj (φ : ℂ → ℝ) (K : ℂ → ℂ → ℂ) (g : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∫ ζ, K z ζ * g ζ * (Real.exp (-2 * φ ζ) : ℂ)
 
-/-- `P g` is the holomorphic representative of the orthogonal projection of `g` onto `F²_φ`. -/
-private theorem IsBergmanKernel.bergmanProj_eq_representative (hφ : Continuous φ)
+/-- The Bergman projection `P g` of `g ∈ L²(e^{-2φ} dm)` is, at every point, the holomorphic
+representative of the orthogonal projection of the class of `g` onto the Bergman space `F²_φ`. -/
+theorem IsBergmanKernel.bergmanProj_eq_representative (hφ : Continuous φ)
     (hK : IsBergmanKernel φ K) [TauCeti.IsBergmanMeasure ⊤ (fockMeasure φ)] {g : ℂ → ℂ}
     (hg : MemLp g 2 (fockMeasure φ)) :
-    bergmanProj φ K g = representative ((H φ).orthogonalProjectionOnto (hg.toLp g)) := by
+    bergmanProj φ K g =
+      TauCeti.WeightedBergmanSpace.representative ((H φ).orthogonalProjectionOnto (hg.toLp g)) := by
   funext z
-  rw [representative_orthogonalProjectionOnto (μ := fockMeasure φ) (hg.toLp g) ⟨z, trivial⟩,
+  rw [TauCeti.WeightedBergmanSpace.representative_orthogonalProjectionOnto (μ := fockMeasure φ)
+      (hg.toLp g) ⟨z, trivial⟩,
     bergmanProj, ← integral_fockMeasure hφ fun ζ ↦ K z ζ * g ζ]
   refine integral_congr_ae ?_
   filter_upwards [hg.coeFn_toLp] with ζ h
@@ -315,16 +338,15 @@ theorem IsBergmanKernel.integral_sub_bergmanProj_mul_conj (hφ : Continuous φ)
     ∫ z, (g z - bergmanProj φ K g z) * conj (h z) * (Real.exp (-2 * φ z) : ℂ) = 0 := by
   have := isBergmanMeasure_fockMeasure hφ
   have hg' := (memLp_fockMeasure_iff hφ).2 hg
-  obtain ⟨hhd, hh'⟩ := (memFock_two_iff hφ).1 hh
+  have hh' := ((memFock_two_iff hφ).1 hh).2
   set u := (H φ).orthogonalProjectionOnto (hg'.toLp g) with hu
   have hP := (memFock_two_iff hφ).1 (hK.memFock_bergmanProj hφ hg)
-  have hmem : hh'.toLp h ∈ H φ :=
-    (TauCeti.mem_weightedBergmanSpace_iff _ _ _).2 ⟨h, hhd.differentiableOn, hh'.coeFn_toLp⟩
   have hPu : hP.2.toLp _ = (u : Lp ℂ 2 (fockMeasure φ)) := by
     refine Lp.ext (hP.2.coeFn_toLp.trans ?_)
     rw [hK.bergmanProj_eq_representative hφ hg']
-    exact (coeFn_ae_eq_representative u).symm
-  have horth := (H φ).starProjection_inner_eq_zero (hg'.toLp g) _ hmem
+    exact (TauCeti.WeightedBergmanSpace.coeFn_ae_eq_representative u).symm
+  have horth := (H φ).starProjection_inner_eq_zero (hg'.toLp g) _
+    (hh.toLp_mem_weightedBergmanSpace hh')
   rw [Submodule.starProjection_apply, ← hu, ← hPu, ← MemLp.toLp_sub hg' hP.2,
     inner_eq_zero_symm, inner_toLp_fockMeasure hφ] at horth
   exact horth
@@ -337,7 +359,7 @@ theorem IsBergmanKernel.eLpNorm_bergmanProj_le (hφ : Continuous φ) (hK : IsBer
   have := isBergmanMeasure_fockMeasure hφ
   have hg' := (memLp_fockMeasure_iff hφ).2 hg
   rw [← eLpNorm_fockMeasure hφ, ← eLpNorm_fockMeasure hφ,
-    hK.bergmanProj_eq_representative hφ hg', eLpNorm_representative,
+    hK.bergmanProj_eq_representative hφ hg', TauCeti.WeightedBergmanSpace.eLpNorm_representative,
     ← Lp.eNorm_toLp hg', ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal ((H φ).norm_orthogonalProjectionOnto_apply_le _)
 
@@ -375,15 +397,14 @@ theorem isCanonicalSolution_iff (hφ : Continuous φ) {f u : ℂ → ℂ} :
   · intro hu
     have hu' := (memLp_fockMeasure_iff hφ).2 hu.memLp
     refine ⟨hu.isWeakDbarSol, hu.memLp, fun h hh ↦ ?_⟩
-    obtain ⟨hhd, hh'⟩ := (memFock_two_iff hφ).1 hh
+    have hh' := ((memFock_two_iff hφ).1 hh).2
     set U := hu'.toLp u with hU
     set Q := (H φ).starProjection U with hQ
     set q := (H φ).orthogonalProjectionOnto U
     have hqF := memFock_representative hφ q
     obtain ⟨hqd, hq'⟩ := (memFock_two_iff hφ).1 hqF
-    have hqQ : hq'.toLp _ = Q :=
-      Lp.ext (hq'.coeFn_toLp.trans (coeFn_ae_eq_representative q).symm)
-    have hv : IsWeakDbarSol univ (u - representative q) f := by
+    have hqQ : hq'.toLp _ = Q := toLp_representative q hq'
+    have hv : IsWeakDbarSol univ (u - TauCeti.WeightedBergmanSpace.representative q) f := by
       simpa using hu.isWeakDbarSol.sub
         (hqd.differentiableOn.isWeakDbarSol_zero (Ω := univ) isOpen_univ)
     have hmin := hu.minimal _ hv
@@ -397,9 +418,7 @@ theorem isCanonicalSolution_iff (hφ : Continuous φ) {f u : ℂ → ℂ} :
     have hQ0 : Q = 0 := by
       rw [← norm_eq_zero]
       nlinarith [norm_nonneg Q, norm_nonneg (U - Q), norm_nonneg U]
-    have hmem : hh'.toLp h ∈ H φ :=
-      (TauCeti.mem_weightedBergmanSpace_iff _ _ _).2 ⟨h, hhd.differentiableOn, hh'.coeFn_toLp⟩
-    have := (H φ).starProjection_inner_eq_zero U _ hmem
+    have := (H φ).starProjection_inner_eq_zero U _ (hh.toLp_mem_weightedBergmanSpace hh')
     rw [← hQ, hQ0, sub_zero, inner_eq_zero_symm, hU, inner_toLp_fockMeasure hφ] at this
     exact this
   · rintro ⟨hsol, hmem, horth⟩
