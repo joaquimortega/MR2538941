@@ -22,3 +22,14 @@ Added: `IsDoublingMeasure.isUnifLocDoublingMeasure` (bridge to the common librar
 | `massRadius_antitone_measure` (proof) | `massRadius_anti` |
 | `OC.rpow_logb_comm` | private copy (the library's is private) |
 | `IsSubharmonicWeight` fields `finite_of_compact`, `carried`, `laplacian_eq` | `measure_lt_top`, `measure_compl`, `integral_mul_laplacian` |
+
+## `Integrals.lean` (from `Integrals.lean`)
+
+Kept: everything about single integrals (up to `remark2'`, including the auxiliary estimates).
+Dropped: the whole section on separated sequences (`IsRhoSeparatedWith`, `lemma6`, `corollary7`,
+`corollary7'`, `countRho_le`, `encard_setOf_mem_rhoBall_le` and their helpers).
+
+| source | replacement |
+|---|---|
+| `OC.ofReal_log_le_tsum_indicator` | private copy (the library's is private) |
+| `OC.IsLocDoublingM.integrableOn_log_dist` | `integrableOn_log_dist` |
