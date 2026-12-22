@@ -56,8 +56,8 @@ def rhoBall (μ : Measure ℂ) (z : ℂ) (r : ℝ) : Set ℂ :=
 def densityMeasure (w : ℂ → ℝ) : Measure ℂ :=
   volume.withDensity fun z ↦ ENNReal.ofReal (w z)
 
-/-- **Regular weights**: `φ` is a doubling weight whose Laplacian is `w dm` with a continuous density
-`w ≃ ρ⁻²` that is locally Lipschitz at scale `ρ`, `|w(z) - w(ζ)| ≤ K |z - ζ| ρ(z)⁻³` for
+/-- **Regular weights**: `φ` is a doubling weight whose Laplacian is `w dm` with a continuous
+density `w ≃ ρ⁻²` that is locally Lipschitz at scale `ρ`, `|w(z) - w(ζ)| ≤ K |z - ζ| ρ(z)⁻³` for
 `|z - ζ| ≤ ρ(z)`. -/
 structure IsRegularWeight (φ : ℂ → ℝ) (w : ℂ → ℝ) (Cd : ℝ≥0) (K : ℝ) : Prop where
   doublingWeight : IsDoublingWeight φ (densityMeasure w)
