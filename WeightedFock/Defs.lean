@@ -33,8 +33,7 @@ def MemFock (φ : ℂ → ℝ) (p : ℝ≥0∞) (f : ℂ → ℂ) : Prop :=
   Differentiable ℂ f ∧ MemLp (fun z ↦ f z * (Real.exp (-φ z) : ℂ)) p volume
 
 /-- `K` is the Bergman kernel of `F²_φ`: for each `z` the function `K_z(ζ) = conj K(z, ζ)` belongs
-to
-`F²_φ`, and `f(z) = ∫ f(ζ) K(z, ζ) e^{-2φ(ζ)} dm(ζ)` for all `f ∈ F²_φ` and `z ∈ ℂ`. -/
+to `F²_φ`, and `f(z) = ∫ f(ζ) K(z, ζ) e^{-2φ(ζ)} dm(ζ)` for all `f ∈ F²_φ` and `z ∈ ℂ`. -/
 structure IsBergmanKernel (φ : ℂ → ℝ) (K : ℂ → ℂ → ℂ) : Prop where
   memFock : ∀ z, MemFock φ 2 fun ζ ↦ conj (K z ζ)
   reproducing : ∀ f, MemFock φ 2 f → ∀ z,
