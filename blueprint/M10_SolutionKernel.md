@@ -24,4 +24,5 @@
 * The construction is in three private steps: `measurable_localKernel`, `norm_localKernel_le` (the
   estimate at one pair `(z, ζ)`) and the equation (`integral_localKernel_mul_dbar`,
   `integral_kernelOp_mul_dbar`).
-* `IsAdmissible.locallyIntegrable` (admissible data are locally integrable) is public; M11 uses it.
+* The private `locallyIntegrable_of_isAdmissible` is now the public `IsAdmissible.locallyIntegrable`
+  (admissible data are locally integrable); M11 uses it.

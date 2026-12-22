@@ -31,3 +31,4 @@ SIMPLIFICATION (same argument, shorter):
 * (a) is proved without the regions `|ξ| ≷ |ζ|/2`: `1+|ζ| ≤ (1+|ξ|)(1+ρ(ζ))(1+|ξ-ζ|/ρ(ζ))`, the last factor being absorbed by the exponential.
 * One Fubini lemma (`kernelOp_canonicalKernel_ae`, for admissible `f`) serves both theorems; the Schur argument for absolute convergence is not needed.
 * (c) does not use `lemma19a` or a pointwise bound of `h`: the right side is bounded by `(C_z/R)∫|h|e^{-φ}(1+|ζ|)^{-N}`, finite because `h` is admissible. The cutoffs have radius `2(n+1)`.
+Names that changed: `one_add_norm_rpow_neg_anti` is replaced by `MMO.appendix_one_add_rpow_neg_le`; `one_add_norm_le_mul_qdist` is split into the private `one_add_norm_le_mul_one_add_dist` and `one_add_dist_le_mul_qdist`. Now private: the three lemmas `exp_mul_exp_le_of_*`, `lintegral_eq_add_three_regions` (in `Bound`), `exists_one_add_massRadius_le` (in `Growth`), `exists_integrable_weight_prod`, `norm_kernelOp_mul_exp_le` (in `Projection`).

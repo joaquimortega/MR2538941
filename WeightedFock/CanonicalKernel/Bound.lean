@@ -5,7 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import WeightedFock.SolutionKernel
+public import WeightedFock.MainEstimate
 
 /-!
 # The kernel of the canonical solution and its estimate

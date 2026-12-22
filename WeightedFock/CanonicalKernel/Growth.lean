@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import WeightedFock.CanonicalKernel.Bound
+public import WeightedFock.SolutionKernel
 
 /-!
 # Polynomial weights: admissible data and the decay of the kernels

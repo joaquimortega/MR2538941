@@ -267,11 +267,11 @@ theorem isCanonicalSolution_kernelOp_of_exists {φ : ℂ → ℝ} {μ : Measure 
     ring
 
 /-- **Theorem 1.2.**  There are `C, ε > 0`, depending only on the doubling constant, and kernels `G`
-and `C_φ` with `|G(z, ζ)| ≤ C |z - ζ|⁻¹` for `|z - ζ| ≤ ρ(z)` and `|G(z, ζ)| ≤ C ρ(z)⁻¹ exp(-d_φ(z,
-ζ)^ε)` for `|z - ζ| ≥ ρ(z)`, and the same for `C_φ`, such that `u(z) = ∫ e^{φ(z)-φ(ζ)} G(z, ζ) f(ζ)
-dm(ζ)` solves `∂̄u = f`, and with `C_φ` instead of `G` it is the canonical solution whenever there
-is a solution in `L²(e^{-2φ})`.  The data are the
-admissible `f`: for them the two integrals converge for almost every `z`. -/
+and `C_φ` with `|G(z, ζ)| ≤ C |z - ζ|⁻¹` for `|z - ζ| ≤ ρ(z)` and
+`|G(z, ζ)| ≤ C ρ(z)⁻¹ exp(-d_φ(z, ζ)^ε)` for `|z - ζ| ≥ ρ(z)`, and the same for `C_φ`, such that
+`u(z) = ∫ e^{φ(z)-φ(ζ)} G(z, ζ) f(ζ) dm(ζ)` solves `∂̄u = f`, and with `C_φ` instead of `G` it is
+the canonical solution whenever there is a solution in `L²(e^{-2φ})`.  The data are the admissible
+`f`: for them the two integrals converge for almost every `z`. -/
 theorem theorem1_2 (Cd : ℝ≥0) :
     ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
       IsDoublingWith μ Cd →
