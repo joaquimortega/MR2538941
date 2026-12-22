@@ -10,5 +10,7 @@ with `η = C⁻²/2`: `‖Tf_{w_i}-Tf_{w_j}‖² ≥ 2C⁻²-2η = C⁻²`. So `
 ## Implementation notes
 * The dictionary between `L²(rhoFockMeasure φ μ)` and `u e^{-φ} ρ ∈ L²(dm)` is that of `fockMeasure` for the continuous weight `ψ = φ - log ρ`.
 * `theorem1_2` is used directly instead of `isCanonicalSolution_kernelOp(_of_exists)`.
-* `proposition1_4_not_compact` applies `T` to `k_w` and scales the result by linearity.
+* `proposition1_4_bounded`: the operator is given by `exists_clm_of_eLpNorm_kernelOp_le`.
+* `proposition1_4_not_compact` is `not_isCompactOperator_of_testSolution` applied to the data `k_n`,
+  `n ∈ ℕ`, with `T k_n = u_n` (`ae_eq_testSolution`).
 * NOTEBOOK: in the norm of `f_w` the weight is `ρ²`; the paper's proof has `ρ`.

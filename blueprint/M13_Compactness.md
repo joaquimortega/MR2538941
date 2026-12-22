@@ -38,8 +38,12 @@ Implementation: `eLpNorm` is `∞` on functions that are not a.e. strongly measu
   applied to the canonical kernel and `isCanonicalSolution_kernelOp`, without `P`.
 * `exists_subseq_far` gives `R ρ_i ≤ |w_i - w_j|` for all `i ≠ j`, hence both inequalities of
   `norm_inner_testSolution_le`.
-* The analogues of the `L²` dictionary for `rhoFockMeasure` are not needed here and were not
-  written; branch `impl/m1415` has them in `WeightedFock/Weighted.lean`.
+* (⇒) is in `not_isCompactOperator_of_testSolution`, which also proves the last part of
+  Proposition 1.4: if `‖f_i‖ ≤ Bρ(w_i)`, `T f_i = u_{w_i}` and `w_i → ∞`, then `T` is not compact.
+  The data are divided by `ρ(w_i)`, so the images are separated by a constant, and no lower bound
+  of `ρ(w_i)` enters the separation. In (⇒) one takes `‖f_i‖ = 1` and `ρ(w_i) ≥ c`.
+* The operator of a kernel is built once, in `exists_clm_of_eLpNorm_kernelOp_le`, for a source
+  `L²(ν)` with `dm ≪ ν`; it is used by `exists_clm_kernelOp` and by `proposition1_4_bounded`.
 * NOTEBOOK: in (⇒) the last term of `‖u_i - u_j‖²` is `-2 Re⟨u_i, u_j⟩`; the paper prints `+`.
 * NOTEBOOK (difference of method, not a mistake): the paper uses bounds in `L¹` and `L^∞` and
   Marcinkiewicz interpolation where Schur's test is used here, with the same integrals.
