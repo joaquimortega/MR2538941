@@ -50,7 +50,8 @@ private theorem norm_mul_exp_sq (c : ℂ) (s : ℝ) :
 private theorem lintegral_norm_sq_le_of_orthogonal {F H : ℂ → ℂ} (hF : MemLp F 2 volume)
     (hH : MemLp H 2 volume) (h0 : ∫ z, F z * conj (H z) = 0) :
     ∫⁻ z, ENNReal.ofReal (‖F z‖ ^ 2) ≤ ∫⁻ z, ENNReal.ofReal (‖F z - H z‖ ^ 2) := by
-  have iF : Integrable (fun z ↦ ‖F z‖ ^ 2) := (memLp_two_iff_integrable_sq_norm hF.aestronglyMeasurable).1 hF
+  have iF : Integrable (fun z ↦ ‖F z‖ ^ 2) :=
+    (memLp_two_iff_integrable_sq_norm hF.aestronglyMeasurable).1 hF
   have iD : Integrable (fun z ↦ ‖F z - H z‖ ^ 2) :=
     (memLp_two_iff_integrable_sq_norm (hF.sub hH).aestronglyMeasurable).1 (hF.sub hH)
   have iP : Integrable (fun z ↦ F z * conj (H z)) := hF.integrable_mul hH.star
@@ -250,12 +251,12 @@ theorem berndtsson_of_bounded {φ ψ m : ℂ → ℝ} (hφ : Continuous φ) (hψ
     exact this.aestronglyMeasurable
   simp only [eV, e1]
   rw [← eLpNorm_two_sq V hVm, ← eLpNorm_two_sq F1 hF1m]
-  set X := eLpNorm V 2 volume with hX
-  set Y := eLpNorm F1 2 volume with hY
-  have h1a : 0 < 1 - a := by linarith
+  set X := eLpNorm V 2 volume
+  set Y := eLpNorm F1 2 volume
   rcases eq_or_ne Y ∞ with hYt | hYt
   · rw [hYt, ENNReal.top_pow two_ne_zero,
-      ENNReal.mul_top (ENNReal.ofReal_pos.2 (by positivity)).ne']
+      ENNReal.mul_top
+        (ENNReal.ofReal_pos.2 (div_pos hA (pow_pos (sub_pos.2 ha1) 2))).ne']
     exact le_top
   have hexpφ : Continuous fun z ↦ (Real.exp (-φ z) : ℂ) := by fun_prop
   have hXt : X ≠ ∞ := by
@@ -497,7 +498,7 @@ theorem berndtsson {φ Φ ψ : ℂ → ℝ} (hφ : Continuous φ) (hΦ : ContDif
     gcongr
     exact hleψ z
   set f : ℕ → ℂ → ℝ≥0∞ := fun n z ↦ ENNReal.ofReal (‖v₀ z‖ ^ 2 * Real.exp (-2 * φ z +
-    2 * (((n : ℝ) + 1) * (1 - Real.exp (-(ψ z / ((n : ℝ) + 1))))))) with hf
+    2 * (((n : ℝ) + 1) * (1 - Real.exp (-(ψ z / ((n : ℝ) + 1)))))))
   have hfm (n : ℕ) : Measurable (f n) := by
     have := hv₀.continuous
     have := hψ.continuous
