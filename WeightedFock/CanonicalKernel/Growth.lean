@@ -33,11 +33,6 @@ namespace WeightedFock
 
 variable {φ : ℂ → ℝ} {μ : Measure ℂ} {Cd : ℝ≥0}
 
-/-- `(1 + ‖ζ‖) ^ (-M)` decreases with `M`. -/
-theorem one_add_norm_rpow_neg_anti (ζ : ℂ) {M N : ℝ} (h : M ≤ N) :
-    (1 + ‖ζ‖) ^ (-N) ≤ (1 + ‖ζ‖) ^ (-M) :=
-  Real.rpow_le_rpow_of_exponent_le (le_add_of_nonneg_right (norm_nonneg _)) (neg_le_neg h)
-
 /-- The function `ζ ↦ (1 + ‖ζ‖) ^ s` is continuous. -/
 theorem continuous_one_add_norm_rpow (s : ℝ) : Continuous fun ζ : ℂ ↦ (1 + ‖ζ‖) ^ s :=
   (continuous_const.add continuous_norm).rpow_const fun ζ ↦
@@ -72,7 +67,7 @@ theorem IsAdmissible.exists_integrable (hφ : Continuous φ) {f : ℂ → ℂ} (
   refine h.mono' (aestronglyMeasurable_norm_mul_weight hφ hfm N) (.of_forall fun ζ ↦ ?_)
   · rw [Real.norm_of_nonneg (by positivity)]
     exact mul_le_mul_of_nonneg_left
-      (one_add_norm_rpow_neg_anti ζ ((le_max_left _ _).trans hN)) (by positivity)
+      (appendix_one_add_rpow_neg_le (norm_nonneg _) ((le_max_left _ _).trans hN)) (by positivity)
 
 /-- The criterion of admissibility by the integral of the norm. -/
 theorem isAdmissible_of_integrable (hφ : Continuous φ) {f : ℂ → ℂ}

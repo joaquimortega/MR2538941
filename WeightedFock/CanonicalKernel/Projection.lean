@@ -70,7 +70,8 @@ private theorem exists_integrable_weight_prod (hφ : IsDoublingWeight φ μ) (hC
   have h1 : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖) ^ (-N) * ‖G ξ ζ‖) ≤
       ENNReal.ofReal (C' * (1 + ‖ζ‖) ^ (-M)) :=
     le_trans (lintegral_mono fun ξ ↦ ENNReal.ofReal_le_ofReal
-      (mul_le_mul_of_nonneg_right (one_add_norm_rpow_neg_anti ξ hN) (norm_nonneg _))) (H ζ)
+      (mul_le_mul_of_nonneg_right (appendix_one_add_rpow_neg_le (norm_nonneg _) hN)
+        (norm_nonneg _))) (H ζ)
   refine (mul_le_mul_right h1 _).trans_eq ?_
   rw [← ENNReal.ofReal_mul (by positivity)]
   ring_nf
