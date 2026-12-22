@@ -20,7 +20,7 @@ Added: `IsDoublingMeasure.isUnifLocDoublingMeasure` (bridge to the common librar
 | `OC.measure_ball_lt_one_of_lt_massRadiusM` | `measure_ball_lt_one_of_lt_massRadius` |
 | `OC.lipschitzWith_massRadiusM` | `lipschitzWith_massRadius` |
 | `massRadius_antitone_measure` (proof) | `massRadius_anti` |
-| `OC.rpow_logb_comm` | private copy (the library's is private) |
+| `OC.rpow_logb_comm` | private copy from `OrtegaCerdaMultipliers/Doubling/Abstract.lean` of MR2006561 (the library's is private) |
 | `IsSubharmonicWeight` fields `finite_of_compact`, `carried`, `laplacian_eq` | `measure_lt_top`, `measure_compl`, `integral_mul_laplacian` |
 
 ## `Integrals.lean` (from `Integrals.lean`)
@@ -31,7 +31,7 @@ Dropped: the whole section on separated sequences (`IsRhoSeparatedWith`, `lemma6
 
 | source | replacement |
 |---|---|
-| `OC.ofReal_log_le_tsum_indicator` | private copy (the library's is private) |
+| `OC.ofReal_log_le_tsum_indicator` | private copy from `OrtegaCerdaMultipliers/Doubling/Abstract.lean` of MR2006561 (the library's is private) |
 | `OC.IsLocDoublingM.integrableOn_log_dist` | `integrableOn_log_dist` |
 
 ## `Metric.lean` (from `Metric.lean`)
