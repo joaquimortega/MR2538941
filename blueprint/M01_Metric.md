@@ -28,3 +28,16 @@ nonempty: segments; bounded below by 0).
 **continuous_phiDist.** `|d(z,ζ) - d(z₀,ζ₀)| ≤ d(z,z₀) + d(ζ,ζ₀)` and `d(z₀,z) ≤ C |z-z₀|/ρ(z₀)` for `|z-z₀| ≤ ρ(z₀)` (`lemma2_6_near`).
 
 NOTEBOOK. The printed upper exponent `2-δ` is false (for `μ = |z|^{10} dm`, up to a constant, `d_φ(0,ζ) ≃ |ζ|^6` and `|ζ|/ρ(0) ≃ |ζ|`).
+
+## Implementation notes
+
+* **sub_le_curveLength.** Instead of sorting the breakpoints, induction on the finite set `S`
+  (`Finset.induction_on`, generalizing `a < b`); the claim carries interval integrability. On a piece,
+  the continuous function `‖derivWithin γ (Icc a b) t‖/ρ(γ t)` is extended to `ℝ` by `IccExtend`, so
+  that `B` is differentiable everywhere. Continuity of `F` and the limit of the slopes both come from
+  the joint continuity of `(p,q) ↦ ∫₀¹ ρ(p + x(q-p))⁻¹ dx` (parametric integral), with no uniform
+  estimate on discs.
+* **phiDist_comm, phiDist_self, phiDist_triangle** hold for every measure; adapted from the reviewers'
+  files.
+* SIMPLIFICATION (not used): `continuous_phiDist` could use `d_φ ≤ segLength` and the joint
+  continuity of `segLength` instead of `lemma2_6_near`.
