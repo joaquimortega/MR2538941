@@ -10,8 +10,13 @@ public import WeightedFock.CanonicalKernel
 /-!
 # The canonical solutions `u_w = conj(z - w) k_w`
 
-These functions show that `ρ → 0` is necessary in Theorem 1.3 and that the operator of
-Proposition 1.4 is never compact.
+This file proves that `u_w` is the canonical solution of `∂̄u = k_w`, that `‖u_w e^{-φ}‖₂ ≃ ρ(w)`,
+that `u_a` and `u_b` are almost orthogonal when `a` and `b` are far apart in the scale of `ρ`, and
+that every sequence which tends to `∞` has a subsequence whose points are far apart in this sense.
+
+These are the facts used in J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the Bergman
+kernel of the weighted Fock space*, J. Geom. Anal. **19** (2009), 890–910, to show that `ρ → 0` is
+necessary in Theorem 1.3 and that the operator of Proposition 1.4 is never compact.
 
 ## Implementation notes
 
@@ -37,6 +42,16 @@ namespace WeightedFock
 def testSolution (K : ℂ → ℂ → ℂ) (w z : ℂ) : ℂ :=
   conj (z - w) * normKernel K w z
 
+/-- A doubling weight is continuous. -/
+theorem continuous_of_isDoublingWeight {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ) :
+    Continuous φ :=
+  continuousOn_univ.1 hφ.weight.continuousOn
+
+/-- `|u_w(z)| = |z - w| |k_w(z)|`. -/
+private lemma norm_testSolution (K : ℂ → ℂ → ℂ) (w z : ℂ) :
+    ‖testSolution K w z‖ = dist z w * ‖normKernel K w z‖ := by
+  rw [testSolution, norm_mul, RCLike.norm_conj, dist_eq_norm]
+
 /-- `u_w` is continuous. -/
 private lemma continuous_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
     {K : ℂ → ℂ → ℂ} (hK : IsBergmanKernel φ K) (w : ℂ) : Continuous (testSolution K w) :=
@@ -47,7 +62,7 @@ private lemma continuous_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
 private lemma continuous_testSolution_mul {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
     {K : ℂ → ℂ → ℂ} (hK : IsBergmanKernel φ K) (w : ℂ) :
     Continuous fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := continuous_of_isDoublingWeight hφ
   exact (continuous_testSolution hφ hK w).mul
     (continuous_ofReal.comp (Real.continuous_exp.comp hφc.neg))
 
@@ -70,17 +85,27 @@ private lemma eLpNorm_two_eq {φ : ℂ → ℝ} {u : ℂ → ℂ} {ν : Measure 
     ENNReal.toReal_ofNat]
   simp only [enorm_mul_exp_sq]
 
+/-- `(B²)^{1/2} = B` in `ℝ≥0∞`. -/
 private lemma ofReal_sq_rpow_half {B : ℝ} (hB : 0 ≤ B) :
     ENNReal.ofReal (B ^ 2) ^ (1 / 2 : ℝ) = ENNReal.ofReal B := by
   rw [ENNReal.ofReal_rpow_of_nonneg (sq_nonneg _) (by norm_num), ← Real.sqrt_eq_rpow,
     Real.sqrt_sq hB]
 
+/-- If `∫ |F|² ≤ B²` then the `L²` norm of `F` is at most `B`. -/
+theorem eLpNorm_two_le_of_lintegral_sq {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
+    {F : α → ℂ} (hF : AEStronglyMeasurable F ν) {B : ℝ} (hB : 0 ≤ B)
+    (h : ∫⁻ z, ‖F z‖ₑ ^ (2 : ℝ) ∂ν ≤ ENNReal.ofReal (B ^ 2)) :
+    eLpNorm F 2 ν ≤ ENNReal.ofReal B := by
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hF,
+    ENNReal.toReal_ofNat, ← ofReal_sq_rpow_half hB]
+  exact ENNReal.rpow_le_rpow h (by norm_num)
+
+/-- `eLpNorm_two_le_of_lintegral_sq` for `u e^{-φ}`. -/
 private lemma eLpNorm_two_le {φ : ℂ → ℝ} {u : ℂ → ℂ} {ν : Measure ℂ}
     (hu : AEStronglyMeasurable (fun z ↦ u z * (Real.exp (-φ z) : ℂ)) ν) {B : ℝ} (hB : 0 ≤ B)
     (h : ∫⁻ z, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-2 * φ z)) ∂ν ≤ ENNReal.ofReal (B ^ 2)) :
-    eLpNorm (fun z ↦ u z * (Real.exp (-φ z) : ℂ)) 2 ν ≤ ENNReal.ofReal B := by
-  rw [eLpNorm_two_eq hu, ← ofReal_sq_rpow_half hB]
-  exact ENNReal.rpow_le_rpow h (by norm_num)
+    eLpNorm (fun z ↦ u z * (Real.exp (-φ z) : ℂ)) 2 ν ≤ ENNReal.ofReal B :=
+  eLpNorm_two_le_of_lintegral_sq hu hB (by simpa only [enorm_mul_exp_sq] using h)
 
 /-- `∫_S |u_w|² e^{-2φ}` is bounded by an integral against `dσ`. -/
 private lemma exists_setLIntegral_testSolution_le (Cd : ℝ≥0) :
@@ -106,8 +131,6 @@ private lemma exists_setLIntegral_testSolution_le (Cd : ℝ≥0) :
   rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
   have hk := pow_le_pow_left₀ (norm_nonneg _) (h φ μ hφ hd K hK w z) 2
-  have hn : ‖testSolution K w z‖ = dist z w * ‖normKernel K w z‖ := by
-    rw [testSolution, norm_mul, RCLike.norm_conj, dist_eq_norm]
   have he : Real.exp (φ z) ^ 2 * Real.exp (-2 * φ z) = 1 := by
     rw [← Real.exp_natCast_mul, ← Real.exp_add, ← Real.exp_zero]
     congr 1
@@ -118,7 +141,7 @@ private lemma exists_setLIntegral_testSolution_le (Cd : ℝ≥0) :
     congr 1
     push_cast
     ring
-  rw [hn, Real.rpow_two, mul_pow]
+  rw [norm_testSolution, Real.rpow_two, mul_pow]
   calc dist z w ^ 2 * ‖normKernel K w z‖ ^ 2 * Real.exp (-2 * φ z)
       ≤ dist z w ^ 2 * (C * (massRadius μ z)⁻¹ * Real.exp (φ z) *
           Real.exp (-phiDist μ z w ^ ε)) ^ 2 * Real.exp (-2 * φ z) := by gcongr
@@ -172,7 +195,7 @@ private lemma bergmanProj_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (h�
   have hKz : ∀ z, K z b = (Real.sqrt ‖K b b‖ : ℂ) * normKernel K b z := fun z ↦ by
     rw [normKernel, mul_div_cancel₀ _ hKb]
   have h1 : MemLp (fun z ↦ (z - b) * normKernel K b z * (Real.exp (-φ z) : ℂ)) 2 volume := by
-    have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+    have hφc : Continuous φ := continuous_of_isDoublingWeight hφ
     have hm : Continuous fun z ↦ (z - b) * normKernel K b z * (Real.exp (-φ z) : ℂ) :=
       ((continuous_id.sub continuous_const).mul hk.1.continuous).mul
         (continuous_ofReal.comp (Real.continuous_exp.comp hφc.neg))
@@ -207,7 +230,7 @@ private lemma bergmanProj_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (h�
 theorem isCanonicalSolution_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
     {K : ℂ → ℂ → ℂ} (hK : IsBergmanKernel φ K) (w : ℂ) :
     IsCanonicalSolution φ (normKernel K w) (testSolution K w) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := continuous_of_isDoublingWeight hφ
   have hk := (memFock_normKernel hφ hK w).1
   rw [isCanonicalSolution_iff hφc]
   refine ⟨?_, memLp_testSolution hφ hK w, fun h hh ↦ ?_⟩
@@ -233,30 +256,19 @@ theorem isCanonicalSolution_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (
   · have := hK.integral_sub_bergmanProj_mul_conj hφc (memLp_testSolution hφ hK w) hh
     simpa only [bergmanProj_testSolution hφ hK, sub_zero] using this
 
-/-- `‖u_w‖ ≃ ρ(w)` in `L²(e^{-2φ})`. -/
-theorem eLpNorm_testSolution (Cd : ℝ≥0) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ Cd →
-      ∀ K, IsBergmanKernel φ K → ∀ w,
-        ENNReal.ofReal (C⁻¹ * massRadius μ w) ≤
-            eLpNorm (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) 2 volume ∧
-          eLpNorm (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) 2 volume ≤
-            ENNReal.ofReal (C * massRadius μ w) := by
-  obtain ⟨B, hB, hup⟩ := exists_lintegral_testSolution_le Cd
+/-- The lower bound `∫ |u_w|² e^{-2φ} ≥ L² ρ(w)²`: the mass of `k_w` near `w` is controlled by
+its value at `w`, so a fixed part of it lies in the annulus `ρ(w)/2 ≤ |z - w| < ρ(w)`. -/
+private lemma exists_le_lintegral_testSolution (Cd : ℝ≥0) :
+    ∃ L : ℝ, 0 < L ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
+      IsDoublingWith μ Cd → ∀ K, IsBergmanKernel φ K → ∀ w,
+        ENNReal.ofReal ((L * massRadius μ w) ^ 2) ≤
+          ∫⁻ z, ENNReal.ofReal (‖testSolution K w z‖ ^ 2 * Real.exp (-2 * φ z)) := by
   obtain ⟨C₈, hC₈, h8⟩ := lemma2_8c Cd one_pos (by norm_num : (1 / 2 : ℝ) < 1)
   obtain ⟨r, c, hr, hc, hlow⟩ := le_norm_normKernel Cd
   set L : ℝ := c / (2 * Real.sqrt C₈) with hL
   have hL0 : 0 < L := by positivity
-  refine ⟨max B L⁻¹, lt_max_of_lt_left hB, fun φ μ hφ hd K hK w ↦ ?_⟩
+  refine ⟨L, hL0, fun φ μ hφ hd K hK w ↦ ?_⟩
   have hρ := (hφ.isDoublingMeasure hd).massRadius_pos w
-  have hm : AEStronglyMeasurable (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) volume :=
-    (continuous_testSolution_mul hφ hK w).aestronglyMeasurable
-  refine ⟨?_, (eLpNorm_two_le hm (by positivity) (hup φ μ hφ hd K hK w)).trans
-    (ENNReal.ofReal_le_ofReal (by gcongr; exact le_max_left _ _))⟩
-  have hCL : (max B L⁻¹)⁻¹ ≤ L := inv_le_of_inv_le₀ hL0 (le_max_right _ _)
-  refine (ENNReal.ofReal_le_ofReal
-    (mul_le_mul_of_nonneg_right hCL hρ.le)).trans ?_
-  rw [eLpNorm_two_eq hm, ← ofReal_sq_rpow_half (by positivity : 0 ≤ L * massRadius μ w)]
-  refine ENNReal.rpow_le_rpow ?_ (by norm_num)
   set A : Set ℂ := rhoBall μ w 1 \ rhoBall μ w (1 / 2) with hA
   have h1 := h8 φ μ hφ hd (normKernel K w) w
     (memFock_normKernel hφ hK w).1.1.differentiableOn
@@ -283,9 +295,7 @@ theorem eLpNorm_testSolution (Cd : ℝ≥0) :
       have := hz.2
       rw [rhoBall, mem_ball, not_lt] at this
       linarith
-    have hn : ‖testSolution K w z‖ = dist z w * ‖normKernel K w z‖ := by
-      rw [testSolution, norm_mul, RCLike.norm_conj, dist_eq_norm]
-    rw [hn, mul_pow, mul_assoc,
+    rw [norm_testSolution, mul_pow, mul_assoc,
       show massRadius μ w ^ 2 / 4 = (massRadius μ w / 2) ^ 2 by ring]
     gcongr
   refine le_trans ?_ h5
@@ -302,6 +312,49 @@ theorem eLpNorm_testSolution (Cd : ℝ≥0) :
   rw [ENNReal.ofReal_div_of_pos (by positivity)]
   exact ENNReal.div_le_of_le_mul' h6
 
+/-- `‖u_w‖ ≃ ρ(w)` in `L²(e^{-2φ})`. -/
+theorem eLpNorm_testSolution (Cd : ℝ≥0) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ Cd →
+      ∀ K, IsBergmanKernel φ K → ∀ w,
+        ENNReal.ofReal (C⁻¹ * massRadius μ w) ≤
+            eLpNorm (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) 2 volume ∧
+          eLpNorm (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) 2 volume ≤
+            ENNReal.ofReal (C * massRadius μ w) := by
+  obtain ⟨B, hB, hup⟩ := exists_lintegral_testSolution_le Cd
+  obtain ⟨L, hL0, hlow⟩ := exists_le_lintegral_testSolution Cd
+  refine ⟨max B L⁻¹, lt_max_of_lt_left hB, fun φ μ hφ hd K hK w ↦ ?_⟩
+  have hρ := (hφ.isDoublingMeasure hd).massRadius_pos w
+  have hm : AEStronglyMeasurable (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) volume :=
+    (continuous_testSolution_mul hφ hK w).aestronglyMeasurable
+  refine ⟨?_, (eLpNorm_two_le hm (by positivity) (hup φ μ hφ hd K hK w)).trans
+    (ENNReal.ofReal_le_ofReal (by gcongr; exact le_max_left _ _))⟩
+  have hCL : (max B L⁻¹)⁻¹ ≤ L := inv_le_of_inv_le₀ hL0 (le_max_right _ _)
+  refine (ENNReal.ofReal_le_ofReal
+    (mul_le_mul_of_nonneg_right hCL hρ.le)).trans ?_
+  rw [eLpNorm_two_eq hm, ← ofReal_sq_rpow_half (by positivity : 0 ≤ L * massRadius μ w)]
+  exact ENNReal.rpow_le_rpow (hlow φ μ hφ hd K hK w) (by norm_num)
+
+/-- Outside a large disc of centre `w`, in the scale of `ρ(w)`, the norm of `u_w` is a small
+multiple of `ρ(w)`. -/
+private lemma exists_eLpNorm_testSolution_compl_le (Cd : ℝ≥0) {η : ℝ} (hη : 0 < η) :
+    ∃ r : ℝ, 0 < r ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ Cd →
+      ∀ K, IsBergmanKernel φ K → ∀ w,
+        eLpNorm (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) 2
+          (volume.restrict (rhoBall μ w r)ᶜ) ≤ ENNReal.ofReal (η * massRadius μ w) := by
+  obtain ⟨C, ε, hC, hε, hS⟩ := exists_setLIntegral_testSolution_le Cd
+  obtain ⟨r, hr, htail⟩ := lemma2_7_tail Cd hε (two_pos : (0 : ℝ) < 2)
+    (zero_le_two : (0 : ℝ) ≤ 2) (η := (η / C) ^ 2) (by positivity)
+  refine ⟨r, one_pos.trans_le hr, fun φ μ hφ hd K hK w ↦ ?_⟩
+  have hμ := hφ.isDoublingMeasure hd
+  have hρ := hμ.massRadius_pos w
+  refine eLpNorm_two_le (continuous_testSolution_mul hφ hK w).aestronglyMeasurable
+    (by positivity) ?_
+  have hms : MeasurableSet (rhoBall μ w r)ᶜ := measurableSet_ball.compl
+  refine (hS φ μ hφ hd K hK w _ hms).trans ((mul_le_mul_right (htail μ hμ w) _).trans_eq ?_)
+  rw [← ENNReal.ofReal_mul (by positivity), Real.rpow_two]
+  congr 1
+  field_simp
+
 /-- `u_a` and `u_b` are almost orthogonal if `a` and `b` are far from each other. -/
 theorem norm_inner_testSolution_le (Cd : ℝ≥0) {η : ℝ} (hη : 0 < η) :
     ∃ R : ℝ, 0 < R ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ Cd →
@@ -310,31 +363,18 @@ theorem norm_inner_testSolution_le (Cd : ℝ≥0) {η : ℝ} (hη : 0 < η) :
           ‖∫ z, testSolution K a z * conj (testSolution K b z) * (Real.exp (-2 * φ z) : ℂ)‖ ≤
             η * (massRadius μ a * massRadius μ b) := by
   obtain ⟨B, hB, hup⟩ := exists_lintegral_testSolution_le Cd
-  obtain ⟨C, ε, hC, hε, hS⟩ := exists_setLIntegral_testSolution_le Cd
-  obtain ⟨r, hr, htail⟩ := lemma2_7_tail Cd hε (two_pos : (0 : ℝ) < 2)
-    (zero_le_two : (0 : ℝ) ≤ 2) (η := (η / (2 * B * C)) ^ 2) (by positivity)
-  refine ⟨2 * r, by positivity, fun φ μ hφ hd K hK a b ha hb ↦ ?_⟩
+  obtain ⟨r, hr, htail⟩ := exists_eLpNorm_testSolution_compl_le Cd
+    (η := η / (2 * B)) (by positivity)
+  refine ⟨2 * r, mul_pos two_pos hr, fun φ μ hφ hd K hK a b ha hb ↦ ?_⟩
   have hμ := hφ.isDoublingMeasure hd
-  have hρa := hμ.massRadius_pos a
-  have hρb := hμ.massRadius_pos b
   set g : ℂ → ℂ → ℂ := fun w z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ) with hg
   have hm : ∀ w (ν : Measure ℂ), AEStronglyMeasurable (g w) ν := fun w ν ↦
     (continuous_testSolution_mul hφ hK w).aestronglyMeasurable
   have hfull : ∀ w, eLpNorm (g w) 2 volume ≤ ENNReal.ofReal (B * massRadius μ w) := fun w ↦
     eLpNorm_two_le (hm w _) (mul_nonneg hB.le (massRadius_nonneg _ _)) (hup φ μ hφ hd K hK w)
-  have hout : ∀ w, eLpNorm (g w) 2 (volume.restrict (rhoBall μ w r)ᶜ) ≤
-      ENNReal.ofReal (η / (2 * B) * massRadius μ w) := fun w ↦ by
-    have hρ := hμ.massRadius_pos w
-    refine eLpNorm_two_le (hm w _) (by positivity) ?_
-    have hms : MeasurableSet (rhoBall μ w r)ᶜ := measurableSet_ball.compl
-    refine (hS φ μ hφ hd K hK w _ hms).trans
-      ((mul_le_mul_right (htail μ hμ w) _).trans_eq ?_)
-    rw [← ENNReal.ofReal_mul (by positivity), Real.rpow_two]
-    congr 1
-    field_simp
   -- Cauchy–Schwarz on a set
-  have hCS : ∀ S : Set ℂ, ∫⁻ z in S, ‖g a z‖ₑ * ‖g b z‖ₑ ≤
-      eLpNorm (g a) 2 (volume.restrict S) * eLpNorm (g b) 2 (volume.restrict S) := fun S ↦ by
+  have hCS : ∀ (a b : ℂ) (S : Set ℂ), ∫⁻ z in S, ‖g a z‖ₑ * ‖g b z‖ₑ ≤
+      eLpNorm (g a) 2 (volume.restrict S) * eLpNorm (g b) 2 (volume.restrict S) := fun a b S ↦ by
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top (hm a _),
       eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top (hm b _),
       ENNReal.toReal_ofNat]
@@ -346,17 +386,12 @@ theorem norm_inner_testSolution_le (Cd : ℝ≥0) {η : ℝ} (hη : 0 < η) :
     rw [rhoBall, mem_ball] at h1 h2
     have := dist_triangle_left a b z
     linarith
-  have hA : ∫⁻ z in (rhoBall μ a r)ᶜ, ‖g a z‖ₑ * ‖g b z‖ₑ ≤
-      ENNReal.ofReal (η / 2 * (massRadius μ a * massRadius μ b)) := by
-    refine (hCS _).trans ((mul_le_mul' (hout a)
-      ((eLpNorm_mono_measure _ Measure.restrict_le_self).trans (hfull b))).trans_eq ?_)
-    rw [← ENNReal.ofReal_mul (by positivity)]
-    congr 1
-    field_simp
-  have hB' : ∫⁻ z in (rhoBall μ b r)ᶜ, ‖g a z‖ₑ * ‖g b z‖ₑ ≤
-      ENNReal.ofReal (η / 2 * (massRadius μ a * massRadius μ b)) := by
-    refine (hCS _).trans ((mul_le_mul'
-      ((eLpNorm_mono_measure _ Measure.restrict_le_self).trans (hfull a)) (hout b)).trans_eq ?_)
+  -- each of the two complements contributes at most `η ρ(a) ρ(b) / 2`
+  have hout : ∀ v w, ∫⁻ z in (rhoBall μ v r)ᶜ, ‖g v z‖ₑ * ‖g w z‖ₑ ≤
+      ENNReal.ofReal (η / 2 * (massRadius μ v * massRadius μ w)) := fun v w ↦ by
+    have hρv := hμ.massRadius_pos v
+    refine (hCS v w _).trans ((mul_le_mul' (htail φ μ hφ hd K hK v)
+      ((eLpNorm_mono_measure _ Measure.restrict_le_self).trans (hfull w))).trans_eq ?_)
     rw [← ENNReal.ofReal_mul (by positivity)]
     congr 1
     field_simp
@@ -371,15 +406,29 @@ theorem norm_inner_testSolution_le (Cd : ℝ≥0) {η : ℝ} (hη : 0 < η) :
     rw [he, ofReal_mul]
     simp only [hg, eNorm_mul, hc]
     ring
+  have hρa := hμ.massRadius_pos a
+  have hρb := hμ.massRadius_pos b
+  have hB' : ∫⁻ z in (rhoBall μ b r)ᶜ, ‖g a z‖ₑ * ‖g b z‖ₑ ≤
+      ENNReal.ofReal (η / 2 * (massRadius μ a * massRadius μ b)) := by
+    simpa only [mul_comm ‖g b _‖ₑ, mul_comm (massRadius μ b)] using hout b a
   rw [← ENNReal.ofReal_le_ofReal_iff (by positivity), ofReal_norm]
   refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   simp only [hpt]
   rw [← setLIntegral_univ]
   refine (lintegral_mono_set hcover).trans ((lintegral_union_le _ _ _).trans
-    ((add_le_add hA hB').trans_eq ?_))
+    ((add_le_add (hout a b) hB').trans_eq ?_))
   rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
   congr 1
   ring
+
+/-- A canonical solution of `∂̄u = f`, where `f = k_w` almost everywhere, is `u_w` almost
+everywhere. -/
+theorem ae_eq_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
+    {K : ℂ → ℂ → ℂ} (hK : IsBergmanKernel φ K) {w : ℂ} {f u : ℂ → ℂ}
+    (hu : IsCanonicalSolution φ f u) (hf : f =ᵐ[volume] normKernel K w) :
+    u =ᵐ[volume] testSolution K w :=
+  (hu.congr_ae hf .rfl).ae_eq (continuous_of_isDoublingWeight hφ)
+    (isCanonicalSolution_testSolution hφ hK w)
 
 /-- `ρ(z)/|z| → 0`, so a sequence that tends to `∞` has a subsequence whose points are far from each
 other in the scale of `ρ`. -/
