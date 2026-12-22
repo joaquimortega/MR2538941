@@ -10,6 +10,19 @@ public import AnalysisToolkit.Complex.CauchyTransform
 
 /-!
 # Theorem 1.2, first part: a solution operator with an explicit kernel
+
+Theorem 1.2 of J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the Bergman kernel of the
+weighted Fock space*, J. Geom. Anal. **19** (2009): there is a kernel `G` with the estimates
+`HasKernelBound` such that `u = kernelOp φ G f` solves `∂̄u = f` for all admissible `f`
+(`exists_solutionKernel`).
+
+The kernel is built from the normalized reproducing kernels `k_w = K_w / √K(w, w)`, which are unit
+vectors of `F²_φ`, decay as `ρ⁻¹ e^φ exp(-d_φ^ε)` and are bounded below by `ρ(w)⁻¹ e^φ` near `w`
+(from Theorem 1.1 and Propositions 2.10 and 2.11).  For every `ζ` a centre `c(ζ)` with
+`ζ ∈ D^r(c(ζ))` is chosen measurably, and
+`G(z, ζ) = π⁻¹ (z - ζ)⁻¹ k_{c(ζ)}(z) / k_{c(ζ)}(ζ) · e^{φ(ζ) - φ(z)}`.
+The estimate of `G` follows from those of `k_w`, and the equation from Pompeiu's formula for each
+`ζ` and Fubini's theorem.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -124,8 +137,8 @@ theorem norm_normKernel_le (Cd : ℝ≥0) :
 
 /-- The lower estimate of `k_w` near `w`. -/
 theorem le_norm_normKernel (Cd : ℝ≥0) :
-    ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith
-      μ Cd →
+    ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
+      IsDoublingWith μ Cd →
       ∀ K, IsBergmanKernel φ K → ∀ w z, dist w z < r * massRadius μ w →
         c * (massRadius μ w)⁻¹ * Real.exp (φ z) ≤ ‖normKernel K w z‖ := by
   obtain ⟨r, c, hr, hc, H₁⟩ := proposition2_11_lower Cd
@@ -154,7 +167,6 @@ theorem le_norm_normKernel (Cd : ℝ≥0) :
 private theorem exists_measurable_centre {ρ : ℂ → ℝ} (hρ : Continuous ρ) (hpos : ∀ z, 0 < ρ z)
     {r : ℝ} (hr : 0 < r) :
     ∃ c : ℂ → ℂ, Measurable c ∧ ∀ ζ, dist (c ζ) ζ < r * ρ (c ζ) := by
-  classical
   have hex : ∀ ζ, ∃ j, dist (TopologicalSpace.denseSeq ℂ j) ζ <
       r * ρ (TopologicalSpace.denseSeq ℂ j) := by
     intro ζ
@@ -171,7 +183,7 @@ private theorem exists_measurable_centre {ρ : ℂ → ℝ} (hρ : Continuous ρ
   exact (isOpen_lt (by fun_prop) continuous_const).measurableSet
 
 /-- Admissible data are locally integrable. -/
-private theorem locallyIntegrable_of_isAdmissible {φ : ℂ → ℝ} (hφ : Continuous φ) {f : ℂ → ℂ}
+theorem IsAdmissible.locallyIntegrable {φ : ℂ → ℝ} (hφ : Continuous φ) {f : ℂ → ℂ}
     (hf : IsAdmissible φ f) : LocallyIntegrable f volume := by
   obtain ⟨M, hM⟩ := hf
   have hpos : ∀ ζ : ℂ, 0 < 1 + ‖ζ‖ := fun ζ ↦ by positivity
@@ -224,17 +236,10 @@ private theorem integral_kernelOp_mul_dbar {φ : ℂ → ℝ} {μ : Measure ℂ}
     (hinner : ∀ ζ, ∫ z, (Real.exp (φ z - φ ζ) : ℂ) * G z ζ * f ζ * dbar α z = -(f ζ * α ζ)) :
     ∫ z, kernelOp φ G f z * dbar α z = -∫ z, f z * α z := by
   obtain ⟨R, hR⟩ := hc.isCompact.isBounded.subset_ball (0 : ℂ)
-  have hzero : ∀ z ∉ ball (0 : ℂ) R, dbar α z = 0 := by
-    intro z hz
-    have h : fderiv ℝ α z = 0 := fderiv_of_notMem_tsupport ℝ fun h ↦ hz (hR h)
-    simp [dbar, h]
-  have hcont : Continuous (dbar α) := by
-    have : Continuous (fderiv ℝ α) := hα.continuous_fderiv one_ne_zero
-    unfold dbar
-    fun_prop
-  obtain ⟨B, hB⟩ := hcont.bounded_above_of_compact_support
-    (HasCompactSupport.intro (isCompact_closedBall (0 : ℂ) R) fun z hz ↦
-      hzero z fun h ↦ hz (ball_subset_closedBall h))
+  have hzero : ∀ z ∉ ball (0 : ℂ) R, dbar α z = 0 := fun z hz ↦
+    dbar_eq_zero_of_notMem_tsupport fun h ↦ hz (hR h)
+  have hcont : Continuous (dbar α) := continuous_dbar hα
+  obtain ⟨B, hB⟩ := hcont.bounded_above_of_compact_support (hasCompactSupport_dbar hc)
   have hint : Integrable (fun p : ℂ × ℂ ↦
       (Real.exp (φ p.1 - φ p.2) : ℂ) * G p.1 p.2 * f p.2 * dbar α p.1)
       ((volume.restrict (ball 0 R)).prod volume) :=
@@ -246,6 +251,68 @@ private theorem integral_kernelOp_mul_dbar {φ : ℂ → ℝ} {μ : Measure ℂ}
   simp only [kernelOp, ← integral_mul_const]
   rw [integral_integral_swap hint]
   simp only [hset (fun z ↦ (Real.exp (φ z - φ _) : ℂ) * G z _ * f _), hinner, integral_neg]
+
+/-- The solution kernel is measurable. -/
+private theorem measurable_localKernel {φ : ℂ → ℝ} (hφ : Continuous φ) {k : ℂ → ℂ → ℂ}
+    (hk : Measurable (Function.uncurry k)) {c : ℂ → ℂ} (hc : Measurable c) :
+    Measurable (Function.uncurry (localKernel φ k c)) := by
+  have h1 : Measurable fun p : ℂ × ℂ ↦ k (c p.2) p.1 :=
+    hk.comp ((hc.comp measurable_snd).prodMk measurable_fst)
+  have h2 : Measurable fun p : ℂ × ℂ ↦ k (c p.2) p.2 :=
+    h1.comp (measurable_snd.prodMk measurable_snd)
+  have h3 : Measurable fun p : ℂ × ℂ ↦ (Real.exp (φ p.2 - φ p.1) : ℂ) :=
+    (continuous_ofReal.comp (by fun_prop)).measurable
+  exact ((measurable_const.mul (measurable_fst.sub measurable_snd).inv).mul (h1.div h2)).mul h3
+
+/-- The pointwise estimate of the solution kernel: the upper bound of `k_c` at `z`, its lower bound
+at `ζ`, the change from `ρ(c)` to `ρ(z)` and `d_φ(c, ζ) ≤ R`, where `c = c ζ`. -/
+private theorem norm_localKernel_le {φ : ℂ → ℝ} {μ : Measure ℂ} {k : ℂ → ℂ → ℂ} {c : ℂ → ℂ}
+    {z ζ : ℂ} {C₀ c₀ C₂ C₃ ε R : ℝ} (hC₀ : 0 < C₀) (hc₀ : 0 < c₀) (hC₂ : 0 < C₂) (hε : 0 < ε)
+    (hε1 : ε < 1) (hR : 0 ≤ R) (hρz : 0 < massRadius μ z) (hρc : 0 < massRadius μ (c ζ))
+    (hup : ‖k (c ζ) z‖ ≤
+      C₀ * (massRadius μ z)⁻¹ * Real.exp (φ z) * Real.exp (-phiDist μ z (c ζ) ^ ε))
+    (hlow : c₀ * (massRadius μ (c ζ))⁻¹ * Real.exp (φ ζ) ≤ ‖k (c ζ) ζ‖)
+    (hmove : massRadius μ (c ζ) / massRadius μ z * Real.exp (-phiDist μ z (c ζ) ^ ε) ≤
+      C₂ * Real.exp (-(1 / 2 * phiDist μ z (c ζ) ^ ε)))
+    (hnear : phiDist μ (c ζ) ζ ≤ R)
+    (Hexp : ∀ d : ℝ, 0 ≤ d → Real.exp (-(1 / 2 * d ^ ε)) ≤ C₃ * Real.exp (-d ^ (ε / 2))) :
+    ‖localKernel φ k c z ζ‖ ≤ Real.pi⁻¹ * (C₀ / c₀) * C₂ * Real.exp (1 / 2 * R ^ ε) * C₃ *
+      (dist z ζ)⁻¹ * Real.exp (-phiDist μ z ζ ^ (ε / 2)) := by
+  have hratio : ‖k (c ζ) z‖ / ‖k (c ζ) ζ‖ * Real.exp (φ ζ - φ z) ≤
+      C₀ / c₀ * (massRadius μ (c ζ) / massRadius μ z *
+        Real.exp (-phiDist μ z (c ζ) ^ ε)) := by
+    calc _ ≤ C₀ * (massRadius μ z)⁻¹ * Real.exp (φ z) * Real.exp (-phiDist μ z (c ζ) ^ ε) /
+            (c₀ * (massRadius μ (c ζ))⁻¹ * Real.exp (φ ζ)) * Real.exp (φ ζ - φ z) := by
+          gcongr
+      _ = _ := by
+          rw [Real.exp_sub]
+          field_simp
+  have hdist : phiDist μ z ζ ^ ε ≤ phiDist μ z (c ζ) ^ ε + R ^ ε := by
+    have h : phiDist μ z ζ ≤ phiDist μ z (c ζ) + R :=
+      (phiDist_triangle μ z (c ζ) ζ).trans (by gcongr)
+    exact (Real.rpow_le_rpow (phiDist_nonneg _ _ _) h hε.le).trans
+      (Real.rpow_add_le_add_rpow (phiDist_nonneg _ _ _) hR hε.le hε1.le)
+  have hexp : Real.exp (-(1 / 2 * phiDist μ z (c ζ) ^ ε)) ≤
+      Real.exp (1 / 2 * R ^ ε) * (C₃ * Real.exp (-phiDist μ z ζ ^ (ε / 2))) := by
+    calc _ ≤ Real.exp (1 / 2 * R ^ ε) * Real.exp (-(1 / 2 * phiDist μ z ζ ^ ε)) := by
+          rw [← Real.exp_add, Real.exp_le_exp]
+          linarith
+      _ ≤ _ := by
+          gcongr
+          exact Hexp _ (phiDist_nonneg _ _ _)
+  have hnorm : ‖localKernel φ k c z ζ‖ = Real.pi⁻¹ * (dist z ζ)⁻¹ *
+      (‖k (c ζ) z‖ / ‖k (c ζ) ζ‖ * Real.exp (φ ζ - φ z)) := by
+    rw [localKernel, norm_mul, norm_mul, norm_mul, norm_inv, norm_inv, norm_div,
+      norm_real, norm_real, Real.norm_of_nonneg Real.pi_pos.le,
+      Real.norm_of_nonneg (Real.exp_pos _).le, dist_eq_norm]
+    ring
+  rw [hnorm]
+  calc _ ≤ Real.pi⁻¹ * (dist z ζ)⁻¹ * (C₀ / c₀ * (C₂ *
+          (Real.exp (1 / 2 * R ^ ε) * (C₃ * Real.exp (-phiDist μ z ζ ^ (ε / 2)))))) :=
+        mul_le_mul_of_nonneg_left (hratio.trans (mul_le_mul_of_nonneg_left
+          (hmove.trans (mul_le_mul_of_nonneg_left hexp hC₂.le)) (by positivity)))
+          (mul_nonneg (by positivity) (inv_nonneg.2 dist_nonneg))
+    _ = _ := by ring
 
 /-- A kernel with the estimates of Theorem 1.2 which solves `∂̄u = f` for all admissible data. -/
 theorem exists_solutionKernel (Cd : ℝ≥0) :
@@ -259,7 +326,7 @@ theorem exists_solutionKernel (Cd : ℝ≥0) :
   obtain ⟨C₂, hC₂, Hρ⟩ := massRadius_rpow_mul_exp_le Cd hε one_pos 1
   obtain ⟨C₃, hC₃, Hexp⟩ := exists_exp_neg_mul_rpow_le (ε := ε) (ε' := ε / 2) (c := 1 / 2)
     (half_pos hε) (half_lt_self hε) (by norm_num)
-  set A := Real.pi⁻¹ * (C₀ / c₀) * C₂ * Real.exp (1 / 2 * (C₁ * r) ^ ε) * C₃ with hA
+  set A := Real.pi⁻¹ * (C₀ / c₀) * C₂ * Real.exp (1 / 2 * (C₁ * r) ^ ε) * C₃
   have hA0 : 0 < A := by positivity
   refine ⟨A, ε / 2, hA0, half_pos hε, by linarith, fun φ μ hφ hd ↦ ?_⟩
   have hμ := hφ.isDoublingMeasure hd
@@ -271,77 +338,32 @@ theorem exists_solutionKernel (Cd : ℝ≥0) :
   have hk0 : ∀ ζ, 0 < ‖normKernel K (c ζ) ζ‖ := fun ζ ↦ by
     have := hρ (c ζ)
     exact lt_of_lt_of_le (by positivity) (Hlow φ μ hφ hd K hK (c ζ) ζ (hc ζ))
-  set G := localKernel φ (normKernel K) c with hGdef
-  have hGm : Measurable (Function.uncurry G) := by
-    have h1 : Measurable fun p : ℂ × ℂ ↦ normKernel K (c p.2) p.1 := by
-      have hc2 : Measurable fun p : ℂ × ℂ ↦ c p.2 := hcm.comp measurable_snd
-      exact (hKc.measurable.comp (measurable_fst.prodMk hc2)).div
+  set G := localKernel φ (normKernel K) c
+  have hk : Measurable (Function.uncurry (normKernel K)) := by
+    have h : Measurable fun p : ℂ × ℂ ↦ normKernel K p.1 p.2 :=
+      (hKc.measurable.comp (measurable_snd.prodMk measurable_fst)).div
         (measurable_ofReal.comp
-          (hKc.measurable.comp (hc2.prodMk hc2)).norm.sqrt)
-    have h2 : Measurable fun p : ℂ × ℂ ↦ normKernel K (c p.2) p.2 :=
-      h1.comp (measurable_snd.prodMk measurable_snd)
-    have h3 : Measurable fun p : ℂ × ℂ ↦ (Real.exp (φ p.2 - φ p.1) : ℂ) :=
-      (continuous_ofReal.comp (by fun_prop)).measurable
-    exact ((measurable_const.mul (measurable_fst.sub measurable_snd).inv).mul
-      (h1.div h2)).mul h3
+          (hKc.measurable.comp (measurable_fst.prodMk measurable_fst)).norm.sqrt)
+    exact h
   have hbound : HasKernelBound μ A (ε / 2) G := by
-    refine hasKernelBound_of_le hμ hA0.le hGm fun z ζ _ ↦ ?_
+    refine hasKernelBound_of_le hμ hA0.le (measurable_localKernel hφc hk hcm) fun z ζ _ ↦ ?_
     have hρz := hρ z
     have hρc := hρ (c ζ)
-    have hup := Hup φ μ hφ hd K hK (c ζ) z
-    have hlow := Hlow φ μ hφ hd K hK (c ζ) ζ (hc ζ)
-    have hratio : ‖normKernel K (c ζ) z‖ / ‖normKernel K (c ζ) ζ‖ * Real.exp (φ ζ - φ z) ≤
-        C₀ / c₀ * (massRadius μ (c ζ) / massRadius μ z *
-          Real.exp (-phiDist μ z (c ζ) ^ ε)) := by
-      calc _ ≤ C₀ * (massRadius μ z)⁻¹ * Real.exp (φ z) * Real.exp (-phiDist μ z (c ζ) ^ ε) /
-              (c₀ * (massRadius μ (c ζ))⁻¹ * Real.exp (φ ζ)) * Real.exp (φ ζ - φ z) := by
-            gcongr
-        _ = _ := by
-            rw [Real.exp_sub]
-            field_simp
     have hmove : massRadius μ (c ζ) / massRadius μ z * Real.exp (-phiDist μ z (c ζ) ^ ε) ≤
         C₂ * Real.exp (-(1 / 2 * phiDist μ z (c ζ) ^ ε)) := by
       have h := Hρ μ hμ z (c ζ)
       rw [Real.rpow_one, Real.rpow_one, one_mul] at h
       rw [div_mul_eq_mul_div, div_le_iff₀ hρz]
       linarith
-    have hdist : phiDist μ z ζ ^ ε ≤ phiDist μ z (c ζ) ^ ε + (C₁ * r) ^ ε := by
-      have h1 : phiDist μ (c ζ) ζ ≤ C₁ * r := by
-        refine (Hnear μ hμ (c ζ) ζ (hc ζ).le).2.trans ?_
-        gcongr
-        exact (div_le_iff₀ hρc).2 (hc ζ).le
-      have h2 : phiDist μ z ζ ≤ phiDist μ z (c ζ) + C₁ * r :=
-        (phiDist_triangle μ z (c ζ) ζ).trans (by gcongr)
-      exact (Real.rpow_le_rpow (phiDist_nonneg _ _ _) h2 hε.le).trans
-        (Real.rpow_add_le_add_rpow (phiDist_nonneg _ _ _) (by positivity) hε.le hε1.le)
-    have hexp : Real.exp (-(1 / 2 * phiDist μ z (c ζ) ^ ε)) ≤
-        Real.exp (1 / 2 * (C₁ * r) ^ ε) * (C₃ * Real.exp (-phiDist μ z ζ ^ (ε / 2))) := by
-      calc _ ≤ Real.exp (1 / 2 * (C₁ * r) ^ ε) *
-              Real.exp (-(1 / 2 * phiDist μ z ζ ^ ε)) := by
-            rw [← Real.exp_add, Real.exp_le_exp]
-            linarith
-        _ ≤ _ := by
-            gcongr
-            exact Hexp _ (phiDist_nonneg _ _ _)
-    have hnorm : ‖G z ζ‖ = Real.pi⁻¹ * (dist z ζ)⁻¹ *
-        (‖normKernel K (c ζ) z‖ / ‖normKernel K (c ζ) ζ‖ * Real.exp (φ ζ - φ z)) := by
-      rw [hGdef, localKernel, norm_mul, norm_mul, norm_mul, norm_inv, norm_inv, norm_div,
-        norm_real, norm_real, Real.norm_of_nonneg Real.pi_pos.le,
-        Real.norm_of_nonneg (Real.exp_pos _).le, dist_eq_norm]
-      ring
-    rw [hnorm]
-    calc _ ≤ Real.pi⁻¹ * (dist z ζ)⁻¹ * (C₀ / c₀ * (C₂ *
-            (Real.exp (1 / 2 * (C₁ * r) ^ ε) *
-              (C₃ * Real.exp (-phiDist μ z ζ ^ (ε / 2)))))) :=
-          mul_le_mul_of_nonneg_left (hratio.trans (mul_le_mul_of_nonneg_left
-            (hmove.trans (mul_le_mul_of_nonneg_left hexp hC₂.le)) (by positivity)))
-            (mul_nonneg (by positivity) (inv_nonneg.2 dist_nonneg))
-      _ = _ := by
-          rw [hA]
-          ring
+    have hnear : phiDist μ (c ζ) ζ ≤ C₁ * r := by
+      refine (Hnear μ hμ (c ζ) ζ (hc ζ).le).2.trans ?_
+      gcongr
+      exact (div_le_iff₀ hρc).2 (hc ζ).le
+    exact norm_localKernel_le hC₀ hc₀ hC₂ hε hε1 (by positivity) hρz hρc
+      (Hup φ μ hφ hd K hK (c ζ) z) (Hlow φ μ hφ hd K hK (c ζ) ζ (hc ζ)) hmove hnear Hexp
   refine ⟨G, hbound, fun f hf ↦ ⟨?_, ?_, fun α hα hαc _ ↦ ?_⟩⟩
   · exact (integrable_kernelOp hφ (half_pos hε) hbound hf).2.2.locallyIntegrableOn _
-  · exact (locallyIntegrable_of_isAdmissible hφc hf).locallyIntegrableOn _
+  · exact (hf.locallyIntegrable hφc).locallyIntegrableOn _
   have hα1 : ContDiff ℝ 1 α := hα.of_le (by exact_mod_cast le_top)
   refine integral_kernelOp_mul_dbar hφ (half_pos hε) hbound hf hα1 hαc fun ζ ↦ ?_
   exact integral_localKernel_mul_dbar (memFock_normKernel hφ hK (c ζ)).1.1

@@ -21,3 +21,8 @@
   `π⁻¹ (z - ζ)⁻¹ k_c(z) / k_c(ζ) · e^{φ(ζ) - φ(z)}`, with `c = c(ζ)`.
 * NOTEBOOK: a measurable partition subordinate to the covering by the discs `D^r(z_j)` replaces the
   smooth partition of unity; no bounded overlap of the covering is needed.
+* The construction is in three private steps: `measurable_localKernel`, `norm_localKernel_le` (the
+  estimate at one pair `(z, ζ)`) and the equation (`integral_localKernel_mul_dbar`,
+  `integral_kernelOp_mul_dbar`).
+* The private `locallyIntegrable_of_isAdmissible` is now the public `IsAdmissible.locallyIntegrable`
+  (admissible data are locally integrable); M11 uses it.
