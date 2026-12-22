@@ -33,3 +33,18 @@ Dropped: the whole section on separated sequences (`IsRhoSeparatedWith`, `lemma6
 |---|---|
 | `OC.ofReal_log_le_tsum_indicator` | private copy (the library's is private) |
 | `OC.IsLocDoublingM.integrableOn_log_dist` | `integrableOn_log_dist` |
+
+## `Metric.lean` (from `Metric.lean`)
+
+Dropped: `isRhoSeparated_iff_rhoDist`. No other change (docstrings).
+
+## `Local/LogEstimates.lean` (from `Local/LogEstimates.lean`)
+
+No change except the header and docstrings.
+
+## `Local/MeanValue.lean` (from `Local/MeanValue.lean`)
+
+| source | replacement |
+|---|---|
+| `OC.lintegral_ball_eq_lintegral_circle` | `setLIntegral_ball_eq_lintegral_circleMap` |
+| `OC.norm_circleMap_sub_center` | `circleMap_sub_center`, `norm_circleMap_zero` |

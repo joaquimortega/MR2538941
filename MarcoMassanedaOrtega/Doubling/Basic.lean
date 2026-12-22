@@ -32,8 +32,7 @@ namespace MMO
 
 /-! ## `ρ` and doubling for arbitrary measures
 
-These facts need no doubling (or hold for every scaling factor).  They are used by M07, M08, M09
-and later modules. -/
+These facts need no doubling (or hold for every scaling factor).  -/
 
 /-- `ρ` is continuous for every measure (so `sigmaMeasure μ` has a measurable density). -/
 theorem continuous_massRadius_any (μ : Measure ℂ) : Continuous (massRadius μ) :=
@@ -360,8 +359,7 @@ theorem measure_rhoBall_one (h : IsDoublingMeasure μ Cd) (z : ℂ) : μ (rhoBal
   rw [rhoBall, one_mul]
   exact h.measure_ball_massRadius z
 
-/-- `μ(D(z, r)) < 1 ↔ r < ρ(z)`.  (For `r ≤ 0` both sides hold.  The pre-agreed version had a
-superfluous hypothesis `0 < r`, removed because it would be an unused variable.) -/
+/-- `μ(D(z, r)) < 1 ↔ r < ρ(z)`.  (For `r ≤ 0` both sides hold.) -/
 theorem measure_ball_lt_one_iff (h : IsDoublingMeasure μ Cd) (z : ℂ) {r : ℝ} :
     μ (ball z r) < 1 ↔ r < massRadius μ z := by
   constructor
@@ -759,7 +757,7 @@ theorem measure_rhoBall_bounds (Cd : ℝ≥0) :
             gcongr
             exact le_max_right _ _
 
-/-- **Core of Lemma 2** (blueprint §4.4.1, (L2*)): if `|z - ζ| ≥ ρ(ζ)` then
+/-- **Core of Lemma 2**: if `|z - ζ| ≥ ρ(ζ)` then
 `ρ(z) ≤ A₂ ρ(ζ) (|z - ζ|/ρ(ζ))^{1-δ₂}`, with `A₂, δ₂` depending only on `Cd`. -/
 private theorem massRadius_le_core (Cd : ℝ≥0) :
     ∃ A δ : ℝ, 1 ≤ A ∧ 0 < δ ∧ δ ≤ 1 / 2 ∧ ∀ μ : Measure ℂ, IsDoublingMeasure μ Cd →
