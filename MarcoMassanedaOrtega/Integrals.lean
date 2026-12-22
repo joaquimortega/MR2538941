@@ -297,7 +297,7 @@ theorem lemma5a (Cd : ℝ≥0) :
 
 /-- **Lemma 5(a), off-centre**: for every `w ∈ ℂ`,
 `∫_{D(z,r)} log(2r/|w - ζ|) dμ(ζ) ≤ C μ(D(z, r))` (used for Green functions and log-potentials
-of pieces of `μ`, M06; the integrand vanishes off `D(w, 2r)`). -/
+of pieces of `μ`; the integrand vanishes off `D(w, 2r)`). -/
 theorem lemma5a_offCenter (Cd : ℝ≥0) :
     ∃ C : ℝ, 0 < C ∧ ∀ μ : Measure ℂ, IsDoublingMeasure μ Cd → ∀ (z w : ℂ) (r : ℝ),
       ∫⁻ ζ in ball z r, ENNReal.ofReal (Real.log (2 * r / dist w ζ)) ∂μ ≤
