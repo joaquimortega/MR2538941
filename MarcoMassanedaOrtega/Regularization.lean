@@ -460,8 +460,7 @@ theorem smoothedDens_bounds (Cd : ℝ≥0) :
           rw [div_div]
       _ ≤ K / massRadius μ x ^ 2 := by gcongr
 
-/-- `|∇w| ≲ ρ_μ⁻³` and `|∇²w| ≲ ρ_μ⁻⁴`, with constants depending only on `Cd` (the second bound
-is used for Lemma 16, M20). -/
+/-- `|∇w| ≲ ρ_μ⁻³` and `|∇²w| ≲ ρ_μ⁻⁴`, with constants depending only on `Cd`. -/
 theorem smoothedDens_deriv_bounds (Cd : ℝ≥0) :
     ∃ C : ℝ, 0 < C ∧ ∀ μ : Measure ℂ, IsDoublingMeasure μ Cd → ∀ x : ℂ,
       ‖fderiv ℝ (smoothedDens μ) x‖ ≤ C / massRadius μ x ^ 3 ∧

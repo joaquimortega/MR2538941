@@ -683,7 +683,7 @@ private theorem lintegral_inter_small_le {W : ℂ → ℝ} {γ C : ℝ} (hγ : -
         field_simp
         ring
 
-/-- **Key estimate** (blueprint §2.2): for a density `W` with `c|ζ|^γ ≤ W(ζ) ≤ C|ζ|^γ`
+/-- **Key estimate**: for a density `W` with `c|ζ|^γ ≤ W(ζ) ≤ C|ζ|^γ`
 (`ζ ≠ 0`, `γ > -2`), `μ(D(z, r)) ≃ r² max(|z|, r)^γ` for all `z` and `r > 0`. -/
 theorem measure_ball_rpow_bounds {W : ℂ → ℝ} {γ c C : ℝ} (hγ : -2 < γ) (hc : 0 < c)
     (hW : Measurable W) (hWb : ∀ z : ℂ, z ≠ 0 → c * ‖z‖ ^ γ ≤ W z ∧ W z ≤ C * ‖z‖ ^ γ) :
@@ -774,7 +774,7 @@ theorem measure_ball_rpow_bounds {W : ℂ → ℝ} {γ c C : ℝ} (hγ : -2 < γ
 
 /-! ## Doubling and `ρ(z) ≃ (1 + |z|)^{-γ/2}` -/
 
-/-- **Blueprint §2.2** (the statement of `MMO.isDoublingMeasure_of_rpow_comparable`): a density
+/-- (The statement of `MMO.isDoublingMeasure_of_rpow_comparable`.) a density
 comparable to `|z|^γ`, `γ > -2`, is doubling with `ρ(z) ≃ (1 + |z|)^{-γ/2}`. -/
 theorem isDoublingMeasure_of_rpow_bounds {W : ℂ → ℝ} {γ c C : ℝ} (hγ : -2 < γ) (hc : 0 < c)
     (hW : Measurable W) (hWb : ∀ z : ℂ, z ≠ 0 → c * ‖z‖ ^ γ ≤ W z ∧ W z ≤ C * ‖z‖ ^ γ) :
