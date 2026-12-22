@@ -18,6 +18,9 @@ Proposition 1.4 is never compact.
 * Orthogonality of `u_w` to `F²_φ` is proved by showing `P u_w = 0`. To see that
   `z ↦ (z - w) K(z, b)` belongs to `F²_φ` we write `z - w = (z - b) + (b - w)`, so that the two
   terms are controlled by `‖u_b‖` and `‖k_b‖`.
+* The lower bound of `‖u_w‖` takes the value `k_w(w)` from `le_norm_normKernel`, instead of
+  `|k_w(w)|² = K(w, w)` and Proposition 2.10.
+* In `exists_subseq_far` the recursive choice is `exists_seq_of_forall_finset_exists`.
 * NOTEBOOK: the paper prints `⟨u_j, k_w⟩ = ⟨(z - z_j) k_{z_j}, k_w⟩ = 0`; the middle term is in
   general not zero (it is a multiple of `(w - z_j) k_{z_j}(w)`). The correct identity is
   `⟨u_j, k_w⟩ = ⟨k_{z_j}, (z - z_j) k_w⟩ = 0`.
