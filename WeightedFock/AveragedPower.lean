@@ -55,11 +55,13 @@ private def powA (ε a : ℝ) (y : ℂ) : ℝ := (‖y‖ ^ 2 + a) ^ (ε / 2)
 /-- The real inner product of `ℂ`, as a continuous bilinear map. -/
 private def realInner : ℂ →L[ℝ] ℂ →L[ℝ] ℝ := innerSL ℝ
 
--- Shortcuts: instance search does not find these two on the iterated space of linear maps.
-local instance : NormedAddCommGroup (ℂ →L[ℝ] ℂ →L[ℝ] ℝ) :=
+/-- Shortcut: instance search does not find the norm of the iterated space of linear maps. -/
+local instance normedAddCommGroupBilin : NormedAddCommGroup (ℂ →L[ℝ] ℂ →L[ℝ] ℝ) :=
   ContinuousLinearMap.toNormedAddCommGroup
 
-local instance : NormedSpace ℝ (ℂ →L[ℝ] ℂ →L[ℝ] ℝ) := ContinuousLinearMap.toNormedSpace
+/-- Shortcut: the normed space structure of the iterated space of linear maps. -/
+local instance normedSpaceBilin : NormedSpace ℝ (ℂ →L[ℝ] ℂ →L[ℝ] ℝ) :=
+  ContinuousLinearMap.toNormedSpace
 
 private theorem realInner_apply (y v : ℂ) : realInner y v = y.re * v.re + y.im * v.im := by
   change inner ℝ y v = _

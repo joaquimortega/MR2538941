@@ -11,40 +11,6 @@ different files: they only set how Lean names the auxiliary proofs, and add noth
 -/
 
 run_cmd do
-  let source := `AnalysisToolkit.Measures.MassRadius
-  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
-  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
-
-section
-
-@[expose] public noncomputable section
-
-open MeasureTheory Metric Set Filter
-
-open scoped ENNReal NNReal Topology
-
-namespace AnalysisToolkit
-
-section Pseudo
-
-variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X] {μ ν : Measure X} {x y : X}
-  {r R : ℝ}
-
-/-- The radius of the ball of mass one centred at `x`: the infimum of the `r > 0` with
-`1 ≤ μ (ball x r)`; it is `0` if there is no such `r`, and also if every ball around `x` of positive
-radius has mass `≥ 1` (a point mass at `x`). -/
-def massRadius (μ : Measure X) (x : X) : ℝ :=
-  sInf {r : ℝ | 0 < r ∧ 1 ≤ μ (ball x r)}
-
-end Pseudo
-
-end AnalysisToolkit
-
-end
-
-end
-
-run_cmd do
   let source := `AnalysisToolkit.Complex.Wirtinger.Defs
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
@@ -78,6 +44,40 @@ def IsWeakDbarSol (Ω : Set ℂ) (u g : ℂ → ℂ) : Prop :=
   LocallyIntegrableOn u Ω ∧ LocallyIntegrableOn g Ω ∧
     ∀ α : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) α → HasCompactSupport α → tsupport α ⊆ Ω →
       ∫ z, u z * dbar α z = -∫ z, g z * α z
+
+end AnalysisToolkit
+
+end
+
+end
+
+run_cmd do
+  let source := `AnalysisToolkit.Measures.MassRadius
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+@[expose] public noncomputable section
+
+open MeasureTheory Metric Set Filter
+
+open scoped ENNReal NNReal Topology
+
+namespace AnalysisToolkit
+
+section Pseudo
+
+variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X] {μ ν : Measure X} {x y : X}
+  {r R : ℝ}
+
+/-- The radius of the ball of mass one centred at `x`: the infimum of the `r > 0` with
+`1 ≤ μ (ball x r)`; it is `0` if there is no such `r`, and also if every ball around `x` of positive
+radius has mass `≥ 1` (a point mass at `x`). -/
+def massRadius (μ : Measure X) (x : X) : ℝ :=
+  sInf {r : ℝ | 0 < r ∧ 1 ≤ μ (ball x r)}
+
+end Pseudo
 
 end AnalysisToolkit
 
@@ -193,8 +193,7 @@ def MemFock (φ : ℂ → ℝ) (p : ℝ≥0∞) (f : ℂ → ℂ) : Prop :=
   Differentiable ℂ f ∧ MemLp (fun z ↦ f z * (Real.exp (-φ z) : ℂ)) p volume
 
 /-- `K` is the Bergman kernel of `F²_φ`: for each `z` the function `K_z(ζ) = conj K(z, ζ)` belongs
-to
-`F²_φ`, and `f(z) = ∫ f(ζ) K(z, ζ) e^{-2φ(ζ)} dm(ζ)` for all `f ∈ F²_φ` and `z ∈ ℂ`. -/
+to `F²_φ`, and `f(z) = ∫ f(ζ) K(z, ζ) e^{-2φ(ζ)} dm(ζ)` for all `f ∈ F²_φ` and `z ∈ ℂ`. -/
 structure IsBergmanKernel (φ : ℂ → ℝ) (K : ℂ → ℂ → ℂ) : Prop where
   memFock : ∀ z, MemFock φ 2 fun ζ ↦ conj (K z ζ)
   reproducing : ∀ f, MemFock φ 2 f → ∀ z,
@@ -275,7 +274,6 @@ namespace WeightedFock
 
 variable {φ : ℂ → ℝ} {K : ℂ → ℂ → ℂ}
 
-
 /-- **The Bergman kernel exists and is unique.** -/
 theorem existsUnique_isBergmanKernel (hφ : Continuous φ) : ∃! K, IsBergmanKernel φ K := by
   sorry
@@ -302,11 +300,9 @@ open scoped ENNReal NNReal ComplexConjugate
 namespace WeightedFock
 
 /-- **Berndtsson's theorem** (Theorem 3.5, corrected), for bounded `ψ`.  If the equation `∂̄v = g`
-can be solved with `∫ |v|² e^{-2φ-2ψ} ≤ A ∫ |g|² m⁻¹ e^{-2φ-2ψ}` and `4 A |∂ψ|² ≤ a² m` with `a <
-1`,
-then `∫ |v₀|² e^{-2φ+2ψ} ≤ A (1 - a)⁻² ∫ |∂̄v₀|² m⁻¹ e^{-2φ+2ψ}` for every `v₀ ∈ L²(e^{-2φ})` which
-is
-orthogonal to `F²_φ`. -/
+can be solved with `∫ |v|² e^{-2φ-2ψ} ≤ A ∫ |g|² m⁻¹ e^{-2φ-2ψ}` and `4 A |∂ψ|² ≤ a² m` with
+`a < 1`, then `∫ |v₀|² e^{-2φ+2ψ} ≤ A (1 - a)⁻² ∫ |∂̄v₀|² m⁻¹ e^{-2φ+2ψ}` for every
+`v₀ ∈ L²(e^{-2φ})` which is orthogonal to `F²_φ`. -/
 theorem berndtsson_of_bounded {φ ψ m : ℂ → ℝ} (hφ : Continuous φ) (hψ : ContDiff ℝ 1 ψ)
     {B : ℝ} (hB : ∀ z, |ψ z| ≤ B) (hm : Continuous m) (hm0 : ∀ z, 0 < m z) {A a : ℝ} (hA : 0 < A)
     (ha : 0 ≤ a) (ha1 : a < 1) (hgrad : ∀ z, 4 * A * ‖dz (cplx ψ) z‖ ^ 2 ≤ a ^ 2 * m z)
@@ -362,9 +358,8 @@ theorem proposition2_11 (Cd : ℝ≥0) :
 
 /-- **Proposition 2.11**, the lower estimate (9) near the diagonal. -/
 theorem proposition2_11_lower (Cd : ℝ≥0) :
-    ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith
-      μ Cd →
-      ∀ K, IsBergmanKernel φ K → ∀ z ζ, dist z ζ < r * massRadius μ z →
+    ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
+      IsDoublingWith μ Cd → ∀ K, IsBergmanKernel φ K → ∀ z ζ, dist z ζ < r * massRadius μ z →
         c * (Real.exp (φ z + φ ζ) / (massRadius μ z * massRadius μ ζ)) ≤ ‖K z ζ‖ := by
   sorry
 
@@ -460,8 +455,7 @@ namespace WeightedFock
 `|K(z, ζ)| ≤ C (ρ(z) ρ(ζ))⁻¹ e^{φ(z)+φ(ζ)} / exp((|z - ζ|/ρ(z))^ε)`. -/
 theorem theorem1_1 (Cd : ℝ≥0) :
     ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ε < 1 ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
-      IsDoublingWith
-      μ Cd →
+      IsDoublingWith μ Cd →
       ∀ K, IsBergmanKernel φ K → ∀ z ζ,
         ‖K z ζ‖ ≤ C * (1 / (massRadius μ z * massRadius μ ζ)) *
           (Real.exp (φ z + φ ζ) / Real.exp ((dist z ζ / massRadius μ z) ^ ε)) := by
@@ -501,12 +495,11 @@ namespace WeightedFock
 and `C_φ` with `|G(z, ζ)| ≤ C |z - ζ|⁻¹` for `|z - ζ| ≤ ρ(z)` and
 `|G(z, ζ)| ≤ C ρ(z)⁻¹ exp(-d_φ(z, ζ)^ε)` for `|z - ζ| ≥ ρ(z)`, and the same for `C_φ`, such that
 `u(z) = ∫ e^{φ(z)-φ(ζ)} G(z, ζ) f(ζ) dm(ζ)` solves `∂̄u = f`, and with `C_φ` instead of `G` it is
-the
-canonical solution whenever there is a solution in `L²(e^{-2φ})`.  The data are
-the admissible `f`: for them the two integrals converge for almost every `z`. -/
+the canonical solution whenever there is a solution in `L²(e^{-2φ})`.  The data are the admissible
+`f`: for them the two integrals converge for almost every `z`. -/
 theorem theorem1_2 (Cd : ℝ≥0) :
-    ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith
-      μ Cd →
+    ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
+      IsDoublingWith μ Cd →
       ∃ G Cφ : ℂ → ℂ → ℂ, HasKernelBound μ C ε G ∧ HasKernelBound μ C ε Cφ ∧
         ∀ f, IsAdmissible φ f →
           (∀ᵐ z, Integrable fun ζ ↦ (Real.exp (φ z - φ ζ) : ℂ) * G z ζ * f ζ) ∧
@@ -530,7 +523,7 @@ run_cmd do
 
 section
 
-open MeasureTheory MeasureTheory.Lp Metric Set Complex Filter Topology AnalysisToolkit MMO
+open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
 
 open scoped ENNReal NNReal ComplexConjugate
 
@@ -541,8 +534,8 @@ namespace WeightedFock
 /-- The canonical solution operator is bounded on `L²(e^{-2φ})` if and only if `ρ` is bounded. -/
 theorem bounded_canonicalOperator_iff (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight φ μ) :
     (∃ T : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ),
-        ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) ↔ ∃ B : ℝ, ∀ z, massRadius μ z
-          ≤ B := by
+        ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) ↔
+      ∃ B : ℝ, ∀ z, massRadius μ z ≤ B := by
   sorry
 
 /-- If the canonical solution operator is bounded then the condition (1) of Christ holds:
@@ -592,8 +585,7 @@ open scoped ENNReal NNReal ComplexConjugate
 namespace WeightedFock
 
 /-- **Proposition 1.4**, first part: `‖u e^{-φ}‖_p ≤ C ‖f e^{-φ} ρ‖_p`, `1 ≤ p ≤ ∞`, for the
-solution
-`u` of minimal norm in `L²(e^{-2φ})`. -/
+solution `u` of minimal norm in `L²(e^{-2φ})`. -/
 theorem proposition1_4 (Cd : ℝ≥0) :
     ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ Cd →
       ∀ p : ℝ≥0∞, 1 ≤ p → ∀ f u : ℂ → ℂ, IsCanonicalSolution φ f u →
@@ -614,8 +606,8 @@ theorem proposition1_4_bounded (Cd : ℝ≥0) :
 /-- **Proposition 1.4**, third part: this operator is never compact. -/
 theorem proposition1_4_not_compact (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight φ μ)
     (T : Lp ℂ 2 (rhoFockMeasure φ μ) →L[ℂ] Lp ℂ 2 (fockMeasure φ))
-    (hT : ∀ f : Lp ℂ 2 (rhoFockMeasure φ μ), IsCanonicalSolution φ f (T f)) : ¬ IsCompactOperator T
-      := by
+    (hT : ∀ f : Lp ℂ 2 (rhoFockMeasure φ μ), IsCanonicalSolution φ f (T f)) :
+    ¬ IsCompactOperator T := by
   sorry
 
 end WeightedFock

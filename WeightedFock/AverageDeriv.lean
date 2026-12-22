@@ -114,7 +114,7 @@ theorem hasFDerivAt_setIntegral_ball_comp_sub_of_contDiff {g : ℂ → G} (hg : 
 /-- **Derivative of an average.** If `g n` are `C¹`, `g n → h` and `D (g n) → h'` in `L¹` on every
 disc, then `x ↦ ∫_{D(0,1)} h(x-u)` has derivative `∫_{D(0,1)} h'(x-u)`, which is
 continuous in `x`. -/
-theorem hasFDerivAt_setIntegral_ball_comp_sub [CompleteSpace G] {g : ℕ → ℂ → G} {h : ℂ → G}
+theorem hasFDerivAt_setIntegral_ball_comp_sub {g : ℕ → ℂ → G} {h : ℂ → G}
     {h' : ℂ → ℂ →L[ℝ] G} (hg : ∀ n, ContDiff ℝ 1 (g n)) (hh : LocallyIntegrable h volume)
     (hh' : LocallyIntegrable h' volume)
     (hlim : ∀ R : ℝ, Tendsto (fun n ↦ ∫ y in ball (0 : ℂ) R, ‖g n y - h y‖) atTop (𝓝 0))
