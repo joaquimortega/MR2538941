@@ -18,5 +18,7 @@ Let `g = ∂̄w = e^{2ψ}(∂̄v₀+2v₀∂̄ψ)`, continuous. `∫|g|²m⁻¹e
 Both theorems are proved as written above, in `WeightedFock/Berndtsson.lean`.
 * The norms of `berndtsson_of_bounded` are `eLpNorm`s of the real functions `|v₀|e^{-φ+ψ}`, `|∂̄v₀|e^{-φ+ψ}/√m` and `|g|e^{-φ-ψ}/√m`; Minkowski is `eLpNorm_add_le`.
 * Instead of `∫|v|² = ∫|w|²+∫|h|²` only the inequality `∫|w|² ≤ ∫|w-h|²` is proved.
-* No result of `BergmanSpace` is used: only `MemFock` and `horth`.
+* No result on the Bergman kernel is used: only `MemFock`, `horth` and the identity `norm_mul_ofReal_exp_sq` of `BergmanSpace`.
+* Steps of `berndtsson_of_bounded`: `dbar_mul_exp_two_mul` (formula for `∂̄w`), `eLpNorm_dbar_data_le` (Minkowski), `lintegral_le_of_isWeakDbarSol_dbar_data` (`w - v` entire, orthogonality), `sq_le_of_le_add_mul` (absorption).
+* Steps of `berndtsson`: `trunc_properties`, the estimate for fixed `N`, Fatou.
 * NOTEBOOK: Theorem 3.5 of the paper is false as printed (normalization of the smallness condition), and its proof needs `v₀e^{ψ} ∈ L²(e^{-2φ})` (see "Why the printed Theorem 3.5 is wrong" above).

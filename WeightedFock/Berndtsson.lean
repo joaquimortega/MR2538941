@@ -212,6 +212,18 @@ private theorem tendsto_trunc {t : ℝ} :
   · refine mul_le_mul_of_nonneg_left ?_ hn.le
     linarith [Real.add_one_le_exp (-x)]
 
+/-- `v₀ e^{2ψ}` is of class `C¹` if `v₀` and `ψ` are. -/
+private theorem contDiff_mul_exp_two_mul {ψ : ℂ → ℝ} {v₀ : ℂ → ℂ} (hψ : ContDiff ℝ 1 ψ)
+    (hv₀ : ContDiff ℝ 1 v₀) : ContDiff ℝ 1 fun w ↦ v₀ w * (Real.exp (2 * ψ w) : ℂ) :=
+  hv₀.mul (Complex.ofRealCLM.contDiff.comp (Real.contDiff_exp.comp (contDiff_const.mul hψ)))
+
+/-- `|c| e^{s+t} ≤ e^B |c e^s|` if `t ≤ B`. -/
+private theorem norm_mul_exp_add_le (c : ℂ) (s : ℝ) {t B : ℝ} (ht : t ≤ B) :
+    ‖c‖ * Real.exp (s + t) ≤ Real.exp B * ‖c * (Real.exp s : ℂ)‖ := by
+  rw [norm_mul, Complex.norm_of_nonneg (Real.exp_pos _).le, Real.exp_add]
+  calc ‖c‖ * (Real.exp s * Real.exp t) ≤ ‖c‖ * (Real.exp s * Real.exp B) := by gcongr
+    _ = _ := by ring
+
 /-- `∂̄(v₀ e^{2ψ}) = e^{2ψ}(∂̄v₀ + 2 v₀ ∂̄ψ)` for real `ψ`. -/
 private theorem dbar_mul_exp_two_mul {ψ : ℂ → ℝ} {v₀ : ℂ → ℂ} (hψ : ContDiff ℝ 1 ψ)
     (hv₀ : ContDiff ℝ 1 v₀) (z : ℂ) :
@@ -250,8 +262,7 @@ private theorem eLpNorm_dbar_data_le {φ ψ m : ℂ → ℝ} {v₀ : ℂ → ℂ
   set F : ℂ → ℝ := fun z ↦ ‖dbar v₀ z‖ * Real.exp (-φ z + ψ z) / Real.sqrt (m z) with hF
   set G : ℂ → ℝ := fun z ↦ ‖dbar w z‖ * Real.exp (-φ z - ψ z) / Real.sqrt (m z) with hG
   have hψc : Continuous ψ := hψ.continuous
-  have hwC : ContDiff ℝ 1 w :=
-    hv₀.mul (Complex.ofRealCLM.contDiff.comp (Real.contDiff_exp.comp (contDiff_const.mul hψ)))
+  have hwC : ContDiff ℝ 1 w := contDiff_mul_exp_two_mul hψ hv₀
   have hsm (z : ℂ) : 0 < Real.sqrt (m z) := Real.sqrt_pos.2 (hm0 z)
   have hsA : 0 < Real.sqrt A := Real.sqrt_pos.2 hA
   have hGm : AEStronglyMeasurable G volume := by
@@ -300,8 +311,7 @@ private theorem lintegral_le_of_isWeakDbarSol_dbar_data {φ ψ : ℂ → ℝ} {v
       ∫⁻ z, ENNReal.ofReal (‖v z‖ ^ 2 * Real.exp (-2 * φ z - 2 * ψ z)) := by
   set w : ℂ → ℂ := fun z ↦ v₀ z * (Real.exp (2 * ψ z) : ℂ) with hw
   have hψc : Continuous ψ := hψ.continuous
-  have hwC : ContDiff ℝ 1 w :=
-    hv₀.mul (Complex.ofRealCLM.contDiff.comp (Real.contDiff_exp.comp (contDiff_const.mul hψ)))
+  have hwC : ContDiff ℝ 1 w := contDiff_mul_exp_two_mul hψ hv₀
   have h0 : IsWeakDbarSol univ (w - v) 0 := by
     have := (isWeakDbarSol_of_contDiffOn isOpen_univ hwC.contDiffOn).sub hsolv
     rwa [sub_self] at this
@@ -324,11 +334,8 @@ private theorem lintegral_le_of_isWeakDbarSol_dbar_data {φ ψ : ℂ → ℝ} {v
     ring_nf
   have hPL : MemLp P 2 volume := by
     refine hv₀2.of_le_mul (c := Real.exp B) hPm (.of_forall fun z ↦ ?_)
-    rw [hPV, norm_mul, Complex.norm_of_nonneg (Real.exp_pos _).le, Real.exp_add]
-    have : Real.exp (ψ z) ≤ Real.exp B := Real.exp_le_exp.2 ((le_abs_self _).trans (hB z))
-    calc ‖v₀ z‖ * (Real.exp (-φ z) * Real.exp (ψ z))
-        ≤ ‖v₀ z‖ * (Real.exp (-φ z) * Real.exp B) := by gcongr
-      _ = _ := by ring
+    rw [hPV]
+    exact norm_mul_exp_add_le _ _ ((le_abs_self _).trans (hB z))
   have eR (z : ℂ) : ‖R z‖ ^ 2 = ‖v z‖ ^ 2 * Real.exp (-2 * φ z - 2 * ψ z) := by
     simp only [hR, norm_mul_ofReal_exp_sq]; ring_nf
   have hRL : MemLp R 2 volume := by
@@ -402,8 +409,7 @@ theorem berndtsson_of_bounded {φ ψ m : ℂ → ℝ} (hφ : Continuous φ) (hψ
   have eG (z : ℂ) : ‖dbar w z‖ ^ 2 / m z * Real.exp (-2 * φ z - 2 * ψ z) = G z ^ 2 := by
     simp only [hG, div_pow, mul_pow, hsq, Real.sq_sqrt (hm0 z).le]; ring_nf
   have hsm (z : ℂ) : 0 < Real.sqrt (m z) := Real.sqrt_pos.2 (hm0 z)
-  have hwC : ContDiff ℝ 1 w :=
-    hv₀.mul (Complex.ofRealCLM.contDiff.comp (Real.contDiff_exp.comp (contDiff_const.mul hψ)))
+  have hwC : ContDiff ℝ 1 w := contDiff_mul_exp_two_mul hψ hv₀
   have hgc : Continuous (dbar w) := continuous_dbar hwC
   have hFm : AEStronglyMeasurable F volume := by
     have h1 : Continuous (dbar v₀) := continuous_dbar hv₀
@@ -428,12 +434,8 @@ theorem berndtsson_of_bounded {φ ψ m : ℂ → ℝ} (hφ : Continuous φ) (hψ
         eLpNorm (fun z ↦ v₀ z * (Real.exp (-φ z) : ℂ)) 2 volume := by
       refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hVm (.of_forall fun z ↦ ?_) 2
       simp only [hV]
-      rw [Real.norm_of_nonneg (by positivity), norm_mul,
-        Complex.norm_of_nonneg (Real.exp_pos _).le, Real.exp_add]
-      have : Real.exp (ψ z) ≤ Real.exp B := Real.exp_le_exp.2 ((le_abs_self _).trans (hB z))
-      calc ‖v₀ z‖ * (Real.exp (-φ z) * Real.exp (ψ z))
-          ≤ ‖v₀ z‖ * (Real.exp (-φ z) * Real.exp B) := by gcongr
-        _ = _ := by ring
+      rw [Real.norm_of_nonneg (by positivity)]
+      exact norm_mul_exp_add_le _ _ ((le_abs_self _).trans (hB z))
     exact (hle.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hv₀2.eLpNorm_lt_top)).ne
   -- Hörmander's solution for the data `∂̄w`
   have hGY : eLpNorm G 2 volume ≤ Y + ENNReal.ofReal (a / Real.sqrt A) * X :=
