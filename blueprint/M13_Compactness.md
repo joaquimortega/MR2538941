@@ -38,5 +38,8 @@ Implementation: `eLpNorm` is `∞` on functions that are not a.e. strongly measu
   applied to the canonical kernel and `isCanonicalSolution_kernelOp`, without `P`.
 * `exists_subseq_far` gives `R ρ_i ≤ |w_i - w_j|` for all `i ≠ j`, hence both inequalities of
   `norm_inner_testSolution_le`.
-* The analogues of the `L²` dictionary for `rhoFockMeasure` are not needed here; they are in the
-  module of Proposition 1.4.
+* The analogues of the `L²` dictionary for `rhoFockMeasure` are not needed here and were not
+  written; branch `impl/m1415` has them in `WeightedFock/Weighted.lean`.
+* NOTEBOOK: in (⇒) the last term of `‖u_i - u_j‖²` is `-2 Re⟨u_i, u_j⟩`; the paper prints `+`.
+* NOTEBOOK (difference of method, not a mistake): the paper uses bounds in `L¹` and `L^∞` and
+  Marcinkiewicz interpolation where Schur's test is used here, with the same integrals.
