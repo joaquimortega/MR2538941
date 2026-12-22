@@ -38,6 +38,7 @@ namespace MMO
 
 /-! ## Helpers -/
 
+/-- Replaces `OC.hasCompactSupport_laplacian` of MR1949832. -/
 private theorem hasCompactSupport_laplacian {f : ℂ → ℝ} (hf : HasCompactSupport f) :
     HasCompactSupport (Laplacian.laplacian f) := by
   have e : Laplacian.laplacian f = fun z ↦ 4 * ddbar f z := by
@@ -46,12 +47,14 @@ private theorem hasCompactSupport_laplacian {f : ℂ → ℝ} (hf : HasCompactSu
   rw [e]
   exact (hasCompactSupport_ddbar hf).mul_left
 
+/-- Replaces `OC.laplacian_eq_zero_of_notMem_tsupport` of MR1949832. -/
 private theorem laplacian_eq_zero_of_notMem_tsupport {f : ℂ → ℝ} {z : ℂ} (hz : z ∉ tsupport f) :
     Laplacian.laplacian f z = 0 := by
   have h : ddbar f z = 0 :=
     image_eq_zero_of_notMem_tsupport fun h ↦ hz (tsupport_ddbar_subset _ h)
   rw [laplacian_eq_four_mul_ddbar, h, mul_zero]
 
+/-- From `OrtegaCerdaMultipliers/Potential/Local.lean` of MR1949832 (private in the toolkit). -/
 private theorem lintegral_ofReal_mollifierKernel_le_one {r : ℝ} (hr : 0 < r) (ζ : ℂ) (S : Set ℂ) :
     ∫⁻ x in S, ENNReal.ofReal (mollifierKernel r (x - ζ)) ≤ 1 := by
   have hint : Integrable (fun x ↦ mollifierKernel r (x - ζ)) :=

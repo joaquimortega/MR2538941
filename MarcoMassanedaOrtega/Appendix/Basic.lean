@@ -34,7 +34,7 @@ is there. -/
 def appendixF (μ : Measure ℂ) (H : ℂ → ℂ) (η z : ℂ) : ℂ :=
   (z - η) * (appendixCutoff (‖z - η‖ ^ 2 / massRadius μ η ^ 2) : ℂ) * Complex.exp (H z)
 
-/-! ## The function `F` (§2.5, step 1) -/
+/-! ## The function `F` -/
 
 section F
 
@@ -191,7 +191,7 @@ theorem dbar_appendixF : ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ (μ : Measure ℂ) (H 
 
 end F
 
-/-! ## The pointwise Laplacian of a smooth regular weight (§2.2) -/
+/-! ## The pointwise Laplacian of a smooth regular weight -/
 
 theorem laplacian_eq_of_isRegularWeight {φ w : ℂ → ℝ} {Cd : ℝ≥0} {K : ℝ}
     (hφ : IsRegularWeight φ w Cd K) (h2 : ContDiff ℝ 2 φ) (z : ℂ) :
@@ -222,7 +222,7 @@ theorem laplacian_eq_of_isRegularWeight {φ w : ℂ → ℝ} {Cd : ℝ≥0} {K :
     (Continuous.ae_eq_iff_eq volume hΔc hwc).1 (hae.mono fun x hx ↦ sub_eq_zero.1 hx)
   exact congr_fun heq z
 
-/-! ## The singular weight (§2.3) -/
+/-! ## The singular weight -/
 
 /-- `Ψ(z) = 2φ(z) + 4 log s − (2 + N) log(1 + s²)`, `s = |z − η|/(R ρη)`: the weight `e^{−Ψ}` of
 Hörmander's theorem (`e^{−Ψ}` is the paper's `e^{−2ψ}`). -/
@@ -262,7 +262,7 @@ theorem lap_appendixWeight {φ : ℂ → ℝ} (h2 : ContDiff ℝ 2 φ) {ρη R :
     show ddbar φ z = Laplacian.laplacian φ z / 4 by rw [laplacian_eq_four_mul_ddbar]; ring]
   ring
 
-/-- The choice of `R` (§2.3): for a regular weight, `w/4 ≤ ∂∂̄Ψ` off `η` once `R` is large. -/
+/-- The choice of `R`: for a regular weight, `w/4 ≤ ∂∂̄Ψ` off `η` once `R` is large. -/
 theorem exists_R_appendixWeight (Cd : ℝ≥0) (K N : ℝ) (hN : 0 ≤ N) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ (φ w : ℂ → ℝ), IsRegularWeight φ w Cd K → ContDiff ℝ 2 φ →
       ∀ η z : ℂ, z ≠ η →

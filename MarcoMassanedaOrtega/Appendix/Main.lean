@@ -28,7 +28,7 @@ namespace MMO
 
 /-! ## Real inequalities -/
 
-/-- The decay comparison on `D(z, ρ(z))` (§2.4, step 2): if `ρ(z) ≤ A ρ(η) (1 + t(z))^{1-δ}` and
+/-- The decay comparison on `D(z, ρ(z))`: if `ρ(z) ≤ A ρ(η) (1 + t(z))^{1-δ}` and
 `|ζ - η| ≥ |z - η| - ρ(z)`, then `1 + t(ζ) ≥ (1 + t(z))/(2A)^{1/δ}`, with `t = |· - η|/ρ(η)`. -/
 theorem appendix_one_add_ge {A δ ρη ρz d dz : ℝ} (hA : 1 ≤ A) (hδ : 0 < δ) (hδ1 : δ < 1)
     (hρη : 0 < ρη) (hdz : 0 ≤ dz) (hd : 0 ≤ d)
@@ -98,7 +98,7 @@ section Weight
 
 variable {φ : ℂ → ℝ} {ρη R N : ℝ} {η z : ℂ}
 
-/-- `e^{-2φ} (1 + |z - η|/ρη)^{2N} ≤ (2R²)^N e^{-Ψ}` off `η` (the decay factor, §2.3). -/
+/-- `e^{-2φ} (1 + |z - η|/ρη)^{2N} ≤ (2R²)^N e^{-Ψ}` off `η` (the decay factor). -/
 theorem appendixWeight_lower_decay (hρ : 0 < ρη) (hR : 1 ≤ R) (hN : 0 ≤ N) (hz : z ≠ η) :
     Real.exp (-φ z) ^ 2 * (1 + dist z η / ρη) ^ (2 * N) ≤
       (2 * R ^ 2) ^ N * Real.exp (-appendixWeight φ ρη R N η z) := by
@@ -130,7 +130,7 @@ theorem appendixWeight_lower_decay (hρ : 0 < ρη) (hR : 1 ≤ R) (hN : 0 ≤ N
     _ = (2 * R ^ 2) ^ N * (Real.exp (-2 * φ z) * (1 + s ^ 2) ^ N) := by ring
     _ ≤ (2 * R ^ 2) ^ N * Real.exp (-appendixWeight φ ρη R N η z) := by gcongr
 
-/-- `e^{-2φ} (Rρη)⁴/|z - η|⁴ ≤ e^{-Ψ}` off `η` (the singularity, §2.3). -/
+/-- `e^{-2φ} (Rρη)⁴/|z - η|⁴ ≤ e^{-Ψ}` off `η` (the singularity). -/
 theorem appendixWeight_lower_sing (hρ : 0 < ρη) (hR : 0 < R) (hN : 0 ≤ N) (hz : z ≠ η) :
     Real.exp (-φ z) ^ 2 * (R * ρη) ^ 4 / ‖z - η‖ ^ 4 ≤
       Real.exp (-appendixWeight φ ρη R N η z) := by
@@ -151,7 +151,7 @@ theorem appendixWeight_lower_sing (hρ : 0 < ρη) (hR : 0 < R) (hN : 0 ≤ N) (
         field_simp
     _ ≤ Real.exp (-appendixWeight φ ρη R N η z) := Real.exp_le_exp.2 h1
 
-/-- On the annulus `ρη ≤ |z - η| ≤ √2 ρη`: `e^{-Ψ} ≤ e^{-2φ} R⁴ 3^{2+N}` (§2.3). -/
+/-- On the annulus `ρη ≤ |z - η| ≤ √2 ρη`: `e^{-Ψ} ≤ e^{-2φ} R⁴ 3^{2+N}`. -/
 theorem appendixWeight_upper (hρ : 0 < ρη) (hR : 1 ≤ R) (hN : 0 ≤ N) (h1 : ρη ≤ ‖z - η‖)
     (h2 : ‖z - η‖ ^ 2 ≤ 2 * ρη ^ 2) :
     Real.exp (-appendixWeight φ ρη R N η z) ≤
@@ -310,7 +310,7 @@ theorem appendixF_pointwise {φ : ℂ → ℝ} {A N : ℝ} (hρ : 0 < massRadius
 
 end F
 
-/-! ## Hörmander's theorem on `ℂ ∖ {η}` (§2.5, step 2) -/
+/-! ## Hörmander's theorem on `ℂ ∖ {η}` -/
 
 section Hormander
 
@@ -399,7 +399,7 @@ theorem appendix_hormander_integrand (hφ : IsRegularWeight φ w Cd K) {A N R C�
         ring
     _ = 36 * K * C₁ ^ 2 * Real.exp A ^ 2 * E * ρ ^ 2 * Real.exp (-φ η) ^ 2 := by rw [e]; ring
 
-/-- **Hörmander's theorem** with the weight `e^{-Ψ}` on `ℂ ∖ {η}` (§2.5, step 2): a solution `U`
+/-- **Hörmander's theorem** with the weight `e^{-Ψ}` on `ℂ ∖ {η}`: a solution `U`
 of `∂̄U = ∂̄F` with `∫ |U|² e^{-Ψ} ≤ B ρ(η)⁴ e^{-2φ(η)}`. -/
 theorem appendix_hormander_step (hφ : IsRegularWeight φ w Cd K) (h2 : ContDiff ℝ 2 φ)
     {A N R C₁ : ℝ} (hR : 1 ≤ R) (hN : 0 ≤ N)
@@ -453,7 +453,7 @@ theorem appendix_hormander_step (hφ : IsRegularWeight φ w Cd K) (h2 : ContDiff
 
 end Hormander
 
-/-! ## The entire function (§2.5, step 3) -/
+/-! ## The entire function -/
 
 section Entire
 
@@ -598,7 +598,7 @@ theorem appendix_entire_step (hφc : Continuous φ) {R N : ℝ} (hR : 0 < R) (hN
 
 end Entire
 
-/-! ## The weighted `L²` bounds with decay (§2.4, step 1; §2.5, step 4) -/
+/-! ## The weighted `L²` bounds with decay (§2.4, step 1;) -/
 
 section L2
 
@@ -697,7 +697,7 @@ theorem appendix_L2_f (hφc : Continuous φ) {ρη N BF Bu : ℝ} (hρ : 0 < ρ�
 
 end L2
 
-/-! ## The `L^∞` bound through Lemma 19(a) (§2.4, steps 2–3) -/
+/-! ## The `L^∞` bound through Lemma 19(a) -/
 
 section Pointwise
 
@@ -794,7 +794,7 @@ private theorem appendix_pointwise_local (hφ : IsRegularWeight φ w Cd K) {A' �
           (c₀ ^ (2 * N) * T ζ ^ (2 * N) * (T z ^ (2 * N))⁻¹) := by gcongr
     _ = K1 * (X ^ 2 * T ζ ^ (2 * N)) := by rw [hK1, hk]; ring
 
-/-- **The `L^∞` step** (§2.4, replacing [Be, Lemma 3.1]): Lemma 19(a) on `D(z, ρ(z))` and the
+/-- **The `L^∞` step** (replacing [Be, Lemma 3.1]): Lemma 19(a) on `D(z, ρ(z))` and the
 decay comparison `1 + t(ζ) ≥ (1 + t(z))/(2A')^{1/δ}` there turn the weighted `L²` bound
 `∫ |f|² e^{-2φ} (1 + t)^{2N} ≤ b²` into `|f(z)| e^{-φ(z)} ρ(z) ≤ C b (1 + t(z))^{-N}`. -/
 theorem appendix_pointwise (hφ : IsRegularWeight φ w Cd K) {C₁₉ A' δ γ N : ℝ} (hC : 0 ≤ C₁₉)
@@ -884,9 +884,9 @@ theorem appendix_pointwise (hφ : IsRegularWeight φ w Cd K) {C₁₉ A' δ γ N
 
 end Pointwise
 
-/-! ## Lemma 47, core form (§2.5) -/
+/-! ## Lemma 47, core form -/
 
-/-- **Lemma 47, core form** (§2.5): the entire `f = F - u` with `f(η) = 0`, `f'(η) = 1`, and the
+/-- **Lemma 47, core form**: the entire `f = F - u` with `f(η) = 0`, `f'(η) = 1`, and the
 bounds `|f| e^{-φ} ρ ≤ C ρ(η)² e^{-φ(η)} (1 + t)^{-M}` and the same for `|F - f|` (`= |u|`). -/
 theorem appendix_core (Cd : ℝ≥0) (K A M : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (φ w : ℂ → ℝ), IsRegularWeight φ w Cd K → ContDiff ℝ 2 φ →

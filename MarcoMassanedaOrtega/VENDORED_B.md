@@ -83,4 +83,6 @@ Only the closure of `example_rpow`: all of `CalculusCutoff`; `norm_rpow_eq_comp_
 | `OC.integral_mul_laplacian_of_contDiffOn` | `integral_mul_laplacian_eq_integral_laplacian_mul` |
 | `OC.lintegral_ball_comp_norm_sub` | `setLIntegral_ball_comp_norm_sub` |
 | `OC.laplacian_eq_four_mul_lap`, `OC.lap_comp_normSq` | `laplacian_eq_four_mul_ddbar`, `ddbar_comp_norm_sq` |
-| `OC.volume_ball_complex` | private lemma from `Complex.volume_ball` |
+| `OC.volume_ball_complex` | `volume_ball_eq_ofReal` (`Integrals.lean`) |
+| `OC.hasCompactSupport_laplacian`, `OC.laplacian_eq_zero_of_notMem_tsupport` | private lemmas via `ddbar` |
+| `OC.continuous_laplacian` | `ContDiff.continuous_laplacian` |
