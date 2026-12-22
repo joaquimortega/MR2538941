@@ -34,3 +34,8 @@ integrable, and dominated convergence gives the `L¹` convergence. The general l
 * NOTEBOOK: the paper uses `ψ ∈ C²` without proof.
 * NOTEBOOK: the paper proves the upper bound of Lemma 3.6 with Green's formula and a lemma of [MMO03];
   the subadditivity of `t ↦ t^ε` is enough.
+* The squared mean is bounded by the mean of the square through Jensen's inequality
+  (`ConvexOn.map_average_le`) for `t ↦ t²`. The bound `‖∂u‖ ≤ ½‖Du‖` for real `u` is a separate
+  private lemma, `norm_dz_cplx_le`.
+* The nested space `ℂ →L[ℝ] ℂ →L[ℝ] ℝ` of the second derivatives gets two local instances
+  (`NormedAddCommGroup`, `NormedSpace ℝ`), which instance search does not find by itself.
