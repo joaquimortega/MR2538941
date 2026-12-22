@@ -1,3 +1,3 @@
 module
 
-public import MarcoMassanedaOrtega
+public import WeightedFock.Weighted
