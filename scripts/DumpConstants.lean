@@ -1,36 +1,45 @@
 /-
-Low-memory version of `CompareConstants.lean`: only one environment for each process.
+The constants of a module, one line for each: used by `check_constants.sh`. One environment for each
+process, so that it fits in the memory cap of a build.
 
-  lake env lean --run scripts/DumpConstants.lean MODULE NAMES_OF
-prints the constants declared in the module `NAMES_OF` (by default `MODULE`), as they are in the environment of
-`MODULE`: name, kind and height, hash of the type, hash of the value or proof. Compare the outputs with `diff`;
-only the main theorems, which are `sorry` in the challenge, may differ, and only in the last column.
-If `NAMES_OF` is a file, the names are read from it (first column).
+  lake env lean --run scripts/DumpConstants.lean MODULE [FILE]
+
+prints the constants declared in `MODULE` or, if a `FILE` with the output of another run is given, the
+constants with the names of that file, as they are in the environment of `MODULE`. The columns are: hash
+of the name, name, kind (with the height of a definition), hash of the type, hash of the value or proof.
+
+First version by the project MR2418285.
 -/
 import Lean
 open Lean
 
 /-- Kind of a constant, with the height of the definitions. -/
-def kind : ConstantInfo → String
+def kindOf : ConstantInfo → String
   | .defnInfo d => match d.hints with
     | .opaque => "def opaque" | .abbrev => "def abbrev" | .regular n => s!"def {n}"
-  | .thmInfo _ => "thm" | .axiomInfo _ => "axiom" | .opaqueInfo _ => "opaque" | _ => "other"
+  | .thmInfo _ => "theorem" | .axiomInfo _ => "axiom" | .opaqueInfo _ => "opaque"
+  | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor" | _ => "other"
+
+/-- Hash of the value of a definition or of the proof of a theorem. -/
+def valueHash : ConstantInfo → String
+  | .defnInfo d => toString d.value.hash
+  | .thmInfo d => toString d.value.hash
+  | .opaqueInfo d => toString d.value.hash
+  | _ => "-"
 
 def main (args : List String) : IO UInt32 := do
   let m :: rest := args | throw <| IO.userError "usage: DumpConstants MODULE [FILE]"
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := m.toName, importAll := true }] {} (loadExts := false)
-  let names ← match rest with
-    | f :: _ => pure ((← IO.FS.lines f).map fun l ↦ (l.splitOn "\t").head!)
+  let wanted : Std.HashSet String ← match rest with
+    | f :: _ => pure <| (← IO.FS.lines f).foldl (fun s l ↦ s.insert ((l.splitOn "\t").head!)) {}
     | [] => do
-      let some k := env.getModuleIdx? m.toName | throw <| IO.userError "no such module"
-      pure (env.header.moduleData[k.toNat]!.constNames.map toString)
-  let wanted : Std.HashSet String := names.foldl (·.insert ·) {}
-  let mut out := #[]
-  for (n, c) in env.constants.toList do
-    if wanted.contains (toString n) then
-      let v := match c with
-        | .defnInfo d => toString d.value.hash | .thmInfo d => toString d.value.hash | _ => "-"
-      out := out.push s!"{n}\t{kind c}\t{c.type.hash}\t{v}"
-  for l in out.qsort (· < ·) do IO.println l
+      let some k := env.getModuleIdx? m.toName | throw <| IO.userError s!"no module {m}"
+      pure <| env.header.moduleData[k.toNat]!.constNames.foldl (fun s n ↦ s.insert s!"{n.hash}") {}
+  let out ← IO.mkRef #[]
+  env.constants.forM fun n c ↦ do
+    let h := toString n.hash
+    if wanted.contains h then
+      out.modify (·.push s!"{h}\t{n}\t{kindOf c}\t{c.type.hash}\t{valueHash c}")
+  for l in (← out.get).qsort (· < ·) do IO.println l
   return 0

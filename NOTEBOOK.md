@@ -31,17 +31,18 @@ The formalized proofs are those of the paper, with the repairs of section 1. In 
 - **`L^p` bounds.** The interpolation theorem of Marcinkiewicz is replaced by Schur's test for positive kernels, with the same two integrals (`L¹` and `L^∞`).
 - **Orthogonality of `u_j`.** Instead of the density of the kernels, `P u_j = 0` is computed, which is the same.
 - **Remark after Theorem 1.3**: formalized (`tendsto_massRadius_of_isCompactOperator`).
+- **Theorem 1.3, sufficiency.** The kernels in `L²` give compact operators because the partial sums of the expansion in a product basis have finite rank (`isCompactOperator_integralOperatorL2`). The two small kernels are estimated together.
+- **Proof of Theorem 3.5.** Only `∫|w|² ≤ ∫|w-h|²` is used, not the identity of Pythagoras.
 - **Theorem 1.3, necessity.** The contradiction is with an almost orthogonal sequence with norms bounded below, so no Cauchy sequence is needed.
 
 ## 3. Quoted results that are proved here
-All of them; no result of the literature is a hypothesis. [MMO03, Theorem 14, Lemmas 1–5, 19 and Appendix] come from the formalization of that paper (MR2006561), copied and adapted (`MarcoMassanedaOrtega/VENDORED_*.md`), and with them the quoted lemmas of [Chr91]; the appendix was made uniform in the weight. Hörmander's theorem is in AnalysisToolkit, Schur's test and the Hilbert–Schmidt operators in Tau Ceti. Berndtsson's theorem is proved in `Berndtsson.lean`.
+All of them; no result of the literature is a hypothesis. [MMO03, Theorem 14, Lemmas 1–5, 19 and Appendix] come from the formalization of that paper (MR2006561), copied and adapted (`MarcoMassanedaOrtega/VENDORED_*.md`), and with them the quoted lemmas of [Chr91]; the appendix was made uniform in the weight. Hörmander's theorem is in AnalysisToolkit, Schur's test and the integral operators with kernel in `L²` in Tau Ceti. Berndtsson's theorem is proved in `Berndtsson.lean`.
 
 ## 4. Simplifications (not used in the formalization, unless it is said)
 - **Lemma 3.6 (used).** `|x-u|^ε ≤ |x|^ε + |u|^ε` gives `ψ - φ ≤ 1` at once, without Green's formula.
 - **Another `ψ`.** `(1 + |w-ζ|²/ρ(ζ)²)^{ε/2}` is smooth, comparable to `φ_ε` and its derivatives are explicit: Lemmas 3.1 and 3.2 are a computation with Lemma 2.4, and the averages are not needed.
-- **Theorem 1.2, one region.** Since `d(z,ζ)^ε ≤ d(z,ξ)^ε + d(ξ,ζ)^ε` for `ε ≤ 1`, half of the exponentials gives the decay in `d(z,ζ)`, and the remaining integral is bounded by a constant; no regions are needed.
+- **Theorem 1.2, one region (not used).** One of the distances `d(z,ξ)`, `d(ξ,ζ)` is at least `d(z,ζ)/2`, so for every `ξ` a part of the exponentials gives the decay in `d(z,ζ)`, and the remaining integral is bounded by a constant; no regions are needed.
 - **Theorem 1.3, necessity.** `f_j = k_{z_j}` tends weakly to `0` when `z_j → ∞`, so for a compact `N`, `‖Nf_j‖ ≃ ρ(z_j) → 0` at once.
-
 - **Theorem 1.3, sufficiency.** The compactness argument applies to any kernel with the estimates of Theorem 1.2, so also directly to `C`, and `N = M - PM` is not needed.
 
 ## 5. Not formalized
