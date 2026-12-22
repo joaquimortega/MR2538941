@@ -598,7 +598,7 @@ theorem appendix_entire_step (hφc : Continuous φ) {R N : ℝ} (hR : 0 < R) (hN
 
 end Entire
 
-/-! ## The weighted `L²` bounds with decay (§2.4, step 1;) -/
+/-! ## The weighted `L²` bounds with decay -/
 
 section L2
 
