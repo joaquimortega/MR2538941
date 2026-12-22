@@ -9,3 +9,15 @@
 `|G| ≤ C|z-ζ|⁻¹e^{-d(z,ζ)^ε/2} ≤ C|z-ζ|⁻¹e^{-d(z,ζ)^{ε/2}}`; `hasKernelBound_of_le`.
 *Equation.* `u = kernelOp φ G f` is locally integrable (`integrable_kernelOp`), and `f` too. `e^{φ(z)-φ(ζ)}G(z,ζ) = π⁻¹(z-ζ)⁻¹k_c(z)/k_c(ζ)`. For a test function `α`, by Fubini (first part of `integrable_kernelOp`, `∂̄α` bounded with support in a disc)
 `∫u∂̄α = ∫f(ζ)k_c(ζ)⁻¹[π⁻¹∫(z-ζ)⁻¹k_c(z)∂̄α(z)dm(z)]dm(ζ)`. The bracket is `-cauchyTransform(k_c∂̄α)(ζ) = -k_c(ζ)α(ζ)` (`cauchyTransform_mul_dbar`). So `∫u∂̄α = -∫fα`. (The paper omits the factor `-1/π`.)
+
+## Implementation notes
+
+* `r ≤ 1` is not needed: `lemma2_6_near` holds for every `r`, and it gives `d(c, ζ) ≤ C₁ r`.
+* `ρ(z) ≤ (1 + r) ρ(w)` in `le_norm_normKernel` is the `1`-Lipschitz property of `ρ`
+  (`massRadius_le_add_dist`); no doubling is used there.
+* The equation is split into the Pompeiu identity for fixed `ζ` (`integral_localKernel_mul_dbar`)
+  and Fubini for a general kernel with `HasKernelBound` (`integral_kernelOp_mul_dbar`).
+* NOTEBOOK: the paper omits the factor `-1/π` of the fundamental solution of `∂̄`; the kernel here is
+  `π⁻¹ (z - ζ)⁻¹ k_c(z) / k_c(ζ) · e^{φ(ζ) - φ(z)}`, with `c = c(ζ)`.
+* NOTEBOOK: a measurable partition subordinate to the covering by the discs `D^r(z_j)` replaces the
+  smooth partition of unity; no bounded overlap of the covering is needed.
