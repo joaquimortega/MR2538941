@@ -109,7 +109,8 @@ private theorem dz_cplx_comp {ψ : ℂ → ℝ} {F : ℝ → ℝ} {c : ℝ} {z :
       (Complex.ofRealCLM.comp (c • fderiv ℝ ψ z)) z :=
     Complex.ofRealCLM.hasFDerivAt.comp z (hF.comp_hasFDerivAt z hψ.hasFDerivAt)
   simp only [dz, h1.fderiv, h2.fderiv]
-  simp
+  simp only [one_div, ContinuousLinearMap.comp_smulₛₗ, Real.ringHom_apply, smul_apply,
+    ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply, real_smul]
   ring
 
 /-- `∂∂̄` of the truncation `N (1 - e^{-ψ/N})`. -/
@@ -125,12 +126,14 @@ private theorem ddbar_trunc {ψ : ℂ → ℝ} (hψ : ContDiff ℝ 2 ψ) {N : �
     simpa using this
   have e : (fun w ↦ N * (1 - Real.exp (-(ψ w / N)))) =
       fun w ↦ N - N * (‖(1 : ℂ)‖ ^ 2 * Real.exp (-(N⁻¹ * ψ w))) := by
-    ext w; simp [div_eq_inv_mul]; ring
+    ext w; simp only [div_eq_inv_mul, norm_one, one_pow, one_mul]; ring
   have hE : ContDiff ℝ 2 (fun w ↦ ‖(1 : ℂ)‖ ^ 2 * Real.exp (-(N⁻¹ * ψ w))) :=
     contDiff_const.mul (Real.contDiff_exp.comp hψN.neg)
   rw [e, ddbar_sub contDiff_const.contDiffAt (contDiff_const.mul hE).contDiffAt, ddbar_const,
     ddbar_const_mul, h, hd, ddbar_const_mul]
-  simp [div_eq_inv_mul, mul_pow, abs_of_pos hN]
+  simp only [deriv_const', one_mul, zero_sub, norm_neg, Complex.norm_mul, norm_inv,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_pos hN, mul_pow, inv_pow, norm_one, one_pow,
+    div_eq_inv_mul]
   field_simp
   ring
 

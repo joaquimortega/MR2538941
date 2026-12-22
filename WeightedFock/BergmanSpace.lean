@@ -168,7 +168,7 @@ private theorem memFock_representative (hφ : Continuous φ) (u : H φ) :
       (TauCeti.WeightedBergmanSpace.coeFn_ae_eq_representative u)⟩
 
 /-- An entire function in `L²(e^{-2φ} dm)` defines an element of the Bergman space `F²_φ`. -/
-theorem _root_.WeightedFock.MemFock.toLp_mem_weightedBergmanSpace {h : ℂ → ℂ}
+theorem MemFock.toLp_mem_weightedBergmanSpace {h : ℂ → ℂ}
     (hh : MemFock φ 2 h) (hh' : MemLp h 2 (fockMeasure φ)) :
     hh'.toLp h ∈ H φ :=
   (TauCeti.mem_weightedBergmanSpace_iff _ _ _).2 ⟨h, hh.1.differentiableOn, hh'.coeFn_toLp⟩

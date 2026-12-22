@@ -23,6 +23,6 @@ NOTEBOOK (remark, not an erratum). (15) with Lemma 3.6 gives `|z-ζ|/ρ(ζ)`; th
 ## Implementation notes
 * In step 4 replacing `Φ` by `φ` costs a factor `e^{2A}` both at the point `z` and in the integral, so the constant carries `e^{4A}`
   (step 4 above writes `e^{2A}`).
-* The steps of `norm_sq_le_exp_neg_psi` are private lemmas: `normSq_mul_exp_le_of_meanValue` (1), `exists_orthogonal_solution` (2), `le_of_cutoff_ne_zero`, `normSq_mul_div_le_cutoff` and `lintegral_normSq_solution_le` (3),
-  `normSq_le_of_meanValue_sub` and `le_of_sq_mul_exp_neg_le` (4), `le_mul_exp_of_step_bounds` (5).
+* The steps of `norm_sq_le_exp_neg_psi` are private lemmas: `norm_sq_mul_exp_le_of_meanValue` (1), `exists_orthogonal_solution` (2), `le_of_cutoff_ne_zero`, `norm_sq_mul_div_le_cutoff` and `lintegral_norm_sq_solution_le` (3),
+  `norm_sq_le_of_meanValue_sub` and `le_of_sq_mul_exp_neg_le` (4), `le_mul_exp_of_step_bounds` (5).
 * The bound for `|∂̄η|` in `exists_cutoff` is `norm_dbar_cplx_comp_rescale_le`.

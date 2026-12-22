@@ -36,31 +36,26 @@ namespace WeightedFock
 private lemma norm_dbar_cplx_comp_rescale_le {f : ℂ → ℝ} (hf : Differentiable ℝ f) {M r : ℝ}
     (hM : ∀ x, ‖fderiv ℝ f x‖ ≤ M) (hr : 0 < r) (ζ w : ℂ) :
     ‖dbar (cplx fun w ↦ f (r⁻¹ • (w - ζ))) w‖ ≤ M / r := by
-  set h : ℂ → ℂ := fun w ↦ r⁻¹ • (w - ζ)
-  have h1 : HasFDerivAt h (r⁻¹ • ContinuousLinearMap.id ℝ ℂ) w :=
-    ((hasFDerivAt_id w).sub_const ζ).const_smul r⁻¹
-  have h2 : HasFDerivAt (cplx fun w ↦ f (h w))
-      (Complex.ofRealCLM.comp ((fderiv ℝ f (h w)).comp (r⁻¹ • ContinuousLinearMap.id ℝ ℂ))) w :=
-    Complex.ofRealCLM.hasFDerivAt.comp w ((hf (h w)).hasFDerivAt.comp w h1)
-  have h3 : ∀ v : ℂ, ‖v‖ = 1 → ‖fderiv ℝ (cplx fun w ↦ f (h w)) w v‖ ≤ M / r := by
-    intro v hv
-    rw [h2.fderiv]
-    have e : (Complex.ofRealCLM.comp ((fderiv ℝ f (h w)).comp
-        (r⁻¹ • ContinuousLinearMap.id ℝ ℂ))) v = ((r⁻¹ * fderiv ℝ f (h w) v : ℝ) : ℂ) := by
-      change ((fderiv ℝ f (h w) (r⁻¹ • v) : ℝ) : ℂ) = _
-      rw [map_smul, smul_eq_mul]
-    rw [e, Complex.norm_real, norm_mul, norm_inv, Real.norm_of_nonneg hr.le, div_eq_inv_mul]
-    gcongr
-    refine ((fderiv ℝ f (h w)).le_opNorm v).trans ?_
-    rw [hv, mul_one]; exact hM _
-  rw [dbar, norm_mul]
-  have h4 := h3 1 (by simp)
-  have h5 := h3 I (by simp)
-  have h6 : ‖fderiv ℝ (cplx fun w ↦ f (h w)) w 1 +
-      I * fderiv ℝ (cplx fun w ↦ f (h w)) w I‖ ≤ M / r + M / r :=
-    (norm_add_le _ _).trans (add_le_add h4 (by simpa using h5))
-  have h7 : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by norm_num
-  rw [h7]; linarith
+  have hfc : Differentiable ℝ (cplx f) := Complex.ofRealCLM.differentiable.comp hf
+  have hb : ∀ x, ‖dbar (cplx f) x‖ ≤ M := by
+    intro x
+    have h1 : ∀ v : ℂ, ‖v‖ = 1 → ‖fderiv ℝ (cplx f) x v‖ ≤ M := fun v hv ↦ by
+      have e : HasFDerivAt (cplx f) (Complex.ofRealCLM.comp (fderiv ℝ f x)) x :=
+        Complex.ofRealCLM.hasFDerivAt.comp x (hf x).hasFDerivAt
+      rw [e.fderiv, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply, Complex.norm_real]
+      exact ((fderiv ℝ f x).le_opNorm v).trans (by rw [hv, mul_one]; exact hM x)
+    have h2 := (norm_add_le (fderiv ℝ (cplx f) x 1) (I * fderiv ℝ (cplx f) x I)).trans
+      (add_le_add (h1 1 norm_one) (by simpa using h1 I Complex.norm_I))
+    rw [dbar, norm_mul, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]
+    linarith
+  have hh : HasDerivAt (fun w : ℂ ↦ (r : ℂ)⁻¹ * (w - ζ)) (r : ℂ)⁻¹ w := by
+    simpa using ((hasDerivAt_id w).sub_const ζ).const_mul (r : ℂ)⁻¹
+  have e : (cplx fun w ↦ f (r⁻¹ • (w - ζ))) = fun w ↦ cplx f ((r : ℂ)⁻¹ * (w - ζ)) := by
+    ext w; simp only [cplx_apply, Complex.real_smul, Complex.ofReal_inv]
+  rw [e, dbar_comp_of_differentiableAt (hfc _) hh.differentiableAt, hh.deriv, norm_mul,
+    RCLike.norm_conj, norm_inv, Complex.norm_of_nonneg hr.le, ← div_eq_mul_inv]
+  gcongr
+  exact hb _
 
 /-- A smooth cutoff function: `χ = 1` on `D(ζ, r/2)`, the support is in `D(ζ, r)` and
 `|∂̄χ|² ≤ C χ / r²`. -/
@@ -124,7 +119,7 @@ theorem exists_cutoff :
 
 /-- `ρ⁻²`-bound of the cutoff term: the pointwise estimate of the right side of
 Berndtsson's inequality (step 3). -/
-private lemma normSq_mul_div_le_cutoff {χ ρ : ℂ → ℝ} {k d : ℂ → ℂ} {φ ψ D : ℂ → ℝ} {ζ : ℂ}
+private lemma norm_sq_mul_div_le_cutoff {χ ρ : ℂ → ℝ} {k d : ℂ → ℂ} {φ ψ D : ℂ → ℝ} {ζ : ℂ}
     {A A₃ Cc : ℝ}
     (hA : 0 < A) (hCc : 0 ≤ Cc) (hρζ : 0 < ρ ζ) (hρ : ∀ w, 0 < ρ w)
     (hχ0 : ∀ w, 0 ≤ χ w) (hsupp : ∀ w, χ w ≠ 0 → ρ w ≤ A₃ * ρ ζ ∧ ψ w ≤ 2)
@@ -159,7 +154,7 @@ private lemma normSq_mul_div_le_cutoff {χ ρ : ℂ → ℝ} {k d : ℂ → ℂ}
     _ = _ := by field_simp
 
 /-- Step 4: the mean value inequality for the weight `Φ - ψ`, translated back to `(φ, ρ)`. -/
-private lemma normSq_le_of_meanValue_sub {φ Φ ψ : ℂ → ℝ} {u : ℂ → ℂ} {z : ℂ} {s S : Set ℂ}
+private lemma norm_sq_le_of_meanValue_sub {φ Φ ψ : ℂ → ℝ} {u : ℂ → ℂ} {z : ℂ} {s S : Set ℂ}
     {A A' C₂ R Rν J : ℝ}
     (hC₂ : 0 ≤ C₂) (hR : 0 < R) (hRν : 0 < Rν) (hRR : R ≤ A' * Rν)
     (hB : ∀ w, |φ w - Φ w| ≤ A) (hJ : 0 ≤ J) (hsS : s ⊆ S)
@@ -265,7 +260,7 @@ private lemma exists_orthogonal_solution {φ χ : ℂ → ℝ} {K : ℂ → ℂ 
     simp only [hg0 z hzU, zero_sub, norm_neg, hPz, Complex.norm_real, Real.norm_of_nonneg h0]
 
 /-- The weighted norm of `κ_z = conj K(z, ·)` with the cutoff is finite. -/
-private lemma integrable_normSq_mul_cutoff {φ χ : ℂ → ℝ} {K : ℂ → ℂ → ℂ} (hφ : Continuous φ)
+private lemma integrable_norm_sq_mul_cutoff {φ χ : ℂ → ℝ} {K : ℂ → ℂ → ℂ} (hφ : Continuous φ)
     (hK : IsBergmanKernel φ K) (z : ℂ) (hχ : Continuous χ) (hχ01 : ∀ w, 0 ≤ χ w ∧ χ w ≤ 1) :
     Integrable fun w ↦ ‖K z w‖ ^ 2 * χ w * Real.exp (-2 * φ w) := by
   have hkF := hK.memFock z
@@ -282,7 +277,7 @@ private lemma integrable_normSq_mul_cutoff {φ χ : ℂ → ℝ} {K : ℂ → �
   exact mul_le_of_le_one_right (sq_nonneg _) (hχ01 w).2
 
 /-- Step 1: the mean value inequality at `ζ`, where the cutoff is `1` on `D^{1/2}(ζ)`. -/
-private lemma normSq_mul_exp_le_of_meanValue {φ χ : ℂ → ℝ} {k : ℂ → ℂ} {μ : Measure ℂ} {ζ : ℂ}
+private lemma norm_sq_mul_exp_le_of_meanValue {φ χ : ℂ → ℝ} {k : ℂ → ℂ} {μ : Measure ℂ} {ζ : ℂ}
     {C₁ I₀ : ℝ}
     (hC₁ : 0 ≤ C₁) (hρζ : 0 < massRadius μ ζ) (hI0 : 0 ≤ I₀)
     (hχ1 : ∀ w ∈ ball ζ (massRadius μ ζ / 2), χ w = 1)
@@ -300,7 +295,7 @@ private lemma normSq_mul_exp_le_of_meanValue {φ χ : ℂ → ℝ} {k : ℂ → 
   rw [this, mul_one]
 
 /-- Step 3: the estimate of `u` in `L²(e^{-2φ+2ψ})` by Berndtsson's theorem. -/
-private lemma lintegral_normSq_solution_le {φ Φ ψ χ : ℂ → ℝ} {u k : ℂ → ℂ} {μ : Measure ℂ}
+private lemma lintegral_norm_sq_solution_le {φ Φ ψ χ : ℂ → ℝ} {u k : ℂ → ℂ} {μ : Measure ℂ}
     {Cd' : ℝ≥0} {ζ : ℂ}
     {A A₃ Cc κ I₀ : ℝ} (hφc : Continuous φ) (hΦ : IsRegularization φ μ Φ Cd' A)
     (hψ : ContDiff ℝ 2 ψ) (hψ0 : ∀ w, 0 ≤ ψ w) (hρ : ∀ w, 0 < massRadius μ w) (hA : 0 < A)
@@ -339,7 +334,7 @@ private lemma lintegral_normSq_solution_le {φ Φ ψ χ : ℂ → ℝ} {u k : �
     refine lintegral_mono fun w ↦ ?_
     rw [← ENNReal.ofReal_mul (by positivity), hud]
     refine ENNReal.ofReal_le_ofReal ?_
-    exact normSq_mul_div_le_cutoff (χ := χ) (ρ := massRadius μ) (k := k)
+    exact norm_sq_mul_div_le_cutoff (χ := χ) (ρ := massRadius μ) (k := k)
       (d := dbar (cplx χ)) (φ := φ) (ψ := ψ) (D := ddbar Φ) (ζ := ζ) hA hCc
       (hρ ζ) hρ (fun w ↦ hχ0 w) hsupp hχd hD w
   refine (mul_le_mul_right h4 _).trans_eq ?_
@@ -437,7 +432,7 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
   obtain ⟨u, huC, huL, huo, hud, huh, huz⟩ :=
     exists_orthogonal_solution hφc hK z hχ hχ01 (U := rhoBall μ z 1) hzU hχU
   set I₀ : ℝ := ∫ w, ‖K z w‖ ^ 2 * χ w * Real.exp (-2 * φ w)
-  have hint := integrable_normSq_mul_cutoff hφc hK z hχ.continuous hχ01
+  have hint := integrable_norm_sq_mul_cutoff hφc hK z hχ.continuous hχ01
   have hnn : ∀ w, 0 ≤ ‖K z w‖ ^ 2 * χ w * Real.exp (-2 * φ w) := fun w ↦
     mul_nonneg (mul_nonneg (sq_nonneg _) (hχ01 w).1) (Real.exp_nonneg _)
   have hI0 : 0 ≤ I₀ := integral_nonneg hnn
@@ -451,7 +446,7 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
     le_of_cutoff_ne_zero hρ hA₃ (fun r hr h ↦ (hcor μ hμ ζ w r hr h).1) hε0 hε1.le hχs
   have h3 : ∫⁻ w, ENNReal.ofReal (‖u w‖ ^ 2 * Real.exp (-2 * φ w + 2 * ψ w)) ≤
       ENNReal.ofReal (4 * Real.exp (4 * A) * (4 * A * Cc * A₃ ^ 2 * Real.exp 4) * I₀) :=
-    lintegral_normSq_solution_le hφc hΦ (contDiff_psi μ hε0 ζ) (fun w ↦ avgPow_nonneg _ _)
+    lintegral_norm_sq_solution_le hφc hΦ (contDiff_psi μ hε0 ζ) (fun w ↦ avgPow_nonneg _ _)
       hρ hA hCc.le hκ
       (fun w ↦ (hψ32 w).1) (fun w ↦ (hψ32 w).2.1) huC huL huo hud (fun w ↦ (hχ01 w).1)
       hsupp hχd (by simpa only [RCLike.norm_conj] using hlint)
@@ -462,7 +457,7 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
     exact (hρν z).1
   have h4 : ‖u z‖ ^ 2 * Real.exp (-2 * φ z + 2 * ψ z) ≤
       Real.exp (4 * A) * C₂ * A' ^ 2 * (C₄ * I₀) / massRadius μ z ^ 2 :=
-    normSq_le_of_meanValue_sub (s := rhoBall ν z (1 / A')) (S := univ) hC₂.le (hρ z)
+    norm_sq_le_of_meanValue_sub (s := rhoBall ν z (1 / A')) (S := univ) hC₂.le (hρ z)
       (hνμ.massRadius_pos z)
       (hρν z).2 hΦ.abs_sub_le (by positivity) (subset_univ _)
       (h28b _ ν hν hνd u z (huh.mono hrν)) (by rwa [Measure.restrict_univ])
@@ -474,7 +469,7 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
     refine h4.trans_eq ?_
     rw [hC₅]; ring
   have h1 : ‖K z ζ‖ ^ 2 * Real.exp (-2 * φ ζ) ≤ C₁ / massRadius μ ζ ^ 2 * I₀ :=
-    normSq_mul_exp_le_of_meanValue hC₁.le (hρ ζ) hI0 (fun w hw ↦ hχ1 w hw) hlint
+    norm_sq_mul_exp_le_of_meanValue hC₁.le (hρ ζ) hI0 (fun w hw ↦ hχ1 w hw) hlint
       (by simpa only [RCLike.norm_conj] using
         h28a φ μ hφ hd (fun w ↦ conj (K z w)) ζ (hK.memFock z).1.differentiableOn)
   exact le_mul_exp_of_step_bounds hC₁.le (hρ z) (hρ ζ) h1 h5
