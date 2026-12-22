@@ -14,6 +14,11 @@ public import MarcoMassanedaOrtega.Examples
 For the classical Fock space `ρ` is constant: the canonical solution operator is bounded and it is
 not
 compact, as was known ([Has06]).
+
+## Implementation notes
+
+* SIMPLIFICATION: in `massRadius_norm_sq` the value `ρ = 1 / (2√π)` is not computed: the radius is
+  constant because `4 dm` is translation invariant, and positive as for every doubling measure.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -34,7 +39,7 @@ theorem massRadius_norm_sq :
   obtain ⟨Cd, hd⟩ := hφ.doubling
   refine ⟨_, (hφ.isDoublingMeasure hd).massRadius_pos 0, fun z ↦ ?_⟩
   rw [e]
-  simp only [massRadius, Measure.smul_apply, Measure.addHaar_ball_center]
+  simp only [massRadius, smul_apply, Measure.addHaar_ball_center]
 
 /-- For `φ(z) = |z|²` the canonical solution operator is bounded on `L²(e^{-2φ})`, and it is not
 compact. -/
