@@ -12,18 +12,6 @@ public import WeightedFock.Integrability
 
 /-!
 # Theorem 1.1: the pointwise estimate of the Bergman kernel
-
-## Implementation notes
-
-The order of the constants in `norm_sq_le_exp_neg_psi` is: `(Cd', A)` of the regularization,
-then `κ = A⁻¹ e^{-4A} / 64`, then `ε` and `(Cd'', A')` from Lemmas 3.2 and 3.3, then the
-constants of the mean value inequalities.
-
-In step 4 replacing `Φ` by `φ` costs a factor `e^{2A}` both at the point `z` and in the integral,
-so the constant carries `e^{4A}` (the blueprint writes only one factor `e^{2A}`).
-
-Instead of a supremum over the holomorphic functions on `D(ζ)`, the extremal function
-`conj K(z, ·)` is used.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -204,7 +192,8 @@ private lemma step4 {φ Φ ψ : ℂ → ℝ} {u : ℂ → ℂ} {z : ℂ} {s S : 
           rw [← Real.exp_add]; ring_nf
         rw [this]; ring
 
-/-- Steps 2 and 3: the function `u = κ_z χ - P(κ_z χ)`, with `κ_z = conj K(z, ·)`. -/
+/-- Step 2: the function `u = κ_z χ - P(κ_z χ)`, with `κ_z = conj K(z, ·)`, and the
+properties of `u` that steps 3 and 4 use. -/
 private lemma exists_solution {φ χ : ℂ → ℝ} {K : ℂ → ℂ → ℂ} (hφ : Continuous φ)
     (hK : IsBergmanKernel φ K) (z : ℂ) (hχ : ContDiff ℝ (⊤ : ℕ∞) χ)
     (hχ01 : ∀ w, 0 ≤ χ w ∧ χ w ≤ 1) {U : Set ℂ} (hzU : z ∈ U)
@@ -276,6 +265,69 @@ private lemma integrable_cutoff {φ χ : ℂ → ℝ} {K : ℂ → ℂ → ℂ} 
   gcongr
   exact mul_le_of_le_one_right (sq_nonneg _) (hχ01 w).2
 
+/-- Step 1: the mean value inequality at `ζ`, where the cutoff is `1` on `D^{1/2}(ζ)`. -/
+private lemma step1 {φ χ : ℂ → ℝ} {k : ℂ → ℂ} {μ : Measure ℂ} {ζ : ℂ} {C₁ I₀ : ℝ}
+    (hC₁ : 0 ≤ C₁) (hρζ : 0 < massRadius μ ζ) (hI0 : 0 ≤ I₀)
+    (hχ1 : ∀ w ∈ ball ζ (massRadius μ ζ / 2), χ w = 1)
+    (hlint : ∫⁻ w, ENNReal.ofReal (‖k w‖ ^ 2 * χ w * Real.exp (-2 * φ w)) = ENNReal.ofReal I₀)
+    (hmv : ENNReal.ofReal (‖k ζ‖ ^ 2 * Real.exp (-2 * φ ζ)) ≤
+      ENNReal.ofReal (C₁ / massRadius μ ζ ^ 2) *
+        ∫⁻ w in rhoBall μ ζ (1 / 2), ENNReal.ofReal (‖k w‖ ^ 2 * Real.exp (-2 * φ w))) :
+    ‖k ζ‖ ^ 2 * Real.exp (-2 * φ ζ) ≤ C₁ / massRadius μ ζ ^ 2 * I₀ := by
+  rw [← ENNReal.ofReal_le_ofReal_iff (by positivity),
+    ENNReal.ofReal_mul (p := C₁ / massRadius μ ζ ^ 2) (by positivity), ← hlint]
+  refine hmv.trans (mul_le_mul_right ?_ _)
+  refine le_trans (setLIntegral_mono' measurableSet_ball fun w hw ↦ ?_)
+    (setLIntegral_le_lintegral (rhoBall μ ζ (1 / 2)) _)
+  have : χ w = 1 := hχ1 w (by rwa [rhoBall, one_div_mul_eq_div] at hw)
+  rw [this, mul_one]
+
+/-- Step 3: the estimate of `u` in `L²(e^{-2φ+2ψ})` by Berndtsson's theorem. -/
+private lemma step3 {φ Φ ψ χ : ℂ → ℝ} {u k : ℂ → ℂ} {μ : Measure ℂ} {Cd' : ℝ≥0} {ζ : ℂ}
+    {A A₃ Cc κ I₀ : ℝ} (hφc : Continuous φ) (hΦ : IsRegularization φ μ Φ Cd' A)
+    (hψ : ContDiff ℝ 2 ψ) (hψ0 : ∀ w, 0 ≤ ψ w) (hρ : ∀ w, 0 < massRadius μ w) (hA : 0 < A)
+    (hCc : 0 ≤ Cc) (hκ : κ = A⁻¹ * Real.exp (-(4 * A)) / 64)
+    (hdz : ∀ w, ‖dz (cplx ψ) w‖ ^ 2 ≤ κ / massRadius μ w ^ 2) (hψs : ∀ w, 0 ≤ ddbar ψ w)
+    (huC : ContDiff ℝ 1 u) (huL : MemLp (fun w ↦ u w * (Real.exp (-φ w) : ℂ)) 2 volume)
+    (huo : ∀ h, MemFock φ 2 h → ∫ w, u w * conj (h w) * (Real.exp (-2 * φ w) : ℂ) = 0)
+    (hud : ∀ w, dbar u w = k w * dbar (cplx χ) w) (hχ0 : ∀ w, 0 ≤ χ w)
+    (hsupp : ∀ w, χ w ≠ 0 → massRadius μ w ≤ A₃ * massRadius μ ζ ∧ ψ w ≤ 2)
+    (hχd : ∀ w, ‖dbar (cplx χ) w‖ ^ 2 ≤ Cc * χ w / massRadius μ ζ ^ 2)
+    (hlint : ∫⁻ w, ENNReal.ofReal (‖k w‖ ^ 2 * χ w * Real.exp (-2 * φ w)) =
+      ENNReal.ofReal I₀) :
+    ∫⁻ w, ENNReal.ofReal (‖u w‖ ^ 2 * Real.exp (-2 * φ w + 2 * ψ w)) ≤
+      ENNReal.ofReal (4 * Real.exp (4 * A) * (4 * A * Cc * A₃ ^ 2 * Real.exp 4) * I₀) := by
+  have hD : ∀ w, A⁻¹ / massRadius μ w ^ 2 / 4 ≤ ddbar Φ w := fun w ↦ by
+    have := hΦ.le_laplacian w
+    rw [ddbar]; linarith
+  have hD0 : ∀ w, 0 < ddbar Φ w := fun w ↦ by
+    have := hρ w
+    exact lt_of_lt_of_le (by positivity) (hD w)
+  have hB := berndtsson (φ := φ) (Φ := Φ) (ψ := ψ) hφc
+    (hΦ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)) hψ
+    hψ0 hψs hΦ.abs_sub_le hD0
+    (fun w ↦ by
+      have h1 := hdz w
+      have h2 : 16 * Real.exp (4 * A) * (κ / massRadius μ w ^ 2) =
+          A⁻¹ / massRadius μ w ^ 2 / 4 := by
+        rw [hκ, Real.exp_neg]; field_simp; ring
+      refine le_trans ?_ (h2.le.trans (hD w))
+      gcongr) huC huL huo
+  refine hB.trans ?_
+  have h4 : ∫⁻ w, ENNReal.ofReal
+        (‖dbar u w‖ ^ 2 / ddbar Φ w * Real.exp (-2 * φ w + 2 * ψ w)) ≤
+      ENNReal.ofReal (4 * A * Cc * A₃ ^ 2 * Real.exp 4) * ENNReal.ofReal I₀ := by
+    rw [← hlint, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine lintegral_mono fun w ↦ ?_
+    rw [← ENNReal.ofReal_mul (by positivity), hud]
+    refine ENNReal.ofReal_le_ofReal ?_
+    exact rhs_le (χ := χ) (ρ := massRadius μ) (k := k)
+      (d := dbar (cplx χ)) (φ := φ) (ψ := ψ) (D := ddbar Φ) (ζ := ζ) hA hCc
+      (hρ ζ) hρ (fun w ↦ hχ0 w) hsupp hχd hD w
+  refine (mul_le_mul_right h4 _).trans_eq ?_
+  rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+  ring_nf
+
 /-- The estimate (17): if `D(z) ∩ D(ζ) = ∅` then
 `|K(z, ζ)|² ≤ C ρ(z)⁻² ρ(ζ)⁻² e^{2φ(z)+2φ(ζ)-2ψ(z)}`, where `ψ` is centred at `ζ`. -/
 theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
@@ -298,7 +350,7 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
   obtain ⟨A₃, γ, hA₃1, -, hcor⟩ := corollary3 Cd
   have hA₃ : 0 < A₃ := one_pos.trans_le hA₃1
   obtain ⟨Cc, hCc, hcut⟩ := exists_cutoff
-  set C₄ : ℝ := 4 * Real.exp (4 * A) * (4 * A * Cc * A₃ ^ 2 * Real.exp 4) with hC₄
+  set C₄ : ℝ := 4 * Real.exp (4 * A) * (4 * A * Cc * A₃ ^ 2 * Real.exp 4)
   have : 0 < C₄ := by positivity
   set C₅ : ℝ := Real.exp (4 * A) * C₂ * A' ^ 2 * C₄ with hC₅
   have hC₅0 : 0 < C₅ := by positivity
@@ -328,22 +380,6 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
   -- step 3
   set ψ : ℂ → ℝ := psi μ ε ζ with hψ
   have hψ32 := fun w ↦ h32 ε hε0 (min_le_left _ _) μ hμ ζ w
-  have hD : ∀ w, A⁻¹ / massRadius μ w ^ 2 / 4 ≤ ddbar Φ w := fun w ↦ by
-    have := hΦ.le_laplacian w
-    rw [ddbar]; linarith
-  have hD0 : ∀ w, 0 < ddbar Φ w := fun w ↦ by
-    have := hρ w
-    exact lt_of_lt_of_le (by positivity) (hD w)
-  have hB := berndtsson (φ := φ) (Φ := Φ) (ψ := ψ) hφc
-    (hΦ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)) (contDiff_psi μ hε0 ζ)
-    (fun w ↦ avgPow_nonneg _ _) (fun w ↦ (hψ32 w).2.1) hΦ.abs_sub_le hD0
-    (fun w ↦ by
-      have h1 := (hψ32 w).1
-      have h2 : 16 * Real.exp (4 * A) * (κ / massRadius μ w ^ 2) =
-          A⁻¹ / massRadius μ w ^ 2 / 4 := by
-        rw [hκ, Real.exp_neg]; field_simp; ring
-      refine le_trans ?_ (h2.le.trans (hD w))
-      gcongr) huC huL huo
   have hsupp : ∀ w, χ w ≠ 0 → massRadius μ w ≤ A₃ * massRadius μ ζ ∧ ψ w ≤ 2 := by
     intro w hw
     have hwb : dist w ζ < massRadius μ ζ := hχs (subset_tsupport _ hw)
@@ -359,22 +395,10 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
       have h2 := Real.rpow_le_one (norm_nonneg _) hx hε0.le
       rw [hψ, psi]; linarith
   have h3 : ∫⁻ w, ENNReal.ofReal (‖u w‖ ^ 2 * Real.exp (-2 * φ w + 2 * ψ w)) ≤
-      ENNReal.ofReal (C₄ * I₀) := by
-    refine hB.trans ?_
-    have h4 : ∫⁻ w, ENNReal.ofReal
-          (‖dbar u w‖ ^ 2 / ddbar Φ w * Real.exp (-2 * φ w + 2 * ψ w)) ≤
-        ENNReal.ofReal (4 * A * Cc * A₃ ^ 2 * Real.exp 4) * ENNReal.ofReal I₀ := by
-      rw [← hlint, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-      refine lintegral_mono fun w ↦ ?_
-      rw [← ENNReal.ofReal_mul (by positivity), hud]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have := rhs_le (χ := χ) (ρ := massRadius μ) (k := fun w ↦ conj (K z w))
-        (d := dbar (cplx χ)) (φ := φ) (ψ := ψ) (D := ddbar Φ) (ζ := ζ) hA hCc.le
-        (hρ ζ) hρ (fun w ↦ (hχ01 w).1) hsupp hχd hD w
-      simpa only [RCLike.norm_conj] using this
-    refine (mul_le_mul_right h4 _).trans_eq ?_
-    rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity), hC₄]
-    ring_nf
+      ENNReal.ofReal (4 * Real.exp (4 * A) * (4 * A * Cc * A₃ ^ 2 * Real.exp 4) * I₀) :=
+    step3 hφc hΦ (contDiff_psi μ hε0 ζ) (fun w ↦ avgPow_nonneg _ _) hρ hA hCc.le hκ
+      (fun w ↦ (hψ32 w).1) (fun w ↦ (hψ32 w).2.1) huC huL huo hud (fun w ↦ (hχ01 w).1)
+      hsupp hχd (by simpa only [RCLike.norm_conj] using hlint)
   -- step 4
   have hrν : rhoBall ν z (1 / A') ⊆ rhoBall μ z 1 := by
     refine ball_subset_ball ?_
@@ -397,18 +421,10 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
         = I₀ ^ 2 * Real.exp (-2 * φ z + 2 * ψ z) * massRadius μ z ^ 2 := by ring
       _ ≤ _ := h4
       _ = I₀ * C₅ := by rw [hC₅]; ring
-  -- step 1
-  have h1 : ‖K z ζ‖ ^ 2 * Real.exp (-2 * φ ζ) ≤ C₁ / massRadius μ ζ ^ 2 * I₀ := by
-    have h := h28a φ μ hφ hd (fun w ↦ conj (K z w)) ζ (hK.memFock z).1.differentiableOn
-    simp only [RCLike.norm_conj] at h
-    rw [← ENNReal.ofReal_le_ofReal_iff (by positivity),
-      ENNReal.ofReal_mul (p := C₁ / massRadius μ ζ ^ 2)
-      (by positivity), ← hlint]
-    refine h.trans (mul_le_mul_right ?_ _)
-    refine le_trans (setLIntegral_mono' measurableSet_ball fun w hw ↦ ?_)
-      (setLIntegral_le_lintegral (rhoBall μ ζ (1 / 2)) _)
-    have : χ w = 1 := hχ1 w (by rwa [rhoBall, one_div_mul_eq_div] at hw)
-    rw [this, mul_one]
+  have h1 : ‖K z ζ‖ ^ 2 * Real.exp (-2 * φ ζ) ≤ C₁ / massRadius μ ζ ^ 2 * I₀ :=
+    step1 hC₁.le (hρ ζ) hI0 (fun w hw ↦ hχ1 w hw) hlint
+      (by simpa only [RCLike.norm_conj] using
+        h28a φ μ hφ hd (fun w ↦ conj (K z w)) ζ (hK.memFock z).1.differentiableOn)
   have h7 : ‖K z ζ‖ ^ 2 ≤ C₁ / massRadius μ ζ ^ 2 * I₀ * Real.exp (2 * φ ζ) := by
     have e : Real.exp (-2 * φ ζ) * Real.exp (2 * φ ζ) = 1 := by
       rw [← Real.exp_add]; simp

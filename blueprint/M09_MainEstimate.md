@@ -16,3 +16,10 @@ Let `κ_z(w) = conj K(z,w)`, entire, in `F²_φ`; `χ` the cutoff at `ζ` with `
 `|K(ζ,z)|² ≤ C(ρρ)⁻²e^{2φ+2φ}e^{-2psi μ ε z ζ}`, `psi μ ε z ζ ≥ (|z-ζ|/ρ(z))^ε` (`rpow_le_avgPow`), `|K(ζ,z)| = |K(z,ζ)|` (`conj_symm`).
 
 **theorem1_1_phiDist.** `phiDist_global`: `1+d ≤ A(1+q)^{1/δ}`, so `(1+q)^ε ≥ (d/A)^{δε}`; and `(1+q)^ε ≤ 1+q^ε` (`ε ≤ 1`; decrease `ε` first if necessary: `e^{-q^ε} ≤ e·e^{-q^{ε'}}`). So `e^{-q^ε} ≤ e·e^{-c d^{δε}} ≤ Ce^{-d^{δε/2}}` (`exists_exp_neg_mul_rpow_le`).
+
+NOTEBOOK (remark, not an erratum). (15) with Lemma 3.6 gives `|z-ζ|/ρ(ζ)`; the form (2), with `ρ(z)`, follows by exchanging `z` and
+`ζ`, since `|K(z,ζ)| = |K(ζ,z)|`, with the same `ε`. Section 3 leaves this implicit.
+
+## Implementation notes
+* In step 4 replacing `Φ` by `φ` costs a factor `e^{2A}` both at the point `z` and in the integral, so the constant carries `e^{4A}`
+  (step 4 above writes `e^{2A}`).
