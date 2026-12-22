@@ -22,3 +22,24 @@ So `M` is a norm limit of compact operators (`isCompactOperator_of_tendsto`, or 
 `‖u_i-u_j‖² = ‖u_i‖²+‖u_j‖²-2Re⟨u_i,u_j⟩ ≥ C⁻²(ρ_i²+ρ_j²)-2ηρ_iρ_j ≥ (C⁻²-η)(ρ_i²+ρ_j²) ≥ C⁻²c²`, contradiction. (The sign of the last term is `+` in the paper; NOTEBOOK. Remark after the theorem: only the data `k_w`, holomorphic, are used.)
 
 Implementation: `eLpNorm` is `∞` on functions that are not a.e. strongly measurable; use `memLp_iff_eLpNorm_of_ne_zero`. Schur's test is `TauCeti.eLpNorm_lintegral_mul_le`. Changes on null sets: `IsCanonicalSolution.congr_ae`.
+
+## Implementation notes
+
+* `isCompactOperator_of_kernelOp`: only `T_H` and `M - T_H` are constructed as operators (both by
+  `exists_clm_kernelOp`, as a restriction of `G` to a measurable set keeps `HasKernelBound`).
+  `M - T_H` has kernel `G - H`, which is bounded by `χ_{d≤δ}|G| + χ_{|z|≥R}|G|`, and Schur's test is
+  applied once. So `G₂` is `χ_{|z|≥R}G` without `χ_{d>δ}`, and its rows and columns follow from
+  `|G| ≤ s_R |G| / min(ρ(z), ρ(ζ))` for `|z| ≥ R`.
+* `H ∈ L²`: since `ρ ≤ B`, one uses `dm ≤ B² dσ` and `lemma2_7` with `k = 0`, and `ρ ≥ m > 0` on
+  `|z| < R`; the factor `ρ(z)⁻²∫ρ(ζ)² …` of the text is not needed.
+* The projection `P` of `theorem1_3` is `starProjection` on `weightedBergmanSpace`; that it equals
+  `bergmanProj` a.e. is proved again in this file (`BergmanSpace` keeps its version private).
+* SIMPLIFICATION (not used): (⇐) of `theorem1_3` also follows from `isCompactOperator_of_kernelOp`
+  applied to the canonical kernel and `isCanonicalSolution_kernelOp`, without `P`.
+* `exists_subseq_far` gives `R ρ_i ≤ |w_i - w_j|` for all `i ≠ j`, hence both inequalities of
+  `norm_inner_testSolution_le`.
+* The analogues of the `L²` dictionary for `rhoFockMeasure` are not needed here and were not
+  written; branch `impl/m1415` has them in `WeightedFock/Weighted.lean`.
+* NOTEBOOK: in (⇒) the last term of `‖u_i - u_j‖²` is `-2 Re⟨u_i, u_j⟩`; the paper prints `+`.
+* NOTEBOOK (difference of method, not a mistake): the paper uses bounds in `L¹` and `L^∞` and
+  Marcinkiewicz interpolation where Schur's test is used here, with the same integrals.
