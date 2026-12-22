@@ -131,7 +131,7 @@ theorem lemma2_8c (Cd : ℝ≥0) {r s : ℝ} (hs : 0 < s) (hrs : r < s) :
   refine ⟨C ^ 2 * M, by positivity, fun φ μ hφ hd f z hf ↦ ?_⟩
   set S := rhoBall μ z s \ rhoBall μ z r
   have hS : MeasurableSet S := measurableSet_ball.diff measurableSet_ball
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   have hg : AEStronglyMeasurable (fun w ↦ f w * (Real.exp (-φ w) : ℂ))
       ((sigmaMeasure μ).restrict S) :=
     ((hf.continuousOn.mul (by fun_prop)).mono sdiff_subset).aestronglyMeasurable hS
@@ -206,7 +206,7 @@ private theorem le_norm_kernel_self (Cd : ℝ≥0) :
   -- the lower bound, with the peak function
   obtain ⟨P, hPd, hP1, hPb⟩ := hpeak φ μ hφ hd z
   obtain ⟨hint, hval⟩ := integral_peak z hρ
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   have hPc := hPd.continuous
   have hbound : ∀ ζ, ‖P ζ‖ ^ 2 * Real.exp (-2 * φ ζ) ≤
       P₀ ^ 2 * Real.exp (-2 * φ z) * (1 + dist ζ z / ρ) ^ (-4 : ℝ) := by
@@ -329,7 +329,7 @@ private theorem le_norm_kernel_mul_exp_neg (Cd : ℝ≥0) :
   have hμ := hφ.isDoublingMeasure hd
   have hz := hμ.massRadius_pos z
   set ρ := massRadius μ z
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   set f : ℂ → ℂ := fun w ↦ conj (K z w) with hf
   have hfd : Differentiable ℂ f := (hK.memFock z).1
   have hfc := hfd.continuous

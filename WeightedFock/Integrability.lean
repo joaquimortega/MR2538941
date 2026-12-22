@@ -846,7 +846,7 @@ theorem integrable_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
       (∀ᵐ z, Integrable fun ζ ↦ (Real.exp (φ z - φ ζ) : ℂ) * G z ζ * f ζ) ∧
         LocallyIntegrable (kernelOp φ G f) volume := by
   obtain ⟨Cd, hμ⟩ := hφ.exists_isDoublingMeasure
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   have hφm : Measurable φ := hφc.measurable
   obtain ⟨M, hM, hFi⟩ := exists_nonneg_exponent hφc hf
   set F : ℂ → ℂ := fun ζ ↦ f ζ * ((Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) : ℝ) : ℂ) with hF

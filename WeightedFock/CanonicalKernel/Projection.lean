@@ -40,7 +40,7 @@ private theorem exists_integrable_weight_prod (hφ : IsDoublingWeight φ μ) (hC
       (volume.prod volume) := by
   obtain ⟨Cd, hd⟩ := hφ.doubling
   have h := hφ.isDoublingMeasure hd
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨M, hM0, hM⟩ := hf.exists_integrable hφc
   obtain ⟨N₀, C', hN₀, -, H⟩ := exists_lintegral_weight_kernel_le h hC hε hG hM0
   refine ⟨N₀, hN₀, fun N hN ↦ ?_⟩
@@ -95,7 +95,7 @@ private theorem norm_kernelOp_mul_exp_le (φ : ℂ → ℝ) (G : ℂ → ℂ →
 theorem isAdmissible_kernelOp (hφ : IsDoublingWeight φ μ) (hC : 0 < C) (hε : 0 < ε)
     (hG : HasKernelBound μ C ε G) (hf : IsAdmissible φ f) :
     IsAdmissible φ (kernelOp φ G f) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨N, -, H⟩ := exists_integrable_weight_prod hφ hC hε hG hf
   have hm := (integrable_kernelOp hφ hε hG hf).2.2.aestronglyMeasurable
   have hint := (H N le_rfl).integral_prod_left
@@ -116,7 +116,7 @@ private theorem norm_bergman_integrand (φ : ℂ → ℝ) (a b : ℂ) (ξ : ℂ)
 theorem integrable_bergmanProj (hφ : IsDoublingWeight φ μ) (hK : IsBergmanKernel φ K)
     (hg : IsAdmissible φ g) (z : ℂ) :
     Integrable fun ξ ↦ K z ξ * g ξ * (Real.exp (-2 * φ ξ) : ℂ) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨N, hN, H⟩ := hg.exists_integrable hφc
   obtain ⟨B, -, -, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
   have hKc : Continuous fun ξ ↦ K z ξ :=
@@ -132,7 +132,7 @@ theorem integrable_bergmanProj (hφ : IsDoublingWeight φ μ) (hK : IsBergmanKer
 /-- The Bergman projection of admissible data solves `∂̄h = 0`. -/
 theorem isWeakDbarSol_bergmanProj (hφ : IsDoublingWeight φ μ) (hK : IsBergmanKernel φ K)
     (hg : IsAdmissible φ g) : IsWeakDbarSol univ (bergmanProj φ K g) 0 := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨N, hN, H⟩ := hg.exists_integrable hφc
   obtain ⟨B, hBc, -, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
   have hgm := hg.aestronglyMeasurable hφc
@@ -197,7 +197,7 @@ theorem kernelOp_canonicalKernel_ae (hφ : IsDoublingWeight φ μ) (hK : IsBergm
     (hC : 0 < C) (hε : 0 < ε) (hG : HasKernelBound μ C ε G) (hf : IsAdmissible φ f) :
     kernelOp φ (canonicalKernel φ K G) f =ᵐ[volume]
       fun z ↦ kernelOp φ G f z - bergmanProj φ K (kernelOp φ G f) z := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨N, hN, H⟩ := exists_integrable_weight_prod hφ hC hε hG hf
   obtain ⟨B, -, -, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
   have hfm := hf.aestronglyMeasurable hφc

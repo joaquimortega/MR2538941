@@ -92,31 +92,10 @@ private theorem bergmanProj_ae_eq_starProjection {φ : ℂ → ℝ} (hφ : Conti
     [TauCeti.IsBergmanMeasure ⊤ (fockMeasure φ)] (g : Lp ℂ 2 (fockMeasure φ)) :
     ((TauCeti.weightedBergmanSpace ℂ ⊤ (fockMeasure φ)).starProjection g : ℂ → ℂ) =ᵐ[volume]
       bergmanProj φ K g := by
-  set S := TauCeti.weightedBergmanSpace ℂ ⊤ (fockMeasure φ)
-  set u := S.starProjection g with hu
-  obtain ⟨h, hhd, hh⟩ := (TauCeti.mem_weightedBergmanSpace_iff _ _ _).1
-    (show u ∈ S from S.starProjection_apply_mem g)
-  have hhF : MemFock φ 2 h := (memFock_two_iff hφ).2
-    ⟨differentiableOn_univ.1 hhd, (Lp.memLp u).ae_eq hh⟩
-  have e : bergmanProj φ K g = h := by
-    funext z
-    obtain ⟨hkd, hk⟩ := (memFock_two_iff hφ).1 (hK.memFock z)
-    have horth := S.starProjection_inner_eq_zero g (hk.toLp _)
-      ((TauCeti.mem_weightedBergmanSpace_iff _ _ _).2 ⟨_, hkd.differentiableOn, hk.coeFn_toLp⟩)
-    rw [← hu, inner_eq_zero_symm, inner_sub_right, sub_eq_zero] at horth
-    have h1 := inner_toLp_fockMeasure hφ hk (Lp.memLp g)
-    have h2 := inner_toLp_fockMeasure hφ hk (Lp.memLp u)
-    rw [Lp.toLp_coeFn] at h1 h2
-    rw [h1, h2] at horth
-    simp only [conj_conj] at horth
-    rw [hK.reproducing h hhF z, bergmanProj]
-    refine (integral_congr_ae (.of_forall fun ζ ↦ ?_)).trans
-      (horth.trans (integral_congr_ae ?_))
-    · simp only [mul_comm (K z ζ)]
-    · filter_upwards [ae_volume_of_ae_fock hφ hh] with ζ hζ
-      rw [hζ]
-  rw [e]
-  exact ae_volume_of_ae_fock hφ hh
+  rw [hK.bergmanProj_eq_representative hφ (Lp.memLp g), Lp.toLp_coeFn,
+    Submodule.starProjection_apply]
+  exact (volume_absolutelyContinuous_fockMeasure hφ).ae_eq
+    (TauCeti.WeightedBergmanSpace.coeFn_ae_eq_representative _)
 
 /-- The class of `k_w` has norm one, and an operator which is canonical on the data with a
 holomorphic representative sends it to `u_w`. -/
@@ -126,7 +105,7 @@ private theorem exists_toLp_normKernel {φ : ℂ → ℝ} {μ : Measure ℂ} (h�
     (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), (∃ g : ℂ → ℂ, Differentiable ℂ g ∧ f =ᵐ[volume] g) →
       IsCanonicalSolution φ f (T f)) (w : ℂ) :
     ∃ f : Lp ℂ 2 (fockMeasure φ), ‖f‖ = 1 ∧ (T f : ℂ → ℂ) =ᵐ[volume] testSolution K w := by
-  have hc := continuous_of_isDoublingWeight hφ
+  have hc := hφ.continuous
   obtain ⟨hk, hk1⟩ := memFock_normKernel hφ hK w
   have hm := (memLp_fockMeasure_iff hc).2 hk.2
   have hae : (hm.toLp _ : ℂ → ℂ) =ᵐ[volume] normKernel K w := ae_volume_of_ae_fock hc hm.coeFn_toLp
@@ -140,7 +119,7 @@ private theorem le_norm_of_ae_eq_testSolution {φ : ℂ → ℝ} {μ : Measure �
       eLpNorm (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) 2 volume)
     {u : Lp ℂ 2 (fockMeasure φ)} (hu : (u : ℂ → ℂ) =ᵐ[volume] testSolution K w) :
     C⁻¹ * massRadius μ w ≤ ‖u‖ := by
-  have hc := continuous_of_isDoublingWeight hφ
+  have hc := hφ.continuous
   have e : (fun z ↦ u z * (Real.exp (-φ z) : ℂ)) =ᵐ[volume]
       fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ) := by
     filter_upwards [hu] with z hz
@@ -158,7 +137,7 @@ theorem not_isCompactOperator_of_testSolution {φ : ℂ → ℝ} {μ : Measure �
     (hf : ∀ i, ‖f i‖ ≤ B * massRadius μ (w i))
     (hTf : ∀ i, (T (f i) : ℂ → ℂ) =ᵐ[volume] testSolution K (w i)) : ¬ IsCompactOperator T := by
   intro hT
-  have hc := continuous_of_isDoublingWeight hφ
+  have hc := hφ.continuous
   obtain ⟨Cd, hd⟩ := hφ.doubling
   have hρ : ∀ z, 0 < massRadius μ z := (hφ.isDoublingMeasure hd).massRadius_pos
   obtain ⟨C, hC, hnorm⟩ := eLpNorm_testSolution Cd
@@ -214,7 +193,7 @@ theorem massRadius_bounded_of_bounded {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
     (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) :
     ∃ B : ℝ, ∀ z, massRadius μ z ≤ B := by
   obtain ⟨Cd, hd⟩ := hφ.doubling
-  obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel (continuous_of_isDoublingWeight hφ)
+  obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hφ.continuous
   obtain ⟨C, hC, h⟩ := eLpNorm_testSolution Cd
   refine ⟨C * ‖T‖, fun w ↦ ?_⟩
   obtain ⟨f, hf1, hf⟩ := exists_toLp_normKernel hφ hK T (fun f _ ↦ hT f) w
@@ -272,7 +251,7 @@ theorem exists_clm_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
     (hG : HasKernelBound μ C ε G) :
     ∃ M : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ),
       ∀ f, (M f : ℂ → ℂ) =ᵐ[volume] kernelOp φ G f := by
-  have hc := continuous_of_isDoublingWeight hφ
+  have hc := hφ.continuous
   obtain ⟨Cd, hd⟩ := hφ.doubling
   obtain ⟨A, hA, h⟩ := eLpNorm_kernelOp_le Cd hC hε
   have hL := fun f : Lp ℂ 2 (fockMeasure φ) ↦
@@ -653,7 +632,7 @@ theorem isCompactOperator_of_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
     {G : ℂ → ℂ → ℂ} (hG : HasKernelBound μ C ε G)
     (M : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ))
     (hM : ∀ f, (M f : ℂ → ℂ) =ᵐ[volume] kernelOp φ G f) : IsCompactOperator M := by
-  have hc := continuous_of_isDoublingWeight hφ
+  have hc := hφ.continuous
   obtain ⟨Cd, hd⟩ := hφ.doubling
   have hμ := hφ.isDoublingMeasure hd
   obtain ⟨B, hB⟩ := exists_massRadius_le hρ
@@ -726,7 +705,7 @@ theorem bounded_canonicalOperator_iff (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ
         ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) ↔
       ∃ B : ℝ, ∀ z, massRadius μ z ≤ B := by
   refine ⟨fun ⟨T, hT⟩ ↦ massRadius_bounded_of_bounded hφ T hT, fun ⟨B, hB⟩ ↦ ?_⟩
-  have hc := continuous_of_isDoublingWeight hφ
+  have hc := hφ.continuous
   obtain ⟨Cd, hd⟩ := hφ.doubling
   obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hc
   obtain ⟨C, ε, hC, hε, -, h⟩ := exists_solutionKernel Cd
@@ -769,7 +748,7 @@ theorem tendsto_massRadius_of_isCompactOperator {φ : ℂ → ℝ} {μ : Measure
     (hc : IsCompactOperator T)
     (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), (∃ g : ℂ → ℂ, Differentiable ℂ g ∧ f =ᵐ[volume] g) →
       IsCanonicalSolution φ f (T f)) : Tendsto (massRadius μ) (cocompact ℂ) (𝓝 0) := by
-  have hc' := continuous_of_isDoublingWeight hφ
+  have hc' := hφ.continuous
   by_contra hcon
   obtain ⟨c, hc0, hfreq⟩ : ∃ c : ℝ, 0 < c ∧ ∃ᶠ z in cocompact ℂ, c ≤ massRadius μ z := by
     by_contra! h
@@ -794,7 +773,7 @@ theorem theorem1_3 (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight
       Tendsto (massRadius μ) (cocompact ℂ) (𝓝 0) := by
   refine ⟨fun ⟨T, hc, hT⟩ ↦ tendsto_massRadius_of_isCompactOperator hφ T hc fun f _ ↦ hT f,
     fun hρ ↦ ?_⟩
-  have hc := continuous_of_isDoublingWeight hφ
+  have hc := hφ.continuous
   obtain ⟨Cd, hd⟩ := hφ.doubling
   obtain ⟨B, hB⟩ := exists_massRadius_le hρ
   obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hc

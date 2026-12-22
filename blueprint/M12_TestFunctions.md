@@ -16,7 +16,7 @@
 * `eLpNorm_testSolution`, lower bound: `|k_w(w)| e^{-φ(w)} ≥ c/ρ(w)` is taken from
   `le_norm_normKernel`; `K(w,w)` does not appear.
 * `exists_subseq_far`: the recursive choice is `exists_seq_of_forall_finset_exists`.
-* Added public helpers: `continuous_of_isDoublingWeight`, `eLpNorm_two_le_of_lintegral_sq`,
+* Added public helpers: `MMO.IsDoublingWeight.continuous` (in `Defs.lean`), `eLpNorm_two_le_of_lintegral_sq`,
   `ae_eq_testSolution` (a canonical solution for data equal to `k_w` a.e. is `u_w` a.e.).
 * NOTEBOOK: the paper prints `⟨u_j, k_w⟩ = ⟨(z - z_j) k_{z_j}, k_w⟩ = 0`; the middle term is in
   general not zero. The correct identity is `⟨u_j, k_w⟩ = ⟨k_{z_j}, (z - z_j) k_w⟩ = 0`.

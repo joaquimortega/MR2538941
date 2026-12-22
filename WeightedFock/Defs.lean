@@ -91,4 +91,9 @@ def fockMeasure (φ : ℂ → ℝ) : Measure ℂ :=
 def rhoFockMeasure (φ : ℂ → ℝ) (μ : Measure ℂ) : Measure ℂ :=
   volume.withDensity fun z ↦ ENNReal.ofReal (Real.exp (-2 * φ z) * massRadius μ z ^ 2)
 
+/-- A doubling weight is continuous. -/
+theorem _root_.MMO.IsDoublingWeight.continuous {φ : ℂ → ℝ} {μ : Measure ℂ}
+    (hφ : MMO.IsDoublingWeight φ μ) : Continuous φ :=
+  continuousOn_univ.1 hφ.weight.continuousOn
+
 end WeightedFock

@@ -47,7 +47,7 @@ private theorem exists_rhoWeight {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : Is
   obtain ⟨Cd, hd⟩ := hφ.doubling
   have h := hφ.isDoublingMeasure hd
   have hρ : ∀ z, 0 < massRadius μ z := h.massRadius_pos
-  have hc : Continuous φ := continuous_of_isDoublingWeight hφ
+  have hc : Continuous φ := hφ.continuous
   refine ⟨fun z ↦ φ z - Real.log (massRadius μ z),
     hc.sub (h.continuous_massRadius.log fun z ↦ (hρ z).ne'), ?_, fun z ↦ ?_⟩
   · refine congrArg volume.withDensity (funext fun z ↦ congrArg ENNReal.ofReal ?_)
@@ -101,7 +101,7 @@ theorem proposition1_4 (Cd : ℝ≥0) :
   have hcan : IsCanonicalSolution φ f (kernelOp φ Cφ f) :=
     (hsol f (isAdmissible_of_memLp_mul_massRadius hφ hp hf)).2.2.2.2
       ⟨u, hu.isWeakDbarSol, hu.memLp⟩
-  have hae := hu.ae_eq (continuous_of_isDoublingWeight hφ) hcan
+  have hae := hu.ae_eq hφ.continuous hcan
   have he : (fun z ↦ u z * (Real.exp (-φ z) : ℂ)) =ᵐ[volume]
       fun z ↦ kernelOp φ Cφ f z * (Real.exp (-φ z) : ℂ) := by
     filter_upwards [hae] with z hz
@@ -120,7 +120,7 @@ theorem proposition1_4_bounded (Cd : ℝ≥0) :
   obtain ⟨A, hA, hLp⟩ := eLpNorm_kernelOp_le Cd hC hε
   refine ⟨A, hA, fun φ μ hφ hd ↦ ?_⟩
   obtain ⟨G, Cφ, -, hCφ, hsol⟩ := h12 φ μ hφ hd
-  have hφc : Continuous φ := continuous_of_isDoublingWeight hφ
+  have hφc : Continuous φ := hφ.continuous
   -- the data in `L²(e^{-2φ} ρ²)`
   have hmem : ∀ f : Lp ℂ 2 (rhoFockMeasure φ μ),
       MemLp (fun z ↦ f z * ((Real.exp (-φ z) * massRadius μ z : ℝ) : ℂ)) 2 volume :=
@@ -156,7 +156,7 @@ private theorem eLpNorm_normKernel_mul_massRadius_le (Cd : ℝ≥0) :
   have hμ := hφ.isDoublingMeasure hd
   have hρ : ∀ z, 0 < massRadius μ z := hμ.massRadius_pos
   have hρc : Continuous (massRadius μ) := hμ.continuous_massRadius
-  have hφc : Continuous φ := continuous_of_isDoublingWeight hφ
+  have hφc : Continuous φ := hφ.continuous
   set F := fun z ↦ normKernel K w z * ((Real.exp (-φ z) * massRadius μ z : ℝ) : ℂ) with hF
   have hFm : AEStronglyMeasurable F volume := by
     have hkc : Continuous (normKernel K w) := (memFock_normKernel hφ hK w).1.1.continuous
@@ -216,7 +216,7 @@ theorem proposition1_4_not_compact (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : 
     (hT : ∀ f : Lp ℂ 2 (rhoFockMeasure φ μ), IsCanonicalSolution φ f (T f)) :
     ¬ IsCompactOperator T := by
   obtain ⟨Cd, hd⟩ := hφ.doubling
-  obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel (φ := φ) (continuous_of_isDoublingWeight hφ)
+  obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel (φ := φ) hφ.continuous
   obtain ⟨C, hC, hk⟩ := eLpNorm_normKernel_mul_massRadius_le Cd
   have hρ := (hφ.isDoublingMeasure hd).massRadius_pos
   have hw : Tendsto (fun n : ℕ ↦ (n : ℂ)) atTop (cocompact ℂ) := by

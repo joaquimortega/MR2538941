@@ -419,7 +419,7 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
   refine ⟨C₁ * C₅, ε, by positivity, hε0, hε1, fun φ μ hφ hd K hK z ζ hdisj ↦ ?_⟩
   have hμ := hφ.isDoublingMeasure hd
   have hρ := hμ.massRadius_pos
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨Φ, hΦ⟩ := hreg φ μ hφ hd
   obtain ⟨ν, hν, hνd, hρν⟩ := h33 ε hε0 (min_le_right _ _) φ μ hφ hd Φ hΦ ζ
   have hνμ := hν.isDoublingMeasure hνd

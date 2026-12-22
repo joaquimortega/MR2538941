@@ -283,7 +283,7 @@ theorem hasKernelBound_canonicalKernel (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C) 
   refine ⟨Real.exp 1 * (Real.exp 1 * C) + M * C₃, η / 2, by positivity, hη2,
     fun φ μ hφ hd K hK G hG ↦ ?_⟩
   have h := hφ.isDoublingMeasure hd
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   have hGη : HasKernelBound μ (Real.exp 1 * C) η G :=
     hG.mono hC.le hη (min_le_left _ _) le_rfl
   have hGε : HasKernelBound μ (Real.exp 1 * (Real.exp 1 * C)) (η / 2) G :=

@@ -38,11 +38,9 @@ namespace WeightedFock
 /-- `‖f‖₂² = ∫ f²` for a real function `f`, as an integral in `ℝ≥0∞`. -/
 private theorem eLpNorm_two_sq (f : ℂ → ℝ) (hf : AEStronglyMeasurable f volume) :
     eLpNorm f 2 volume ^ 2 = ∫⁻ z, ENNReal.ofReal (f z ^ 2) := by
-  have h := eLpNorm_nnreal_pow_eq_lintegral (μ := volume) (p := 2) two_ne_zero hf
-  norm_num at h
-  rw [h]
-  refine lintegral_congr fun z ↦ ?_
-  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+  rw [TauCeti.eLpNorm_two_sq_eq_lintegral hf]
+  exact lintegral_congr fun z ↦ by
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
 
 /-- A function is in `L²` if the integral of `‖f‖²` is finite. -/
 private theorem memLp_two_of_lintegral_lt_top {f : ℂ → ℂ} (hf : AEStronglyMeasurable f volume)

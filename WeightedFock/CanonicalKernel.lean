@@ -39,7 +39,7 @@ theorem isCanonicalSolution_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ 
     (hsol : ∀ f, IsAdmissible φ f → IsWeakDbarSol univ (kernelOp φ G f) f) {f : ℂ → ℂ}
     (hf : MemLp (fun z ↦ f z * ((Real.exp (-φ z) * massRadius μ z : ℝ) : ℂ)) 2 volume) :
     IsCanonicalSolution φ f (kernelOp φ (canonicalKernel φ K G) f) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨Cd, hd⟩ := hφ.doubling
   have hadm : IsAdmissible φ f := isAdmissible_of_memLp_mul_massRadius hφ one_le_two hf
   obtain ⟨A, -, HA⟩ := eLpNorm_kernelOp_le Cd hC hε
@@ -57,7 +57,7 @@ private theorem sub_bergmanProj_ae_eq_kernelOp_mul_dbar {φ : ℂ → ℝ} {μ :
     (hχK : HasCompactSupport (cplx χ)) :
     (fun z ↦ cplx χ z * h z - bergmanProj φ K (fun w ↦ cplx χ w * h w) z) =ᵐ[volume]
       kernelOp φ (canonicalKernel φ K G) (fun w ↦ h w * dbar (cplx χ) w) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   have hhc : Continuous h := hh.continuous
   have hec : Continuous fun ξ ↦ (Real.exp (-φ ξ) : ℂ) :=
     Complex.continuous_ofReal.comp (Real.continuous_exp.comp hφc.neg)
@@ -94,7 +94,7 @@ private theorem tendsto_bergmanProj_of_dominated {φ : ℂ → ℝ} {μ : Measur
     (ha : IsAdmissible φ h) {u : ℕ → ℂ → ℂ} (huc : ∀ n, Continuous (u n))
     (hdom : ∀ n w, ‖u n w‖ ≤ ‖h w‖) (hev : ∀ w, ∀ᶠ n : ℕ in atTop, u n w = h w) (z : ℂ) :
     Tendsto (fun n ↦ bergmanProj φ K (u n) z) atTop (𝓝 (bergmanProj φ K h z)) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   have hKc : Continuous fun ξ ↦ K z ξ :=
     (hK.continuous hφc).comp (continuous_const.prodMk continuous_id)
   have he2 : Continuous fun ξ ↦ (Real.exp (-2 * φ ξ) : ℂ) :=
@@ -119,7 +119,7 @@ private theorem tendsto_kernelOp_mul_dbar_cutoff {φ : ℂ → ℝ} {μ : Measur
     (hχd : ∀ (n : ℕ) (w : ℂ), ‖dbar (cplx (χ n)) w‖ ^ 2 ≤ C₀ * χ n w / (2 * (n + 1)) ^ 2)
     (z : ℂ) :
     Tendsto (fun n ↦ kernelOp φ G (fun w ↦ h w * dbar (cplx (χ n)) w) z) atTop (𝓝 0) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨Cd, hd⟩ := hφ.doubling
   have hμ := hφ.isDoublingMeasure hd
   obtain ⟨N, hN, Hint⟩ := ha.exists_integrable hφc
@@ -235,7 +235,7 @@ theorem isCanonicalSolution_kernelOp_of_exists {φ : ℂ → ℝ} {μ : Measure 
       ((∃ v : ℂ → ℂ, IsWeakDbarSol univ v f ∧
           MemLp (fun z ↦ v z * (Real.exp (-φ z) : ℂ)) 2 volume) →
         IsCanonicalSolution φ f (kernelOp φ (canonicalKernel φ K G) f)) := by
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   have hv₁ := isAdmissible_kernelOp hφ hC hε hG hf
   have hae := kernelOp_canonicalKernel_ae hφ hK hC hε hG hf
   set v₁ := kernelOp φ G f
@@ -288,7 +288,7 @@ theorem theorem1_2 (Cd : ℝ≥0) :
   have hm : 0 < min ε ε' := lt_min hε hε'
   refine ⟨Real.exp 1 * max C C', min ε ε', mul_pos (Real.exp_pos _) (lt_max_of_lt_left hC), hm,
     fun φ μ hφ hd ↦ ?_⟩
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hφc
   obtain ⟨G, hG, hsol⟩ := HG φ μ hφ hd
   have hCφ := HC φ μ hφ hd K hK G hG

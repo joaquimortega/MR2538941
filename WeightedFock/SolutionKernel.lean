@@ -331,7 +331,7 @@ theorem exists_solutionKernel (Cd : ℝ≥0) :
   refine ⟨A, ε / 2, hA0, half_pos hε, by linarith, fun φ μ hφ hd ↦ ?_⟩
   have hμ := hφ.isDoublingMeasure hd
   have hρ : ∀ z, 0 < massRadius μ z := hμ.massRadius_pos
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hφc
   have hKc := hK.continuous hφc
   obtain ⟨c, hcm, hc⟩ := exists_measurable_centre hμ.continuous_massRadius hρ hr

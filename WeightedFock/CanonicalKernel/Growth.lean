@@ -262,7 +262,7 @@ theorem exists_norm_bergmanKernel_le (hφ : IsDoublingWeight φ μ) {K : ℂ →
       ∀ z ξ, ‖K z ξ‖ * Real.exp (-φ ξ) ≤ B z * (1 + ‖ξ‖) ^ (-N) := by
   obtain ⟨Cd, hd⟩ := hφ.doubling
   have h := hφ.isDoublingMeasure hd
-  have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨C₁, ε, hC₁, hε, -, H₁⟩ := theorem1_1_phiDist Cd
   obtain ⟨C₂, hC₂, H₂⟩ := massRadius_rpow_mul_exp_le Cd hε one_pos (-1)
   obtain ⟨C₃, hC₃, H₃⟩ := exp_neg_phiDist_le Cd hε (show (0 : ℝ) < 1 / 2 by norm_num) N

@@ -42,11 +42,6 @@ namespace WeightedFock
 def testSolution (K : ℂ → ℂ → ℂ) (w z : ℂ) : ℂ :=
   conj (z - w) * normKernel K w z
 
-/-- A doubling weight is continuous. -/
-theorem continuous_of_isDoublingWeight {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ) :
-    Continuous φ :=
-  continuousOn_univ.1 hφ.weight.continuousOn
-
 /-- `|u_w(z)| = |z - w| |k_w(z)|`. -/
 private lemma norm_testSolution (K : ℂ → ℂ → ℂ) (w z : ℂ) :
     ‖testSolution K w z‖ = dist z w * ‖normKernel K w z‖ := by
@@ -62,7 +57,7 @@ private lemma continuous_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
 private lemma continuous_testSolution_mul {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
     {K : ℂ → ℂ → ℂ} (hK : IsBergmanKernel φ K) (w : ℂ) :
     Continuous fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ) := by
-  have hφc : Continuous φ := continuous_of_isDoublingWeight hφ
+  have hφc : Continuous φ := hφ.continuous
   exact (continuous_testSolution hφ hK w).mul
     (continuous_ofReal.comp (Real.continuous_exp.comp hφc.neg))
 
@@ -195,7 +190,7 @@ private lemma bergmanProj_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (h�
   have hKz : ∀ z, K z b = (Real.sqrt ‖K b b‖ : ℂ) * normKernel K b z := fun z ↦ by
     rw [normKernel, mul_div_cancel₀ _ hKb]
   have h1 : MemLp (fun z ↦ (z - b) * normKernel K b z * (Real.exp (-φ z) : ℂ)) 2 volume := by
-    have hφc : Continuous φ := continuous_of_isDoublingWeight hφ
+    have hφc : Continuous φ := hφ.continuous
     have hm : Continuous fun z ↦ (z - b) * normKernel K b z * (Real.exp (-φ z) : ℂ) :=
       ((continuous_id.sub continuous_const).mul hk.1.continuous).mul
         (continuous_ofReal.comp (Real.continuous_exp.comp hφc.neg))
@@ -230,7 +225,7 @@ private lemma bergmanProj_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (h�
 theorem isCanonicalSolution_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
     {K : ℂ → ℂ → ℂ} (hK : IsBergmanKernel φ K) (w : ℂ) :
     IsCanonicalSolution φ (normKernel K w) (testSolution K w) := by
-  have hφc : Continuous φ := continuous_of_isDoublingWeight hφ
+  have hφc : Continuous φ := hφ.continuous
   have hk := (memFock_normKernel hφ hK w).1
   rw [isCanonicalSolution_iff hφc]
   refine ⟨?_, memLp_testSolution hφ hK w, fun h hh ↦ ?_⟩
@@ -428,7 +423,7 @@ theorem ae_eq_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubli
     {K : ℂ → ℂ → ℂ} (hK : IsBergmanKernel φ K) {w : ℂ} {f u : ℂ → ℂ}
     (hu : IsCanonicalSolution φ f u) (hf : f =ᵐ[volume] normKernel K w) :
     u =ᵐ[volume] testSolution K w :=
-  (hu.congr_ae hf .rfl).ae_eq (continuous_of_isDoublingWeight hφ)
+  (hu.congr_ae hf .rfl).ae_eq hφ.continuous
     (isCanonicalSolution_testSolution hφ hK w)
 
 /-- `ρ(z)/|z| → 0`, so a sequence that tends to `∞` has a subsequence whose points are far from each
