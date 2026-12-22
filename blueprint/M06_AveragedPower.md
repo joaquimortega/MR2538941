@@ -16,3 +16,21 @@ integrable, and dominated convergence gives the `L¹` convergence. The general l
 
 **rpow_le_avgPow.** `h_n` is smooth and `Δh_n = ε²t^{ε/2-1} + ε(2-ε)n⁻²t^{ε/2-2} ≥ 0` for `ε ≤ 2`; in general `Δh_n = 2εt^{ε/2-1}+ε(ε-2)t^{ε/2-2}|y|² ≥ 0`. `le_setAverage_ball_of_laplacian_nonneg` (Tau Ceti) and `n → ∞`.
 **avgPow_le.** `|x-u|^ε ≤ |x|^ε+|u|^ε ≤ |x|^ε+1` (`Real.rpow_add_le_add_rpow`). (The paper uses Green's formula and a lemma of [MMO03]; the subadditivity is enough. NOTEBOOK, simplification.)
+
+## Implementation notes
+
+* The approximations of `|y|^ε` and of its derivatives are one family with a parameter `a ≥ 0`,
+  `t = |y|² + a`; `a = 0` is the limit, and `a = 1/(n+1)` (not `1/n²`) gives the approximants.
+* One domination, `t^p ≤ |y|^{2p} + (R²+1)^p` for `y ≠ 0`, `|y| ≤ R`, `0 ≤ a ≤ 1`, serves all `ε > 0`
+  without cases `ε ≤ 2`, `ε > 2`. The first derivative is bounded by `εR t^{ε/2-1}`, so the only
+  singularity used for it is `|y|^{ε-2}`.
+* The general lemma on averages is `hasFDerivAt_setIntegral_ball_comp_sub` in
+  `WeightedFock/AverageDeriv.lean`.
+* `avgPow_sub_two_le`: compares the integrals of `g - 1` over the two discs through their indicators,
+  instead of subtracting the measures of the set differences.
+* `rpow_le_avgPow`: uses `Δh = 2εt^{ε/2-1} + ε(ε-2)t^{ε/2-2}|y|² ≥ 0`, valid for all `ε > 0`.
+* SIMPLIFICATION (not formalized): `rpow_le_avgPow` should follow from the toolkit's sub-mean-value
+  inequality on discs for `‖g‖^p`, with `g = id`.
+* NOTEBOOK: the paper uses `ψ ∈ C²` without proof.
+* NOTEBOOK: the paper proves the upper bound of Lemma 3.6 with Green's formula and a lemma of [MMO03];
+  the subadditivity of `t ↦ t^ε` is enough.
