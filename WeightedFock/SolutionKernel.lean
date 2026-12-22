@@ -92,7 +92,8 @@ theorem memFock_normKernel {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubli
     ring
   rw [hmem.2.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
   simp only [ENNReal.toReal_ofNat, hsq]
-  rw [integral_const_mul, hI, inv_mul_cancel₀ (pow_ne_zero 2 (Real.sqrt_pos.2 hpos).ne'), Real.one_rpow,
+  rw [integral_const_mul, hI, inv_mul_cancel₀ (pow_ne_zero 2 (Real.sqrt_pos.2 hpos).ne'),
+    Real.one_rpow,
     ENNReal.ofReal_one]
 
 /-- The estimate of `k_w` that follows from Theorem 1.1 and Proposition 2.10. -/
