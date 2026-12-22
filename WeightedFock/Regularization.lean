@@ -10,6 +10,13 @@ public import MarcoMassanedaOrtega.Regularization
 
 /-!
 # The regularized weight (Proposition 2.9)
+
+## Implementation notes
+
+* The identity `ΔΦ = w` between the Laplacian of `Φ = φ + smoothingPot μ` and the smoothed density
+  `w` is proved by testing against smooth compactly supported functions (Green's formula); all the
+  fields of `IsRegularization` then follow from `MMO.theorem14_regular`, with
+  `A = max 1 (max C (K C²))`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
