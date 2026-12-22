@@ -423,7 +423,7 @@ private theorem norm_dz_cplx_le (u : ℂ → ℝ) (x : ℂ) :
   rw [hdzv, norm_mul, RCLike.norm_conj, norm_div, norm_one, Complex.norm_ofNat]
   linarith
 
-/-- The derivative of the average, with Hölder's inequality:
+/-- The derivative of the average, with Jensen's inequality:
 `|∂ avgPow ε|² ≤ mean of |∂|x|^ε|² = (ε²/4) mean of |x|^{2ε-2}`. -/
 theorem norm_dz_avgPow_sq_le {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     ‖dz (cplx (avgPow ε)) x‖ ^ 2 ≤ ε ^ 2 / 4 * avgPow (2 * ε - 2) x := by
@@ -452,7 +452,7 @@ theorem norm_dz_avgPow_sq_le {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     rw [(hasFDerivAt_avgPow hε x).fderiv, ← hJ, norm_smul,
       Real.norm_of_nonneg (by positivity), hm]
     exact (mul_le_mul_of_nonneg_left h (by positivity)).trans_eq (by ring)
-  -- Cauchy–Schwarz
+  -- Jensen's inequality
   have hCS : m ^ 2 ≤ avgPow (2 * ε - 2) x := by
     have : IsFiniteMeasure (volume.restrict (ball (0 : ℂ) 1)) :=
       isFiniteMeasure_restrict.2 measure_ball_lt_top.ne

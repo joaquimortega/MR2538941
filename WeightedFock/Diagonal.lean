@@ -83,6 +83,10 @@ private theorem sq_mul_exp_neg (a t : ℝ) : (a * Real.exp (-t)) ^ 2 = a ^ 2 * R
   rw [mul_pow, ← Real.exp_natCast_mul]
   ring_nf
 
+/-- The weights `e^{2t}` and `e^{-2t}` cancel. -/
+private theorem exp_two_mul_mul_exp_neg (t : ℝ) : Real.exp (2 * t) * Real.exp (-2 * t) = 1 := by
+  rw [neg_mul, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
+
 /-- The norm of the weighted function `f e^{-φ}`. -/
 private theorem norm_mul_exp_neg (a : ℂ) (t : ℝ) :
     ‖a * (Real.exp (-t) : ℂ)‖ = ‖a‖ * Real.exp (-t) := by
@@ -198,8 +202,7 @@ private theorem le_norm_kernel_self (Cd : ℝ≥0) :
   refine ⟨P₀ ^ 2 * I, by positivity, fun φ μ hφ hd K hK z ↦ ?_⟩
   have hρ := (hφ.isDoublingMeasure hd).massRadius_pos z
   set ρ := massRadius μ z with hρdef
-  have hE : Real.exp (2 * φ z) * Real.exp (-2 * φ z) = 1 := by
-    rw [← Real.exp_add, show 2 * φ z + -2 * φ z = 0 by ring, Real.exp_zero]
+  have hE := exp_two_mul_mul_exp_neg (φ z)
   -- the lower bound, with the peak function
   obtain ⟨P, hPd, hP1, hPb⟩ := hpeak φ μ hφ hd z
   obtain ⟨hint, hval⟩ := integral_peak z hρ
@@ -264,8 +267,7 @@ theorem proposition2_10 (Cd : ℝ≥0) :
   have hρ := (hφ.isDoublingMeasure hd).massRadius_pos z
   have hlowz := hlow φ μ hφ hd K hK z
   set ρ := massRadius μ z with hρdef
-  have hE : Real.exp (2 * φ z) * Real.exp (-2 * φ z) = 1 := by
-    rw [← Real.exp_add, show 2 * φ z + -2 * φ z = 0 by ring, Real.exp_zero]
+  have hE := exp_two_mul_mul_exp_neg (φ z)
   have hX : 0 < Real.exp (2 * φ z) / ρ ^ 2 := by positivity
   refine ⟨le_trans (mul_le_mul_of_nonneg_right (inv_anti₀ hC₀ (le_max_right _ _))
     hX.le) hlowz, le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_left _ _) hX.le)⟩
@@ -293,8 +295,8 @@ theorem proposition2_11 (Cd : ℝ≥0) :
   set M := max C C₁
   have hM0 : 0 < M := lt_max_of_lt_left hC
   refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
-  have hE : Real.exp (-2 * φ ζ) * Real.exp (2 * φ ζ) = 1 := by
-    rw [← Real.exp_add, show -2 * φ ζ + 2 * φ ζ = 0 by ring, Real.exp_zero]
+  have hE : Real.exp (-2 * φ ζ) * Real.exp (2 * φ ζ) = 1 :=
+    (mul_comm _ _).trans (exp_two_mul_mul_exp_neg _)
   have hE2 : Real.exp (φ z + φ ζ) ^ 2 = Real.exp (2 * φ z) * Real.exp (2 * φ ζ) := by
     rw [← Real.exp_natCast_mul, ← Real.exp_add]
     ring_nf

@@ -146,13 +146,17 @@ private theorem sq_mul_avgPow_sub_two_le (Cd : ℝ≥0) {κ : ℝ} (hκ : 0 < κ
       _ ≤ κ * 1 * massRadius μ ζ ^ 2 := by gcongr
       _ = κ * massRadius μ ζ ^ 2 := by rw [mul_one]
 
+/-- The derivative of the affine map `v ↦ (v - ζ) / r`. -/
+private theorem hasDerivAt_sub_div (ζ w : ℂ) (r : ℝ) :
+    HasDerivAt (fun v : ℂ ↦ (v - ζ) / (r : ℂ)) (r : ℂ)⁻¹ w := by
+  simpa only [one_div, id] using ((hasDerivAt_id w).sub_const ζ).div_const (r : ℂ)
+
 /-- The chain rule for `∂ψ`. -/
 private theorem norm_dz_psi_sq {μ : Measure ℂ} {ε : ℝ} (hε : 0 < ε) (ζ w : ℂ) :
     ‖dz (cplx (psi μ ε ζ)) w‖ ^ 2 =
       ‖dz (cplx (avgPow ε)) ((w - ζ) / (massRadius μ ζ : ℂ))‖ ^ 2 / massRadius μ ζ ^ 2 := by
-  set h : ℂ → ℂ := fun v ↦ (v - ζ) / (massRadius μ ζ : ℂ) with hh
-  have hhd : HasDerivAt h (massRadius μ ζ : ℂ)⁻¹ w := by
-    simpa [hh, one_div] using ((hasDerivAt_id w).sub_const ζ).div_const (massRadius μ ζ : ℂ)
+  set h : ℂ → ℂ := fun v ↦ (v - ζ) / (massRadius μ ζ : ℂ)
+  have hhd : HasDerivAt h (massRadius μ ζ : ℂ)⁻¹ w := hasDerivAt_sub_div ζ w _
   have hf : DifferentiableAt ℝ (cplx (avgPow ε)) (h w) :=
     ofRealCLM.differentiableAt.comp (h w)
       ((contDiff_avgPow hε).contDiffAt.differentiableAt (by norm_num))
@@ -164,9 +168,8 @@ private theorem norm_dz_psi_sq {μ : Measure ℂ} {ε : ℝ} (hε : 0 < ε) (ζ 
 private theorem ddbar_psi {μ : Measure ℂ} {ε : ℝ} (hε : 0 < ε) (ζ w : ℂ) :
     ddbar (psi μ ε ζ) w =
       ε ^ 2 / 4 * avgPow (ε - 2) ((w - ζ) / (massRadius μ ζ : ℂ)) / massRadius μ ζ ^ 2 := by
-  set h : ℂ → ℂ := fun v ↦ (v - ζ) / (massRadius μ ζ : ℂ) with hh
-  have hhd : HasDerivAt h (massRadius μ ζ : ℂ)⁻¹ w := by
-    simpa [hh, one_div] using ((hasDerivAt_id w).sub_const ζ).div_const (massRadius μ ζ : ℂ)
+  set h : ℂ → ℂ := fun v ↦ (v - ζ) / (massRadius μ ζ : ℂ)
+  have hhd : HasDerivAt h (massRadius μ ζ : ℂ)⁻¹ w := hasDerivAt_sub_div ζ w _
   have hha : AnalyticAt ℂ h w := (analyticAt_id.sub analyticAt_const).div_const
   have e : psi μ ε ζ = fun v ↦ avgPow ε (h v) := rfl
   rw [e, ddbar_comp_of_analyticAt (contDiff_avgPow hε).contDiffAt hha, hhd.deriv, norm_inv,

@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import Mathlib
+public import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Differentiating averages over discs of radius one
@@ -34,24 +35,24 @@ theorem preimage_sub_left_ball (x : ℂ) : (fun u ↦ x - u) ⁻¹' ball x 1 = b
   ext u
   simp [mem_ball, dist_eq_norm]
 
+private theorem measurableEmbedding_sub_left (x : ℂ) :
+    MeasurableEmbedding (fun u : ℂ ↦ x - u) :=
+  (MeasurableEquiv.subLeft x).measurableEmbedding
+
 /-- The change of variables `y = x - u` between the unit disc and the disc `D(x, 1)`. -/
 theorem setIntegral_ball_comp_sub (h : ℂ → G) (x : ℂ) :
     ∫ u in ball (0 : ℂ) 1, h (x - u) = ∫ y in ball x 1, h y := by
   have hm := Measure.measurePreserving_sub_left (volume : Measure ℂ) x
-  have he : MeasurableEmbedding (fun u : ℂ ↦ x - u) :=
-    (MeasurableEquiv.subLeft x).measurableEmbedding
   rw [← preimage_sub_left_ball x]
-  exact hm.setIntegral_preimage_emb he h (ball x 1)
+  exact hm.setIntegral_preimage_emb (measurableEmbedding_sub_left x) h (ball x 1)
 
 omit [NormedSpace ℝ G] in
 /-- A locally integrable function, translated and reflected, is integrable on the unit disc. -/
 theorem integrableOn_ball_comp_sub {h : ℂ → G} (hh : LocallyIntegrable h volume) (x : ℂ) :
     IntegrableOn (fun u ↦ h (x - u)) (ball (0 : ℂ) 1) := by
   have hm := Measure.measurePreserving_sub_left (volume : Measure ℂ) x
-  have he : MeasurableEmbedding (fun u : ℂ ↦ x - u) :=
-    (MeasurableEquiv.subLeft x).measurableEmbedding
   rw [← preimage_sub_left_ball x]
-  exact (hm.integrableOn_comp_preimage he).2
+  exact (hm.integrableOn_comp_preimage (measurableEmbedding_sub_left x)).2
     ((hh.integrableOn_isCompact (isCompact_closedBall x 1)).mono_set ball_subset_closedBall)
 
 /-- If `g n → h` in `L¹` on every disc, the integrals of `g n (x - u)` over the unit disc converge
@@ -80,11 +81,7 @@ theorem tendstoUniformlyOn_setIntegral_ball_comp_sub {g : ℕ → ℂ → G} {h 
 continuously on `x`. -/
 theorem continuous_setIntegral_ball_comp_sub {h : ℂ → G} (hh : Continuous h) :
     Continuous fun x ↦ ∫ u in ball (0 : ℂ) 1, h (x - u) := by
-  have hb : (volume : Measure ℂ).restrict (ball 0 1) = volume.restrict (closedBall 0 1) :=
-    Measure.restrict_congr_set (ae_eq_of_subset_of_measure_ge ball_subset_closedBall
-      (Measure.addHaar_closedBall_eq_addHaar_ball volume 0 1).le
-      measurableSet_ball.nullMeasurableSet measure_closedBall_lt_top.ne)
-  rw [hb]
+  rw [← Measure.restrict_closedBall_eq_restrict_ball]
   exact continuous_parametric_integral_of_continuous (f := fun x u : ℂ ↦ h (x - u))
     (by fun_prop) (isCompact_closedBall 0 1)
 
