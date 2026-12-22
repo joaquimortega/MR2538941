@@ -82,7 +82,6 @@ theorem hasKernelBound_canonicalKernel (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C) 
       have h3 := exp_mul_exp_le_of_le_add hη ha0 hb0 hD (phiDist_triangle μ z ξ ζ)
       have hmin : (massRadius μ ξ)⁻¹ ≤ (min (massRadius μ ξ) (massRadius μ ζ))⁻¹ :=
         inv_anti₀ (lt_min hρξ hρζ) (min_le_left _ _)
-      have : 0 ≤ (dist ξ ζ)⁻¹ := inv_nonneg.2 dist_nonneg
       have hc : Real.exp (φ z + φ ξ) * Real.exp (-φ ξ) = Real.exp (φ z) := by
         rw [← Real.exp_add, add_neg_cancel_right]
       rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
