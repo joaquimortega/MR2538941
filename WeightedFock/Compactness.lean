@@ -26,7 +26,9 @@ weighted Fock space*, J. Geom. Anal. **19** (2009), 890–910, Theorem 1.3.
   operator (`exists_clm_kernelOp`). If `ρ → 0`, this operator is a limit in norm of
   Hilbert–Schmidt operators (`isCompactOperator_of_kernelOp`); the remainder is estimated with
   Schur's test.
-* The canonical operator is then obtained by subtracting the orthogonal projection onto `F²_φ`.
+* The canonical operator is then given by the canonical kernel in
+  `bounded_canonicalOperator_iff`, and in `theorem1_3` it is obtained by subtracting the orthogonal
+  projection onto `F²_φ`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -224,13 +226,15 @@ theorem massRadius_bounded_of_bounded {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
 of the integrand and the estimate of the norm. -/
 theorem exists_clm_of_eLpNorm_kernelOp_le {φ : ℂ → ℝ} (hφ : Continuous φ) {ν : Measure ℂ}
     (hν : volume ≪ ν) {G : ℂ → ℂ → ℂ} {A : ℝ} (hA : 0 ≤ A)
-    (hmem : ∀ f : Lp ℂ 2 ν, MemLp (kernelOp φ G f) 2 (fockMeasure φ))
     (hint : ∀ f : Lp ℂ 2 ν,
       ∀ᵐ z, Integrable fun ζ ↦ (Real.exp (φ z - φ ζ) : ℂ) * G z ζ * f ζ)
     (hle : ∀ f : Lp ℂ 2 ν,
       eLpNorm (kernelOp φ G f) 2 (fockMeasure φ) ≤ ENNReal.ofReal A * eLpNorm f 2 ν) :
     ∃ M : Lp ℂ 2 ν →L[ℂ] Lp ℂ 2 (fockMeasure φ),
       ‖M‖ ≤ A ∧ ∀ f, (M f : ℂ → ℂ) =ᵐ[volume] kernelOp φ G f := by
+  have hmem : ∀ f : Lp ℂ 2 ν, MemLp (kernelOp φ G f) 2 (fockMeasure φ) := fun f ↦
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| (hle f).trans_lt <|
+      ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Lp.memLp f).eLpNorm_lt_top
   have hcongr : ∀ {f g : ℂ → ℂ}, f =ᵐ[volume] g → kernelOp φ G f = kernelOp φ G g := by
     intro f g hfg
     funext z
@@ -277,7 +281,6 @@ theorem exists_clm_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
   obtain ⟨M, -, hM⟩ := exists_clm_of_eLpNorm_kernelOp_le hc
     (volume_absolutelyContinuous_fockMeasure hc) (G := G) (A := A * max B 0)
     (mul_nonneg hA.le (le_max_right _ _))
-    (fun f ↦ (memLp_fockMeasure_iff hc).2 (hL f).1)
     (fun f ↦ (integrable_kernelOp hφ hε hG
       (isAdmissible_of_memLp one_le_two (memLp_coeFn_mul_exp hc f))).2.1)
     (fun f ↦ by

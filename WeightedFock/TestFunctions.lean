@@ -256,8 +256,9 @@ theorem isCanonicalSolution_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ} (
   · have := hK.integral_sub_bergmanProj_mul_conj hφc (memLp_testSolution hφ hK w) hh
     simpa only [bergmanProj_testSolution hφ hK, sub_zero] using this
 
-/-- The lower bound `∫ |u_w|² e^{-2φ} ≥ L² ρ(w)²`: the mass of `k_w` near `w` is controlled by
-its value at `w`, so a fixed part of it lies in the annulus `ρ(w)/2 ≤ |z - w| < ρ(w)`. -/
+/-- The lower bound `∫ |u_w|² e^{-2φ} ≥ L² ρ(w)²`: the value `|k_w(w)|² e^{-2φ(w)} ≥ c² ρ(w)⁻²` is
+controlled by the mean of `|k_w|² e^{-2φ}` over the annulus `ρ(w)/2 ≤ |z - w| < ρ(w)`, where
+`|u_w| ≥ ρ(w) |k_w| / 2`. -/
 private lemma exists_le_lintegral_testSolution (Cd : ℝ≥0) :
     ∃ L : ℝ, 0 < L ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
       IsDoublingWith μ Cd → ∀ K, IsBergmanKernel φ K → ∀ w,

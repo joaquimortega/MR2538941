@@ -131,7 +131,7 @@ theorem proposition1_4_bounded (Cd : ℝ≥0) :
       MemLp (kernelOp φ Cφ f) 2 (fockMeasure φ) := fun f ↦
     (memLp_fockMeasure_iff hφc).2 (hLp φ μ hφ hd Cφ hCφ 2 one_le_two f (hmem f)).1
   obtain ⟨T, hT, hTf⟩ := exists_clm_of_eLpNorm_kernelOp_le hφc
-    (volume_absolutelyContinuous_rhoFockMeasure hφ) (G := Cφ) hA.le hout
+    (volume_absolutelyContinuous_rhoFockMeasure hφ) (G := Cφ) hA.le
     (fun f ↦ (integrable_kernelOp hφ hε hCφ (hadm f)).2.1)
     (fun f ↦ by
       rw [eLpNorm_fockMeasure hφc, eLpNorm_rhoFockMeasure hφ]
