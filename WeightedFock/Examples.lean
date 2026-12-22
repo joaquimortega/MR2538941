@@ -12,8 +12,10 @@ public import MarcoMassanedaOrtega.Examples
 # The weight `|z|²`
 
 For the classical Fock space `ρ` is constant: the canonical solution operator is bounded and it is
-not
-compact, as was known ([Has06]).
+not compact, as was known ([Has06]). The proof applies `bounded_canonicalOperator_iff` and
+`theorem1_3` to `massRadius_norm_sq`, the case `φ(z) = |z|²` of the doubling weights `|z|^β`
+(J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the Bergman kernel of the weighted Fock
+space*, J. Geom. Anal. **19** (2009), 890–910).
 
 ## Implementation notes
 
@@ -30,8 +32,8 @@ namespace WeightedFock
 
 /-- For `φ(z) = |z|²`, `Δφ = 4 dm` and `ρ` is constant. -/
 theorem massRadius_norm_sq :
-    ∃ r : ℝ, 0 < r ∧ ∀ z, massRadius (densityMeasure fun z ↦ 2 ^ 2 * ‖z‖ ^ ((2 : ℝ) - 2)) z = r :=
-      by
+    ∃ r : ℝ, 0 < r ∧
+      ∀ z, massRadius (densityMeasure fun z ↦ 2 ^ 2 * ‖z‖ ^ ((2 : ℝ) - 2)) z = r := by
   have hφ := isDoublingWeight_rpow (β := 2) two_pos
   have e : (densityMeasure fun z : ℂ ↦ 2 ^ 2 * ‖z‖ ^ ((2 : ℝ) - 2)) =
       ENNReal.ofReal (2 ^ 2) • volume := by

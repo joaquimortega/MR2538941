@@ -11,9 +11,27 @@ public import TauCeti.MeasureTheory.Function.Lp.Operator.Integral.HilbertSchmidt
 
 /-!
 # Theorem 1.3: compactness of the canonical solution operator
+
+The canonical solution operator is bounded on `L²(e^{-2φ})` if and only if `ρ` is bounded
+(`bounded_canonicalOperator_iff`), and it is compact if and only if `ρ(z) → 0` when `|z| → ∞`
+(`theorem1_3`): J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the Bergman kernel of the
+weighted Fock space*, J. Geom. Anal. **19** (2009), 890–910, Theorem 1.3.
+
+## Implementation notes
+
+* Necessity uses the functions `u_w` of `WeightedFock.TestFunctions`. The argument is stated once,
+  in `not_isCompactOperator_of_testSolution`, which also gives the last part of Proposition 1.4:
+  after division by `ρ(w)`, bounded data have images which are uniformly separated.
+* Sufficiency: if `ρ` is bounded, a kernel with the estimates of Theorem 1.2 gives a bounded
+  operator (`exists_clm_kernelOp`). If `ρ → 0`, this operator is a limit in norm of
+  Hilbert–Schmidt operators (`isCompactOperator_of_kernelOp`); the remainder is estimated with
+  Schur's test.
+* The canonical operator is then given by the canonical kernel in
+  `bounded_canonicalOperator_iff`, and in `theorem1_3` it is obtained by subtracting the orthogonal
+  projection onto `F²_φ`.
 -/
 
-open MeasureTheory MeasureTheory.Lp Metric Set Complex Filter Topology AnalysisToolkit MMO
+open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
 open scoped ENNReal NNReal ComplexConjugate
 
 @[expose] public noncomputable section
@@ -21,10 +39,6 @@ open scoped ENNReal NNReal ComplexConjugate
 namespace WeightedFock
 
 /-! ### Auxiliary lemmas -/
-
-private theorem continuous_weight {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ) :
-    Continuous φ :=
-  continuousOn_univ.1 hφ.weight.continuousOn
 
 private theorem ae_volume_of_ae_fock {φ : ℂ → ℝ} (hφ : Continuous φ) {f g : ℂ → ℂ}
     (h : f =ᵐ[fockMeasure φ] g) : f =ᵐ[volume] g :=
@@ -112,14 +126,12 @@ private theorem exists_toLp_normKernel {φ : ℂ → ℝ} {μ : Measure ℂ} (h�
     (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), (∃ g : ℂ → ℂ, Differentiable ℂ g ∧ f =ᵐ[volume] g) →
       IsCanonicalSolution φ f (T f)) (w : ℂ) :
     ∃ f : Lp ℂ 2 (fockMeasure φ), ‖f‖ = 1 ∧ (T f : ℂ → ℂ) =ᵐ[volume] testSolution K w := by
-  have hc := continuous_weight hφ
+  have hc := continuous_of_isDoublingWeight hφ
   obtain ⟨hk, hk1⟩ := memFock_normKernel hφ hK w
   have hm := (memLp_fockMeasure_iff hc).2 hk.2
   have hae : (hm.toLp _ : ℂ → ℂ) =ᵐ[volume] normKernel K w := ae_volume_of_ae_fock hc hm.coeFn_toLp
-  refine ⟨hm.toLp _, ?_, ?_⟩
-  · rw [Lp.norm_toLp, eLpNorm_fockMeasure hc, hk1, ENNReal.toReal_one]
-  · exact ((hT _ ⟨_, hk.1, hae⟩).congr_ae hae .rfl).ae_eq hc
-      (isCanonicalSolution_testSolution hφ hK w)
+  refine ⟨hm.toLp _, ?_, ae_eq_testSolution hφ hK (hT _ ⟨_, hk.1, hae⟩) hae⟩
+  rw [Lp.norm_toLp, eLpNorm_fockMeasure hc, hk1, ENNReal.toReal_one]
 
 /-- The norm of `u_w` in `L²(e^{-2φ})` is at least `C⁻¹ ρ(w)`. -/
 private theorem le_norm_of_ae_eq_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ}
@@ -128,7 +140,7 @@ private theorem le_norm_of_ae_eq_testSolution {φ : ℂ → ℝ} {μ : Measure �
       eLpNorm (fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ)) 2 volume)
     {u : Lp ℂ 2 (fockMeasure φ)} (hu : (u : ℂ → ℂ) =ᵐ[volume] testSolution K w) :
     C⁻¹ * massRadius μ w ≤ ‖u‖ := by
-  have hc := continuous_weight hφ
+  have hc := continuous_of_isDoublingWeight hφ
   have e : (fun z ↦ u z * (Real.exp (-φ z) : ℂ)) =ᵐ[volume]
       fun z ↦ testSolution K w z * (Real.exp (-φ z) : ℂ) := by
     filter_upwards [hu] with z hz
@@ -137,19 +149,121 @@ private theorem le_norm_of_ae_eq_testSolution {φ : ℂ → ℝ} {μ : Measure �
   refine (ENNReal.ofReal_le_iff_le_toReal (memLp_coeFn_mul_exp hc u).eLpNorm_ne_top).1 ?_
   rwa [eLpNorm_congr_ae e]
 
+/-- An operator into `L²(e^{-2φ})` is not compact if it sends data `f_i`, with
+`‖f_i‖ ≤ B ρ(w_i)`, to the functions `u_{w_i}`, where `w_i → ∞`. -/
+theorem not_isCompactOperator_of_testSolution {φ : ℂ → ℝ} {μ : Measure ℂ}
+    (hφ : IsDoublingWeight φ μ) {K : ℂ → ℂ → ℂ} (hK : IsBergmanKernel φ K) {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L[ℂ] Lp ℂ 2 (fockMeasure φ)) {w : ℕ → ℂ}
+    (hw : Tendsto w atTop (cocompact ℂ)) {B : ℝ} (f : ℕ → E)
+    (hf : ∀ i, ‖f i‖ ≤ B * massRadius μ (w i))
+    (hTf : ∀ i, (T (f i) : ℂ → ℂ) =ᵐ[volume] testSolution K (w i)) : ¬ IsCompactOperator T := by
+  intro hT
+  have hc := continuous_of_isDoublingWeight hφ
+  obtain ⟨Cd, hd⟩ := hφ.doubling
+  have hρ : ∀ z, 0 < massRadius μ z := (hφ.isDoublingMeasure hd).massRadius_pos
+  obtain ⟨C, hC, hnorm⟩ := eLpNorm_testSolution Cd
+  obtain ⟨R, -, horth⟩ := norm_inner_testSolution_le Cd (η := (C⁻¹) ^ 2 / 2) (by positivity)
+  obtain ⟨n, -, hfar⟩ := exists_subseq_far hφ hw R
+  set r : ℕ → ℝ := fun i ↦ massRadius μ (w (n i))
+  have hr : ∀ i, 0 < r i := fun i ↦ hρ _
+  have hinv : ∀ i, ‖((r i)⁻¹ : ℂ)‖ = (r i)⁻¹ := fun i ↦ by
+    rw [norm_inv, norm_real, Real.norm_of_nonneg (hr i).le]
+  -- the normalised data `g_i = f_i / ρ(w_i)` are bounded, and their images are `v_i`
+  set g : ℕ → E := fun i ↦ ((r i)⁻¹ : ℂ) • f (n i) with hg
+  set v : ℕ → Lp ℂ 2 (fockMeasure φ) := fun i ↦ ((r i)⁻¹ : ℂ) • T (f (n i)) with hv
+  have hTg : ∀ i, T (g i) = v i := fun i ↦ map_smul _ _ _
+  have hgle : ∀ i, ‖g i‖ ≤ B := fun i ↦ by
+    rw [hg, norm_smul, hinv, inv_mul_le_iff₀ (hr i), mul_comm]
+    exact hf (n i)
+  have hvge : ∀ i, C⁻¹ ≤ ‖v i‖ := fun i ↦ by
+    rw [hv, norm_smul, hinv, le_inv_mul_iff₀ (hr i), mul_comm]
+    exact le_norm_of_ae_eq_testSolution hφ (hnorm φ μ hφ hd K hK _).1 (hTf (n i))
+  have hinner : ∀ i j, i ≠ j → ‖inner ℂ (v i) (v j)‖ ≤ (C⁻¹) ^ 2 / 2 := fun i j hij ↦ by
+    have h : ‖inner ℂ (T (f (n i))) (T (f (n j)))‖ ≤ (C⁻¹) ^ 2 / 2 * (r j * r i) := by
+      have e : inner ℂ (T (f (n i))) (T (f (n j))) = ∫ z, testSolution K (w (n j)) z *
+          conj (testSolution K (w (n i)) z) * (Real.exp (-2 * φ z) : ℂ) := by
+        have := inner_toLp_fockMeasure hc (Lp.memLp (T (f (n i)))) (Lp.memLp (T (f (n j))))
+        rw [Lp.toLp_coeFn, Lp.toLp_coeFn] at this
+        rw [this]
+        refine integral_congr_ae ?_
+        filter_upwards [hTf (n i), hTf (n j)] with z hi hj
+        rw [hi, hj]
+      rw [e]
+      exact horth φ μ hφ hd K hK _ _ (hfar j i hij.symm)
+        ((hfar i j hij).trans_eq (dist_comm _ _))
+    rw [hv, inner_smul_left, inner_smul_right, norm_mul, norm_mul, RCLike.norm_conj, hinv, hinv,
+      ← mul_assoc, ← mul_inv, inv_mul_le_iff₀ (mul_pos (hr i) (hr j))]
+    exact h.trans_eq (by ring)
+  have hsep : ∀ i j, i ≠ j → C⁻¹ ≤ dist (v i) (v j) := fun i j hij ↦ by
+    have h1 := pow_le_pow_left₀ (inv_pos.2 hC).le (hvge i) 2
+    have h2 := pow_le_pow_left₀ (inv_pos.2 hC).le (hvge j) 2
+    have h3 := (RCLike.re_le_norm (inner ℂ (v i) (v j))).trans (hinner i j hij)
+    rw [dist_eq_norm, ← pow_le_pow_iff_left₀ (inv_pos.2 hC).le (norm_nonneg _) two_ne_zero,
+      norm_sub_sq (𝕜 := ℂ)]
+    linarith
+  -- no subsequence of the images converges
+  have hmem : ∀ i, v i ∈ closure (T '' closedBall 0 B) := fun i ↦
+    subset_closure ⟨g i, mem_closedBall_zero_iff.2 (hgle i), hTg i⟩
+  obtain ⟨x, -, m, hm, hlim⟩ := (hT.isCompact_closure_image_closedBall B).tendsto_subseq hmem
+  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hlim.cauchySeq C⁻¹ (inv_pos.2 hC)
+  exact (hN N le_rfl (N + 1) N.le_succ).not_ge (hsep _ _ (hm N.lt_succ_self).ne)
+
 /-- If the canonical solution operator is bounded on `L²(e^{-2φ})` then `ρ` is bounded. -/
 theorem massRadius_bounded_of_bounded {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
     (T : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ))
-    (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) : ∃ B : ℝ, ∀ z, massRadius μ
-      z ≤ B := by
+    (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) :
+    ∃ B : ℝ, ∀ z, massRadius μ z ≤ B := by
   obtain ⟨Cd, hd⟩ := hφ.doubling
-  obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel (continuous_weight hφ)
+  obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel (continuous_of_isDoublingWeight hφ)
   obtain ⟨C, hC, h⟩ := eLpNorm_testSolution Cd
   refine ⟨C * ‖T‖, fun w ↦ ?_⟩
   obtain ⟨f, hf1, hf⟩ := exists_toLp_normKernel hφ hK T (fun f _ ↦ hT f) w
   have h1 := (le_norm_of_ae_eq_testSolution hφ (h φ μ hφ hd K hK w).1 hf).trans
     (T.le_opNorm f)
   rwa [hf1, mul_one, inv_mul_le_iff₀ hC] at h1
+
+/-- The bounded operator `L²(ν) → L²(e^{-2φ})` defined by `kernelOp φ G`, from the integrability
+of the integrand and the estimate of the norm. -/
+theorem exists_clm_of_eLpNorm_kernelOp_le {φ : ℂ → ℝ} (hφ : Continuous φ) {ν : Measure ℂ}
+    (hν : volume ≪ ν) {G : ℂ → ℂ → ℂ} {A : ℝ} (hA : 0 ≤ A)
+    (hint : ∀ f : Lp ℂ 2 ν,
+      ∀ᵐ z, Integrable fun ζ ↦ (Real.exp (φ z - φ ζ) : ℂ) * G z ζ * f ζ)
+    (hle : ∀ f : Lp ℂ 2 ν,
+      eLpNorm (kernelOp φ G f) 2 (fockMeasure φ) ≤ ENNReal.ofReal A * eLpNorm f 2 ν) :
+    ∃ M : Lp ℂ 2 ν →L[ℂ] Lp ℂ 2 (fockMeasure φ),
+      ‖M‖ ≤ A ∧ ∀ f, (M f : ℂ → ℂ) =ᵐ[volume] kernelOp φ G f := by
+  have hmem : ∀ f : Lp ℂ 2 ν, MemLp (kernelOp φ G f) 2 (fockMeasure φ) := fun f ↦
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| (hle f).trans_lt <|
+      ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Lp.memLp f).eLpNorm_lt_top
+  have hcongr : ∀ {f g : ℂ → ℂ}, f =ᵐ[volume] g → kernelOp φ G f = kernelOp φ G g := by
+    intro f g hfg
+    funext z
+    refine integral_congr_ae ?_
+    filter_upwards [hfg] with ζ hζ
+    rw [hζ]
+  let L : Lp ℂ 2 ν →ₗ[ℂ] Lp ℂ 2 (fockMeasure φ) :=
+    { toFun := fun f ↦ (hmem f).toLp _
+      map_add' := fun f g ↦ by
+        rw [← MemLp.toLp_add]
+        refine MemLp.toLp_congr _ _ ((fockMeasure_absolutelyContinuous φ).ae_eq ?_)
+        rw [hcongr (hν.ae_eq (Lp.coeFn_add f g))]
+        filter_upwards [hint f, hint g] with z h1 h2
+        simp only [Pi.add_apply, kernelOp, mul_add]
+        exact integral_add h1 h2
+      map_smul' := fun a f ↦ by
+        rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
+        refine MemLp.toLp_congr _ _ ((fockMeasure_absolutelyContinuous φ).ae_eq ?_)
+        rw [hcongr (hν.ae_eq (Lp.coeFn_smul a f))]
+        refine .of_forall fun z ↦ ?_
+        simp only [Pi.smul_apply, kernelOp, smul_eq_mul, mul_left_comm _ a]
+        exact integral_const_mul a _ }
+  have hL : ∀ f, ‖L f‖ ≤ A * ‖f‖ := fun f ↦ by
+    change ‖(hmem f).toLp _‖ ≤ _
+    rw [Lp.norm_toLp, Lp.norm_def, ← ENNReal.toReal_ofReal hA, ← ENNReal.toReal_mul]
+    exact ENNReal.toReal_mono
+      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.eLpNorm_ne_top f)) (hle f)
+  exact ⟨L.mkContinuous A hL, L.mkContinuous_norm_le hA hL,
+    fun f ↦ ae_volume_of_ae_fock hφ (hmem f).coeFn_toLp⟩
 
 /-- If `ρ` is bounded, a kernel with the estimates of Theorem 1.2 defines a bounded operator on
 `L²(e^{-2φ})`. -/
@@ -158,56 +272,26 @@ theorem exists_clm_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
     (hG : HasKernelBound μ C ε G) :
     ∃ M : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ),
       ∀ f, (M f : ℂ → ℂ) =ᵐ[volume] kernelOp φ G f := by
-  have hc := continuous_weight hφ
+  have hc := continuous_of_isDoublingWeight hφ
   obtain ⟨Cd, hd⟩ := hφ.doubling
   obtain ⟨A, hA, h⟩ := eLpNorm_kernelOp_le Cd hC hε
   have hL := fun f : Lp ℂ 2 (fockMeasure φ) ↦
-    h φ μ hφ hd G hG 2 one_le_two f (memLp_mul_massRadius hc hB f).1
-  have hmem := fun f ↦ (memLp_fockMeasure_iff hc).2 (hL f).1
-  have hint := fun f : Lp ℂ 2 (fockMeasure φ) ↦ (integrable_kernelOp hφ hε hG
-    (isAdmissible_of_memLp one_le_two (memLp_coeFn_mul_exp hc f))).2.1
-  have hcoe : ∀ f, ((hmem f).toLp _ : ℂ → ℂ) =ᵐ[volume] kernelOp φ G f :=
-    fun f ↦ ae_volume_of_ae_fock hc (hmem f).coeFn_toLp
-  have hcongr : ∀ {f g : ℂ → ℂ}, f =ᵐ[volume] g → kernelOp φ G f = kernelOp φ G g := by
-    intro f g hfg
-    funext z
-    refine integral_congr_ae ?_
-    filter_upwards [hfg] with ζ hζ
-    rw [hζ]
-  let L : Lp ℂ 2 (fockMeasure φ) →ₗ[ℂ] Lp ℂ 2 (fockMeasure φ) :=
-    { toFun := fun f ↦ (hmem f).toLp _
-      map_add' := fun f g ↦ by
-        rw [← MemLp.toLp_add]
-        refine MemLp.toLp_congr _ _ ((fockMeasure_absolutelyContinuous φ).ae_eq ?_)
-        rw [hcongr (ae_volume_of_ae_fock hc (Lp.coeFn_add f g))]
-        filter_upwards [hint f, hint g] with z h1 h2
-        simp only [Pi.add_apply, kernelOp, mul_add]
-        exact integral_add h1 h2
-      map_smul' := fun a f ↦ by
-        rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
-        refine MemLp.toLp_congr _ _ ((fockMeasure_absolutelyContinuous φ).ae_eq ?_)
-        rw [hcongr (ae_volume_of_ae_fock hc (Lp.coeFn_smul a f))]
-        refine .of_forall fun z ↦ ?_
-        simp only [Pi.smul_apply, kernelOp, smul_eq_mul, mul_left_comm _ a]
-        exact integral_const_mul a _ }
-  refine ⟨L.mkContinuous (A * max B 0) fun f ↦ ?_, hcoe⟩
-  change ‖(hmem f).toLp _‖ ≤ _
-  have hle : eLpNorm (fun z ↦ kernelOp φ G f z * (Real.exp (-φ z) : ℂ)) 2 volume ≤
-      ENNReal.ofReal A * (ENNReal.ofReal (max B 0) *
-        eLpNorm (fun z ↦ f z * (Real.exp (-φ z) : ℂ)) 2 volume) := by
-    refine (hL f).2.trans ?_
-    gcongr
-    exact (memLp_mul_massRadius hc (fun z ↦ (hB z).trans (le_max_left _ _)) f).2
-  rw [Lp.norm_toLp, eLpNorm_fockMeasure hc, norm_eq_toReal_eLpNorm hc f]
-  refine (ENNReal.toReal_mono ?_ hle).trans_eq ?_
-  · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (memLp_coeFn_mul_exp hc f).eLpNorm_ne_top)
-  · rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal hA.le,
-      ENNReal.toReal_ofReal (le_max_right _ _), mul_assoc]
+    h φ μ hφ hd G hG 2 one_le_two f
+      (memLp_mul_massRadius hc (fun z ↦ (hB z).trans (le_max_left B 0)) f).1
+  obtain ⟨M, -, hM⟩ := exists_clm_of_eLpNorm_kernelOp_le hc
+    (volume_absolutelyContinuous_fockMeasure hc) (G := G) (A := A * max B 0)
+    (mul_nonneg hA.le (le_max_right _ _))
+    (fun f ↦ (integrable_kernelOp hφ hε hG
+      (isAdmissible_of_memLp one_le_two (memLp_coeFn_mul_exp hc f))).2.1)
+    (fun f ↦ by
+      rw [eLpNorm_fockMeasure hc, eLpNorm_fockMeasure hc, ENNReal.ofReal_mul hA.le, mul_assoc]
+      refine (hL f).2.trans ?_
+      gcongr
+      exact (memLp_mul_massRadius hc (fun z ↦ (hB z).trans (le_max_left B 0)) f).2)
+  exact ⟨M, hM⟩
 
 /-- An integral operator with kernel in `L²(μ × ν)` is compact: its kernel is the sum of its
-expansion
-in a product basis, and the partial sums have finite rank. -/
+expansion in a product basis, and the partial sums have finite rank. -/
 theorem isCompactOperator_integralOperatorL2 {α β : Type*} {mα : MeasurableSpace α}
     {mβ : MeasurableSpace β} (μ : Measure α) (ν : Measure β) [SigmaFinite μ] [SigmaFinite ν]
     (K : Lp ℂ 2 (μ.prod ν)) : IsCompactOperator (TauCeti.integralOperatorL2 μ ν K) := by
@@ -451,14 +535,14 @@ private theorem exists_lintegral_far_le (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C)
     gcongr
     exact hcol ζ
 
-/-- The part of the kernel with `|z| < R` and `d_φ(z, ζ) > δ` is square integrable. -/
-private theorem lintegral_sq_indicator_lt_top {μ : Measure ℂ} {Cd : ℝ≥0}
-    (hμ : IsDoublingMeasure μ Cd) {B : ℝ} (hB : ∀ z, massRadius μ z ≤ B) {C ε : ℝ} (hC : 0 < C)
-    (hε : 0 < ε) {G : ℂ → ℂ → ℂ} (hG : HasKernelBound μ C ε G) (R : ℝ) {δ : ℝ} (hδ : 0 < δ) :
-    ∫⁻ z, ∫⁻ ζ, ‖({p : ℂ × ℂ | ‖p.1‖ < R ∧ δ < phiDist μ p.1 p.2}.indicator
-      (Function.uncurry G)) (z, ζ)‖ₑ ^ 2 < ∞ := by
+/-- For `|z| < R` and `d_φ(z, ζ) > δ` the kernel is bounded by a multiple of
+`exp(-d_φ(z, ζ)^ε)`, also near the diagonal. -/
+private theorem exists_norm_le_of_lt_phiDist {μ : Measure ℂ} {Cd : ℝ≥0}
+    (hμ : IsDoublingMeasure μ Cd) {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) {G : ℂ → ℂ → ℂ}
+    (hG : HasKernelBound μ C ε G) (R : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ L : ℝ, ∀ z ζ : ℂ, ‖z‖ < R → δ < phiDist μ z ζ →
+      ‖G z ζ‖ ≤ L * Real.exp (-phiDist μ z ζ ^ ε) := by
   obtain ⟨C₂, hC₂, h2⟩ := lemma2_6_near Cd 1
-  obtain ⟨C₇, -, h7⟩ := lemma2_7 Cd (c := 2) (k := 0) hε two_pos le_rfl
   obtain ⟨m, hm, hmρ⟩ : ∃ m > 0, ∀ z : ℂ, ‖z‖ < R → m ≤ massRadius μ z := by
     obtain ⟨x, -, hx⟩ := (isCompact_closedBall (0 : ℂ) (max R 0)).exists_isMinOn
       (nonempty_closedBall.2 (le_max_right _ _))
@@ -468,43 +552,51 @@ private theorem lintegral_sq_indicator_lt_top {μ : Measure ℂ} {Cd : ℝ≥0}
   set c := min 1 (δ / C₂)
   have hc : 0 < c := lt_min one_pos (by positivity)
   set L := max (C / (c * m) * Real.exp (C₂ ^ ε)) (C / m)
-  have hbound : ∀ z ζ : ℂ, ‖z‖ < R → δ < phiDist μ z ζ →
-      ‖G z ζ‖ ≤ L * Real.exp (-phiDist μ z ζ ^ ε) := by
-    intro z ζ hz hd
-    have hρ := hμ.massRadius_pos z
-    have hmz := hmρ z hz
-    rcases le_or_gt (dist z ζ) (massRadius μ z) with h | h
-    · have h' := (h2 μ hμ z ζ (by rwa [one_mul])).2
-      have hcρ : c * massRadius μ z ≤ dist z ζ := by
-        have : δ / C₂ ≤ dist z ζ / massRadius μ z := by
-          rw [div_le_iff₀ hC₂, mul_comm]
-          exact hd.le.trans h'
-        rw [← le_div_iff₀ hρ]
-        exact (min_le_right _ _).trans this
-      have hcm : c * m ≤ dist z ζ := le_trans (by gcongr) hcρ
-      have hne : z ≠ ζ := dist_pos.1 ((mul_pos hc hm).trans_le hcm)
-      have hdC : phiDist μ z ζ ≤ C₂ := by
-        refine h'.trans (mul_le_of_le_one_right hC₂.le ?_)
-        exact (div_le_one hρ).2 h
-      have hexp : 1 ≤ Real.exp (C₂ ^ ε) * Real.exp (-phiDist μ z ζ ^ ε) := by
-        rw [← Real.exp_add]
-        refine Real.one_le_exp ?_
-        have := Real.rpow_le_rpow (phiDist_nonneg μ z ζ) hdC hε.le
-        linarith
-      calc ‖G z ζ‖ ≤ C * (dist z ζ)⁻¹ := hG.near z ζ hne h
-        _ ≤ C / (c * m) := by
-            rw [div_eq_mul_inv]
-            gcongr
-        _ ≤ C / (c * m) * (Real.exp (C₂ ^ ε) * Real.exp (-phiDist μ z ζ ^ ε)) :=
-            le_mul_of_one_le_right (by positivity) hexp
-        _ ≤ L * Real.exp (-phiDist μ z ζ ^ ε) := by
-            rw [← mul_assoc]
-            gcongr
-            exact le_max_left _ _
-    · refine (hG.far z ζ h.le).trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
-      refine le_trans ?_ (le_max_right _ _)
-      rw [div_eq_mul_inv]
-      gcongr
+  refine ⟨L, ?_⟩
+  intro z ζ hz hd
+  have hρ := hμ.massRadius_pos z
+  have hmz := hmρ z hz
+  rcases le_or_gt (dist z ζ) (massRadius μ z) with h | h
+  · have h' := (h2 μ hμ z ζ (by rwa [one_mul])).2
+    have hcρ : c * massRadius μ z ≤ dist z ζ := by
+      have : δ / C₂ ≤ dist z ζ / massRadius μ z := by
+        rw [div_le_iff₀ hC₂, mul_comm]
+        exact hd.le.trans h'
+      rw [← le_div_iff₀ hρ]
+      exact (min_le_right _ _).trans this
+    have hcm : c * m ≤ dist z ζ := le_trans (by gcongr) hcρ
+    have hne : z ≠ ζ := dist_pos.1 ((mul_pos hc hm).trans_le hcm)
+    have hdC : phiDist μ z ζ ≤ C₂ := by
+      refine h'.trans (mul_le_of_le_one_right hC₂.le ?_)
+      exact (div_le_one hρ).2 h
+    have hexp : 1 ≤ Real.exp (C₂ ^ ε) * Real.exp (-phiDist μ z ζ ^ ε) := by
+      rw [← Real.exp_add]
+      refine Real.one_le_exp ?_
+      have := Real.rpow_le_rpow (phiDist_nonneg μ z ζ) hdC hε.le
+      linarith
+    calc ‖G z ζ‖ ≤ C * (dist z ζ)⁻¹ := hG.near z ζ hne h
+      _ ≤ C / (c * m) := by
+          rw [div_eq_mul_inv]
+          gcongr
+      _ ≤ C / (c * m) * (Real.exp (C₂ ^ ε) * Real.exp (-phiDist μ z ζ ^ ε)) :=
+          le_mul_of_one_le_right (by positivity) hexp
+      _ ≤ L * Real.exp (-phiDist μ z ζ ^ ε) := by
+          rw [← mul_assoc]
+          gcongr
+          exact le_max_left _ _
+  · refine (hG.far z ζ h.le).trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+    refine le_trans ?_ (le_max_right _ _)
+    rw [div_eq_mul_inv]
+    gcongr
+
+/-- The part of the kernel with `|z| < R` and `d_φ(z, ζ) > δ` is square integrable. -/
+private theorem lintegral_sq_indicator_lt_top {μ : Measure ℂ} {Cd : ℝ≥0}
+    (hμ : IsDoublingMeasure μ Cd) {B : ℝ} (hB : ∀ z, massRadius μ z ≤ B) {C ε : ℝ} (hC : 0 < C)
+    (hε : 0 < ε) {G : ℂ → ℂ → ℂ} (hG : HasKernelBound μ C ε G) (R : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∫⁻ z, ∫⁻ ζ, ‖({p : ℂ × ℂ | ‖p.1‖ < R ∧ δ < phiDist μ p.1 p.2}.indicator
+      (Function.uncurry G)) (z, ζ)‖ₑ ^ 2 < ∞ := by
+  obtain ⟨C₇, -, h7⟩ := lemma2_7 Cd (c := 2) (k := 0) hε two_pos le_rfl
+  obtain ⟨L, hbound⟩ := exists_norm_le_of_lt_phiDist hμ hC hε hG R hδ
   have hinner : ∀ z, ∫⁻ ζ, ‖({p : ℂ × ℂ | ‖p.1‖ < R ∧ δ < phiDist μ p.1 p.2}.indicator
       (Function.uncurry G)) (z, ζ)‖ₑ ^ 2 ≤
       (ball (0 : ℂ) R).indicator
@@ -561,7 +653,7 @@ theorem isCompactOperator_of_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
     {G : ℂ → ℂ → ℂ} (hG : HasKernelBound μ C ε G)
     (M : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ))
     (hM : ∀ f, (M f : ℂ → ℂ) =ᵐ[volume] kernelOp φ G f) : IsCompactOperator M := by
-  have hc := continuous_weight hφ
+  have hc := continuous_of_isDoublingWeight hφ
   obtain ⟨Cd, hd⟩ := hφ.doubling
   have hμ := hφ.isDoublingMeasure hd
   obtain ⟨B, hB⟩ := exists_massRadius_le hρ
@@ -626,15 +718,15 @@ theorem isCompactOperator_of_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
     · refine (lintegral_mono fun z ↦ hpt (z, ζ)).trans ?_
       rw [lintegral_add_left (by exact hnm.comp measurable_prodMk_right), ← hsum]
       exact add_le_add ((hnear μ hμ hB G hG).2 ζ) ((hfar μ hμ G hG R hR).2 ζ)
-  exact ⟨TH, hcompact, by rw [_root_.dist_eq_norm]; linarith⟩
+  exact ⟨TH, hcompact, by rw [dist_eq_norm]; linarith⟩
 
 /-- The canonical solution operator is bounded on `L²(e^{-2φ})` if and only if `ρ` is bounded. -/
 theorem bounded_canonicalOperator_iff (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight φ μ) :
     (∃ T : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ),
-        ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) ↔ ∃ B : ℝ, ∀ z, massRadius μ z
-          ≤ B := by
+        ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) ↔
+      ∃ B : ℝ, ∀ z, massRadius μ z ≤ B := by
   refine ⟨fun ⟨T, hT⟩ ↦ massRadius_bounded_of_bounded hφ T hT, fun ⟨B, hB⟩ ↦ ?_⟩
-  have hc := continuous_weight hφ
+  have hc := continuous_of_isDoublingWeight hφ
   obtain ⟨Cd, hd⟩ := hφ.doubling
   obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hc
   obtain ⟨C, ε, hC, hε, -, h⟩ := exists_solutionKernel Cd
@@ -677,8 +769,7 @@ theorem tendsto_massRadius_of_isCompactOperator {φ : ℂ → ℝ} {μ : Measure
     (hc : IsCompactOperator T)
     (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), (∃ g : ℂ → ℂ, Differentiable ℂ g ∧ f =ᵐ[volume] g) →
       IsCanonicalSolution φ f (T f)) : Tendsto (massRadius μ) (cocompact ℂ) (𝓝 0) := by
-  have hc' := continuous_weight hφ
-  obtain ⟨Cd, hd⟩ := hφ.doubling
+  have hc' := continuous_of_isDoublingWeight hφ
   by_contra hcon
   obtain ⟨c, hc0, hfreq⟩ : ∃ c : ℝ, 0 < c ∧ ∃ᶠ z in cocompact ℂ, c ≤ massRadius μ z := by
     by_contra! h
@@ -689,52 +780,11 @@ theorem tendsto_massRadius_of_isCompactOperator {φ : ℂ → ℝ} {μ : Measure
     rw [← Metric.cobounded_eq_cocompact]; infer_instance
   obtain ⟨w, hw, hwc⟩ := exists_seq_forall_of_frequently hfreq
   obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hc'
-  obtain ⟨C, hC, hnorm⟩ := eLpNorm_testSolution Cd
-  obtain ⟨R, -, horth⟩ := norm_inner_testSolution_le Cd (η := (C⁻¹) ^ 2 / 2) (by positivity)
-  obtain ⟨n, -, hfar⟩ := exists_subseq_far hφ hw R
-  choose f hf1 hf using fun i ↦ exists_toLp_normKernel hφ hK T hT (w (n i))
-  have hsep : ∀ i j, i ≠ j → C⁻¹ * c ≤ ‖T (f i) - T (f j)‖ := by
-    intro i j hij
-    set a := massRadius μ (w (n i))
-    set b := massRadius μ (w (n j))
-    have ha : c ≤ a := hwc _
-    have hb : c ≤ b := hwc _
-    have h1 : C⁻¹ * a ≤ ‖T (f i)‖ :=
-      le_norm_of_ae_eq_testSolution hφ (hnorm φ μ hφ hd K hK _).1 (hf i)
-    have h2 : C⁻¹ * b ≤ ‖T (f j)‖ :=
-      le_norm_of_ae_eq_testSolution hφ (hnorm φ μ hφ hd K hK _).1 (hf j)
-    have h3 : ‖inner ℂ (T (f i)) (T (f j))‖ ≤ (C⁻¹) ^ 2 / 2 * (b * a) := by
-      have ha' := hfar i j hij
-      rw [dist_comm] at ha'
-      have e : inner ℂ (T (f i)) (T (f j)) = ∫ z, testSolution K (w (n j)) z *
-          conj (testSolution K (w (n i)) z) * (Real.exp (-2 * φ z) : ℂ) := by
-        have := inner_toLp_fockMeasure hc' (Lp.memLp (T (f i))) (Lp.memLp (T (f j)))
-        rw [Lp.toLp_coeFn, Lp.toLp_coeFn] at this
-        rw [this]
-        refine integral_congr_ae ?_
-        filter_upwards [hf i, hf j] with z hi hj
-        rw [hi, hj]
-      rw [e]
-      exact horth φ μ hφ hd K hK _ _ (hfar j i hij.symm) ha'
-    have hsq : (C⁻¹ * c) ^ 2 ≤ ‖T (f i) - T (f j)‖ ^ 2 := by
-      have ha0 : 0 ≤ a := hc0.le.trans ha
-      have hb0 : 0 ≤ b := hc0.le.trans hb
-      have h1' := pow_le_pow_left₀ (by positivity) h1 2
-      have h2' := pow_le_pow_left₀ (by positivity) h2 2
-      have h3' := (RCLike.re_le_norm (inner ℂ (T (f i)) (T (f j)))).trans h3
-      have hca := pow_le_pow_left₀ hc0.le ha 2
-      have hcb := pow_le_pow_left₀ hc0.le hb 2
-      have hab := two_mul_le_add_sq a b
-      rw [@norm_sub_sq ℂ]
-      nlinarith [sq_nonneg C⁻¹]
-    exact (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg _) two_ne_zero).1 hsq
-  have hmem : ∀ i, T (f i) ∈ closure (T '' closedBall 0 1) := fun i ↦
-    subset_closure ⟨f i, mem_closedBall_zero_iff.2 (hf1 i).le, rfl⟩
-  obtain ⟨u, -, m, hm, hlim⟩ := (hc.isCompact_closure_image_closedBall 1).tendsto_subseq hmem
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hlim.cauchySeq (C⁻¹ * c) (by positivity)
-  have h := hN N le_rfl (N + 1) N.le_succ
-  rw [_root_.dist_eq_norm] at h
-  exact (hsep _ _ (hm N.lt_succ_self).ne).not_gt h
+  choose f hf1 hf using fun i ↦ exists_toLp_normKernel hφ hK T hT (w i)
+  -- the data have norm one, and `ρ(w_i) ≥ c`
+  refine not_isCompactOperator_of_testSolution hφ hK T hw (B := c⁻¹) f (fun i ↦ ?_) hf hc
+  rw [hf1, le_inv_mul_iff₀ hc0, mul_one]
+  exact hwc i
 
 /-- **Theorem 1.3.**  The canonical solution operator is a bounded compact operator from
 `L²(e^{-2φ})` to itself if and only if `ρ(z) → 0` when `|z| → ∞`. -/
@@ -744,7 +794,7 @@ theorem theorem1_3 (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight
       Tendsto (massRadius μ) (cocompact ℂ) (𝓝 0) := by
   refine ⟨fun ⟨T, hc, hT⟩ ↦ tendsto_massRadius_of_isCompactOperator hφ T hc fun f _ ↦ hT f,
     fun hρ ↦ ?_⟩
-  have hc := continuous_weight hφ
+  have hc := continuous_of_isDoublingWeight hφ
   obtain ⟨Cd, hd⟩ := hφ.doubling
   obtain ⟨B, hB⟩ := exists_massRadius_le hρ
   obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hc
