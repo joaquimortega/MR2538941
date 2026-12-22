@@ -9,6 +9,17 @@ public import WeightedFock.CanonicalKernel.Growth
 
 /-!
 # The Bergman projection of admissible data and the identity `C = G - P G`
+
+For the second part of Theorem 1.2 of J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the
+Bergman kernel of the weighted Fock space*, J. Geom. Anal. **19** (2009).  Let `f` be admissible and
+`v = kernelOp φ G f`, where `G` satisfies `HasKernelBound`.  Then `v` is admissible
+(`isAdmissible_kernelOp`), its Bergman projection `P v` converges at every point and solves
+`∂̄(P v) = 0` (`integrable_bergmanProj`, `isWeakDbarSol_bergmanProj`), and
+`kernelOp φ (canonicalKernel φ K G) f = v - P v` almost everywhere
+(`kernelOp_canonicalKernel_ae`).
+
+Each statement is an application of Fubini's theorem or of dominated convergence, with the decay of
+`G` and `K` against the weights `(1 + |ξ|)^{-N}` from `CanonicalKernel.Growth`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -22,7 +33,7 @@ variable {φ : ℂ → ℝ} {μ : Measure ℂ} {K G : ℂ → ℂ → ℂ} {C ε
 
 /-- The double integral of `|G(ξ, ζ) f(ζ)| e^{-φ(ζ)}` against a large negative power of
 `1 + |ξ|` converges. -/
-theorem exists_integrable_weight_prod (hφ : IsDoublingWeight φ μ) (hC : 0 < C) (hε : 0 < ε)
+private theorem exists_integrable_weight_prod (hφ : IsDoublingWeight φ μ) (hC : 0 < C) (hε : 0 < ε)
     (hG : HasKernelBound μ C ε G) (hf : IsAdmissible φ f) :
     ∃ N₀ : ℝ, 0 ≤ N₀ ∧ ∀ N, N₀ ≤ N → Integrable
       (fun p : ℂ × ℂ ↦ (1 + ‖p.1‖) ^ (-N) * (‖G p.1 p.2‖ * (‖f p.2‖ * Real.exp (-φ p.2))))
@@ -65,7 +76,7 @@ theorem exists_integrable_weight_prod (hφ : IsDoublingWeight φ μ) (hC : 0 < C
   ring_nf
 
 /-- `|kernelOp φ G f| e^{-φ}` is bounded by the integral of the norm. -/
-theorem norm_kernelOp_mul_exp_le (φ : ℂ → ℝ) (G : ℂ → ℂ → ℂ) (f : ℂ → ℂ) (ξ : ℂ) :
+private theorem norm_kernelOp_mul_exp_le (φ : ℂ → ℝ) (G : ℂ → ℂ → ℂ) (f : ℂ → ℂ) (ξ : ℂ) :
     ‖kernelOp φ G f ξ‖ * Real.exp (-φ ξ) ≤ ∫ ζ, ‖G ξ ζ‖ * (‖f ζ‖ * Real.exp (-φ ζ)) := by
   have e : ∀ ζ, ‖(Real.exp (φ ξ - φ ζ) : ℂ) * G ξ ζ * f ζ‖ =
       Real.exp (φ ξ) * (‖G ξ ζ‖ * (‖f ζ‖ * Real.exp (-φ ζ))) := by
@@ -89,8 +100,7 @@ theorem isAdmissible_kernelOp (hφ : IsDoublingWeight φ μ) (hC : 0 < C) (hε :
   have hint := (H N le_rfl).integral_prod_left
   simp only [integral_const_mul] at hint
   refine isAdmissible_of_integrable hφc hm (M := N) (hint.mono' ?_ (.of_forall fun ξ ↦ ?_))
-  · exact (hm.norm.mul (Real.continuous_exp.comp hφc.neg).aestronglyMeasurable).mul
-      (continuous_one_add_norm_rpow _).aestronglyMeasurable
+  · exact aestronglyMeasurable_norm_mul_weight hφc hm N
   · rw [Real.norm_of_nonneg (by positivity), mul_comm ((1 + ‖ξ‖) ^ (-N))]
     exact mul_le_mul_of_nonneg_right (norm_kernelOp_mul_exp_le φ G f ξ) (by positivity)
 
