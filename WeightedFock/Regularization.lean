@@ -5,7 +5,6 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import WeightedFock.Defs
 public import MarcoMassanedaOrtega.Regularization
 
 /-!
@@ -63,8 +62,8 @@ private theorem laplacian_eq_of_densityMeasure {Φ w : ℂ → ℝ} (hΦ2 : Cont
       (hχ.of_le (WithTop.coe_le_coe.2 le_top)) hc (subset_univ _)] at h1
   simpa only [mul_comm] using h1
 
-/-- **Proposition 2.9** ([MMO03, Theorem 14]), with constants that depend only on the doubling
-constant. -/
+/-- **Proposition 2.9** ([MMO03, Theorem 14]), with constants that depend only on
+the doubling constant. -/
 theorem proposition2_9 (Cd : ℝ≥0) :
     ∃ (Cd' : ℝ≥0) (A : ℝ), 1 ≤ A ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
       IsDoublingWith μ Cd → ∃ Φ : ℂ → ℝ, IsRegularization φ μ Φ Cd' A := by

@@ -469,8 +469,8 @@ theorem norm_dz_avgPow_sq_le {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     _ = ε ^ 2 / 4 * m ^ 2 := by ring
     _ ≤ _ := by gcongr
 
-/-- The averages of `|x|^{s-2}`, `0 < s ≤ 2`, are largest at the centre, where the value is `2/s`.
--/
+/-- The averages of `|x|^{s-2}`, `0 < s ≤ 2`, are largest at the centre,
+where the value is `2/s`. -/
 theorem avgPow_sub_two_le {s : ℝ} (hs : 0 < s) (hs2 : s ≤ 2) (x : ℂ) :
     avgPow (s - 2) x ≤ 2 / s := by
   set g := fun y : ℂ ↦ ‖y‖ ^ (s - 2) with hg

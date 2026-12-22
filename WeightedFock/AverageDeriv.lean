@@ -76,8 +76,8 @@ theorem tendstoUniformlyOn_setIntegral_ball_comp_sub {g : ℕ → ℂ → G} {h 
   · have := mem_ball.1 hx
     linarith
 
-/-- The integral of a continuous function of `x - u` over the unit disc depends continuously on
-`x`. -/
+/-- The integral of a continuous function of `x - u` over the unit disc depends
+continuously on `x`. -/
 theorem continuous_setIntegral_ball_comp_sub {h : ℂ → G} (hh : Continuous h) :
     Continuous fun x ↦ ∫ u in ball (0 : ℂ) 1, h (x - u) := by
   have hb : (volume : Measure ℂ).restrict (ball 0 1) = volume.restrict (closedBall 0 1) :=
@@ -115,8 +115,8 @@ theorem hasFDerivAt_setIntegral_ball_comp_sub_of_contDiff {g : ℂ → G} (hg : 
       ((hasFDerivAt_id z).sub_const u)).congr_fderiv (ContinuousLinearMap.comp_id _)
 
 /-- **Derivative of an average.** If `g n` are `C¹`, `g n → h` and `D (g n) → h'` in `L¹` on every
-disc, then `x ↦ ∫_{D(0,1)} h(x-u)` has derivative `∫_{D(0,1)} h'(x-u)`, which is continuous in
-`x`. -/
+disc, then `x ↦ ∫_{D(0,1)} h(x-u)` has derivative `∫_{D(0,1)} h'(x-u)`, which is
+continuous in `x`. -/
 theorem hasFDerivAt_setIntegral_ball_comp_sub [CompleteSpace G] {g : ℕ → ℂ → G} {h : ℂ → G}
     {h' : ℂ → ℂ →L[ℝ] G} (hg : ∀ n, ContDiff ℝ 1 (g n)) (hh : LocallyIntegrable h volume)
     (hh' : LocallyIntegrable h' volume)
