@@ -9,6 +9,19 @@ public import WeightedFock.CanonicalKernel.Bound
 
 /-!
 # Polynomial weights: admissible data and the decay of the kernels
+
+For the second part of Theorem 1.2 of J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the
+Bergman kernel of the weighted Fock space*, J. Geom. Anal. **19** (2009), one needs to know that the
+integrals which define the Bergman projection of `kernelOp φ G f` converge absolutely.  Here:
+
+* admissible data (`IsAdmissible`) are integrable against all large negative powers of `1 + |ζ|`,
+  and are closed under differences and changes on null sets;
+* the integral of a solution kernel `‖G(·, ζ)‖` against a large negative power of `1 + |ξ|` decays
+  polynomially in `ζ`;
+* `K(z, ·) e^{-φ}` decays faster than any power, locally uniformly in `z`.
+
+The decay comes from `exp(-d_φ^ε)`, which dominates all negative powers of `1 + |z - ξ| / ρ(z)`,
+and from the fact that `ρ(ζ)` grows strictly slower than `|ζ|`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -37,16 +50,15 @@ private theorem norm_mul_weight (f : ℂ → ℂ) (M : ℝ) (ζ : ℂ) :
 
 /-- Admissible data are a.e. strongly measurable. -/
 theorem IsAdmissible.aestronglyMeasurable (hφ : Continuous φ) {f : ℂ → ℂ}
-    (hf : IsAdmissible φ f) : AEStronglyMeasurable f volume := by
-  obtain ⟨M, hM⟩ := hf
-  let w : ℂ → ℂ := fun ζ ↦ ((Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) : ℝ) : ℂ)
-  have hw : Continuous w := Complex.continuous_ofReal.comp
-    ((Real.continuous_exp.comp hφ.neg).mul (continuous_one_add_norm_rpow _))
-  have hw0 : ∀ ζ, w ζ ≠ 0 := fun ζ ↦ Complex.ofReal_ne_zero.2
-    (mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos (by positivity) _)).ne'
-  refine (hM.aestronglyMeasurable.mul (hw.inv₀ hw0).aestronglyMeasurable).congr
-    (.of_forall fun ζ ↦ ?_)
-  exact mul_inv_cancel_right₀ (hw0 ζ) (f ζ)
+    (hf : IsAdmissible φ f) : AEStronglyMeasurable f volume :=
+  (hf.locallyIntegrable hφ).aestronglyMeasurable
+
+/-- `‖f‖ e^{-φ} (1 + |ζ|)^{-N}` is a.e. strongly measurable if `f` is. -/
+theorem aestronglyMeasurable_norm_mul_weight (hφ : Continuous φ) {f : ℂ → ℂ}
+    (hf : AEStronglyMeasurable f volume) (N : ℝ) :
+    AEStronglyMeasurable (fun ζ ↦ ‖f ζ‖ * Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-N)) volume :=
+  (hf.norm.mul (Real.continuous_exp.comp hφ.neg).aestronglyMeasurable).mul
+    (continuous_one_add_norm_rpow _).aestronglyMeasurable
 
 /-- An admissible function is integrable against all large negative powers of `1 + |ζ|`. -/
 theorem IsAdmissible.exists_integrable (hφ : Continuous φ) {f : ℂ → ℂ} (hf : IsAdmissible φ f) :
@@ -57,9 +69,7 @@ theorem IsAdmissible.exists_integrable (hφ : Continuous φ) {f : ℂ → ℂ} (
   refine ⟨max M 0, le_max_right _ _, fun N hN ↦ ?_⟩
   have h := hM.norm
   simp only [norm_mul_weight] at h
-  refine h.mono' ?_ (.of_forall fun ζ ↦ ?_)
-  · exact (hfm.norm.mul (Real.continuous_exp.comp hφ.neg).aestronglyMeasurable).mul
-      (continuous_one_add_norm_rpow _).aestronglyMeasurable
+  refine h.mono' (aestronglyMeasurable_norm_mul_weight hφ hfm N) (.of_forall fun ζ ↦ ?_)
   · rw [Real.norm_of_nonneg (by positivity)]
     exact mul_le_mul_of_nonneg_left
       (one_add_norm_rpow_neg_anti ζ ((le_max_left _ _).trans hN)) (by positivity)
@@ -80,10 +90,8 @@ theorem IsAdmissible.sub (hφ : Continuous φ) {f g : ℂ → ℂ} (hf : IsAdmis
   obtain ⟨M', -, hM'⟩ := hg.exists_integrable hφ
   have hm := (hf.aestronglyMeasurable hφ).sub (hg.aestronglyMeasurable hφ)
   refine isAdmissible_of_integrable hφ hm (M := max M M') ?_
-  refine ((hM _ (le_max_left M M')).add (hM' _ (le_max_right M M'))).mono' ?_
-    (.of_forall fun ζ ↦ ?_)
-  · exact (hm.norm.mul (Real.continuous_exp.comp hφ.neg).aestronglyMeasurable).mul
-      (continuous_one_add_norm_rpow _).aestronglyMeasurable
+  refine ((hM _ (le_max_left M M')).add (hM' _ (le_max_right M M'))).mono'
+    (aestronglyMeasurable_norm_mul_weight hφ hm _) (.of_forall fun ζ ↦ ?_)
   · rw [Real.norm_of_nonneg (by positivity), Pi.add_apply, ← add_mul, ← add_mul]
     gcongr
     exact norm_sub_le _ _
@@ -95,7 +103,7 @@ theorem IsAdmissible.congr_ae {f g : ℂ → ℂ} (hf : IsAdmissible φ f) (h : 
   exact ⟨M, hM.congr (h.mono fun ζ hζ ↦ by simp only [hζ])⟩
 
 /-- `ρ` grows strictly slower than `|ζ|`. -/
-theorem exists_one_add_massRadius_le (h : IsDoublingMeasure μ Cd) :
+private theorem exists_one_add_massRadius_le (h : IsDoublingMeasure μ Cd) :
     ∃ C β : ℝ, 0 < C ∧ 0 ≤ β ∧ β < 1 ∧ ∀ ζ : ℂ, 1 + massRadius μ ζ ≤ C * (1 + ‖ζ‖) ^ β := by
   obtain ⟨C₀, η, β, hC₀, -, hβ, hβ1, H⟩ := remark1_five h
   have h0 := h.massRadius_pos 0
@@ -112,21 +120,21 @@ theorem exists_one_add_massRadius_le (h : IsDoublingMeasure μ Cd) :
     have h3 := (le_abs_self _).trans h2
     nlinarith
 
-/-- Comparison of `1 + |ξ|` with the quasi-distance from a point `z`. -/
-theorem one_add_norm_le_mul_qdist (h : IsDoublingMeasure μ Cd) (z ξ : ℂ) :
-    1 + ‖ξ‖ ≤ (1 + ‖z‖) * (1 + massRadius μ z) * (1 + qdist μ z ξ) := by
+/-- `1 + |b| ≤ (1 + |a|) (1 + |a - b|)`. -/
+private theorem one_add_norm_le_mul_one_add_dist (a b : ℂ) :
+    1 + ‖b‖ ≤ (1 + ‖a‖) * (1 + dist a b) := by
+  have : ‖b‖ ≤ ‖a‖ + dist a b := by
+    rw [dist_comm, dist_eq_norm]
+    exact norm_le_norm_add_norm_sub' b a
+  nlinarith [norm_nonneg a, dist_nonneg (x := a) (y := b)]
+
+/-- `1 + |z - ξ| ≤ (1 + ρ(z)) (1 + |z - ξ| / ρ(z))`. -/
+private theorem one_add_dist_le_mul_qdist (h : IsDoublingMeasure μ Cd) (z ξ : ℂ) :
+    1 + dist z ξ ≤ (1 + massRadius μ z) * (1 + qdist μ z ξ) := by
   have hρ := h.massRadius_pos z
-  have h1 : 1 + ‖ξ‖ ≤ (1 + ‖z‖) * (1 + dist z ξ) := by
-    have : ‖ξ‖ ≤ ‖z‖ + dist z ξ := by
-      rw [dist_comm, dist_eq_norm]
-      exact norm_le_norm_add_norm_sub' ξ z
-    nlinarith [norm_nonneg z, dist_nonneg (x := z) (y := ξ)]
-  have h2 : 1 + dist z ξ ≤ (1 + massRadius μ z) * (1 + qdist μ z ξ) := by
-    have e : massRadius μ z * qdist μ z ξ = dist z ξ := mul_div_cancel₀ _ hρ.ne'
-    have : 0 ≤ qdist μ z ξ := div_nonneg dist_nonneg hρ.le
-    nlinarith
-  rw [mul_assoc]
-  exact h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))
+  have e : massRadius μ z * qdist μ z ξ = dist z ξ := mul_div_cancel₀ _ hρ.ne'
+  have : 0 ≤ qdist μ z ξ := div_nonneg dist_nonneg hρ.le
+  nlinarith
 
 /-- A negative power of `1 + q` is bounded by the same power of `1 + |ξ|`. -/
 theorem one_add_qdist_rpow_neg_le (h : IsDoublingMeasure μ Cd) (z ξ : ℂ) {N : ℝ} (hN : 0 ≤ N) :
@@ -134,13 +142,71 @@ theorem one_add_qdist_rpow_neg_le (h : IsDoublingMeasure μ Cd) (z ξ : ℂ) {N 
       ((1 + ‖z‖) * (1 + massRadius μ z)) ^ N * (1 + ‖ξ‖) ^ (-N) := by
   have hρ := h.massRadius_pos z
   have hq : 0 ≤ qdist μ z ξ := div_nonneg dist_nonneg hρ.le
-  have hA : 0 ≤ (1 + ‖z‖) * (1 + massRadius μ z) := by positivity
-  have h1 := Real.rpow_le_rpow (by positivity) (one_add_norm_le_mul_qdist h z ξ) hN
-  rw [Real.mul_rpow hA (by positivity)] at h1
-  rw [Real.rpow_neg (by positivity), Real.rpow_neg (by positivity), ← div_eq_mul_inv,
-    le_div_iff₀ (Real.rpow_pos_of_pos (by positivity) _),
-    inv_mul_le_iff₀ (Real.rpow_pos_of_pos (by positivity) _), mul_comm ((1 + qdist μ z ξ) ^ N)]
-  exact h1
+  refine rpow_neg_le_mul_rpow_neg (by positivity) (by positivity) (by positivity) ?_ hN
+  rw [mul_assoc]
+  exact (one_add_norm_le_mul_one_add_dist z ξ).trans
+    (mul_le_mul_of_nonneg_left (one_add_dist_le_mul_qdist h z ξ) (by positivity))
+
+/-- The weight at `ξ` is bounded by the weight at `ζ` times a power of `1 + q`, where
+`q = |ζ - ξ| / ρ(ζ)`. -/
+private theorem one_add_norm_rpow_neg_le_mul_qdist (h : IsDoublingMeasure μ Cd) (ζ ξ : ℂ) {N : ℝ}
+    (hN : 0 ≤ N) :
+    (1 + ‖ξ‖) ^ (-N) ≤
+      (1 + ‖ζ‖) ^ (-N) * ((1 + massRadius μ ζ) ^ N * (1 + qdist μ ζ ξ) ^ N) := by
+  have hρ := h.massRadius_pos ζ
+  have hq : 0 ≤ qdist μ ζ ξ := div_nonneg dist_nonneg hρ.le
+  have h1 : 1 + ‖ζ‖ ≤ (1 + massRadius μ ζ) * (1 + qdist μ ζ ξ) * (1 + ‖ξ‖) := by
+    rw [mul_comm _ (1 + ‖ξ‖)]
+    refine (one_add_norm_le_mul_one_add_dist ξ ζ).trans
+      (mul_le_mul_of_nonneg_left ?_ (by positivity))
+    rw [dist_comm]
+    exact one_add_dist_le_mul_qdist h ζ ξ
+  rw [← Real.mul_rpow (by positivity) (by positivity), mul_comm ((1 + ‖ζ‖) ^ (-N))]
+  exact rpow_neg_le_mul_rpow_neg (by positivity) (by positivity) (by positivity) h1 hN
+
+/-- The pointwise bound behind `exists_lintegral_weight_kernel_le`: the integrand is dominated by a
+multiple of the integrand of the column integral. -/
+private theorem one_add_norm_rpow_neg_mul_norm_kernel_le (h : IsDoublingMeasure μ Cd)
+    {G : ℂ → ℂ → ℂ} {C₂ C₃ N ε : ℝ} (hC₂ : 0 < C₂) (hC₃ : 0 < C₃) (hN : 0 ≤ N) {ζ ξ : ℂ}
+    (hG : ‖G ξ ζ‖ ≤ C₂ * (dist ξ ζ)⁻¹ * Real.exp (-(1 / 2 * phiDist μ ξ ζ ^ ε)))
+    (hdecay : Real.exp (-(1 / 4 * phiDist μ ξ ζ ^ ε)) ≤ C₃ * (1 + qdist μ ζ ξ) ^ (-N)) :
+    (1 + ‖ξ‖) ^ (-N) * ‖G ξ ζ‖ ≤
+      (1 + ‖ζ‖) ^ (-N) * (1 + massRadius μ ζ) ^ N * (C₂ * C₃) * massRadius μ ζ *
+        ((dist ξ ζ)⁻¹ * Real.exp (-(1 / 4 * phiDist μ ξ ζ ^ ε)) /
+          min (massRadius μ ξ) (massRadius μ ζ)) := by
+  have hρ := h.massRadius_pos ζ
+  have hρξ := h.massRadius_pos ξ
+  have hw := one_add_norm_rpow_neg_le_mul_qdist h ζ ξ hN
+  set q := qdist μ ζ ξ
+  have hq0 : 0 ≤ q := div_nonneg dist_nonneg hρ.le
+  set d := phiDist μ ξ ζ
+  have hk : ‖G ξ ζ‖ ≤ C₂ * (dist ξ ζ)⁻¹ *
+      (C₃ * (1 + q) ^ (-N) * Real.exp (-(1 / 4 * d ^ ε))) := by
+    refine hG.trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg hC₂.le (inv_nonneg.2 dist_nonneg)))
+    have e : Real.exp (-(1 / 2 * d ^ ε)) =
+        Real.exp (-(1 / 4 * d ^ ε)) * Real.exp (-(1 / 4 * d ^ ε)) := by
+      rw [← Real.exp_add]; ring_nf
+    rw [e]
+    exact mul_le_mul_of_nonneg_right hdecay (Real.exp_pos _).le
+  have hmin : 1 ≤ massRadius μ ζ / min (massRadius μ ξ) (massRadius μ ζ) := by
+    rw [one_le_div (lt_min hρξ hρ)]
+    exact min_le_right _ _
+  set E := (dist ξ ζ)⁻¹ * Real.exp (-(1 / 4 * d ^ ε)) with hE
+  have hE0 : 0 ≤ E := mul_nonneg (inv_nonneg.2 dist_nonneg) (Real.exp_pos _).le
+  have hcancel : (1 + q) ^ N * (1 + q) ^ (-N) = 1 := by
+    rw [← Real.rpow_add (by positivity), add_neg_cancel, Real.rpow_zero]
+  calc (1 + ‖ξ‖) ^ (-N) * ‖G ξ ζ‖
+      ≤ ((1 + ‖ζ‖) ^ (-N) * ((1 + massRadius μ ζ) ^ N * (1 + q) ^ N)) *
+          (C₂ * (dist ξ ζ)⁻¹ * (C₃ * (1 + q) ^ (-N) * Real.exp (-(1 / 4 * d ^ ε)))) :=
+        mul_le_mul hw hk (norm_nonneg _) (by positivity)
+    _ = (1 + ‖ζ‖) ^ (-N) * (1 + massRadius μ ζ) ^ N * (C₂ * C₃) * E *
+          ((1 + q) ^ N * (1 + q) ^ (-N)) := by rw [hE]; ring
+    _ = (1 + ‖ζ‖) ^ (-N) * (1 + massRadius μ ζ) ^ N * (C₂ * C₃) * E := by
+        rw [hcancel, mul_one]
+    _ ≤ (1 + ‖ζ‖) ^ (-N) * (1 + massRadius μ ζ) ^ N * (C₂ * C₃) * E *
+          (massRadius μ ζ / min (massRadius μ ξ) (massRadius μ ζ)) :=
+        le_mul_of_one_le_right (mul_nonneg (by positivity) hE0) hmin
+    _ = _ := by ring
 
 /-- The integral in the first variable of a solution kernel against a large negative power of
 `1 + |ξ|` decays polynomially in the second variable. -/
@@ -169,58 +235,8 @@ theorem exists_lintegral_weight_kernel_le (h : IsDoublingMeasure μ Cd) {C ε : 
         Real.exp (-(1 / 4 * phiDist μ ξ ζ ^ ε)) / min (massRadius μ ξ) (massRadius μ ζ)) := by
     filter_upwards [volume.ae_ne ζ] with ξ hξ
     rw [← ENNReal.ofReal_mul hD0]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have hρξ := h.massRadius_pos ξ
-    set q := qdist μ ζ ξ
-    have hq0 : 0 ≤ q := div_nonneg dist_nonneg hρ.le
-    set d := phiDist μ ξ ζ
-    -- the weight
-    have hw : (1 + ‖ξ‖) ^ (-N) ≤
-        (1 + ‖ζ‖) ^ (-N) * ((1 + massRadius μ ζ) ^ N * (1 + q) ^ N) := by
-      have h1 : 1 + ‖ζ‖ ≤ (1 + ‖ξ‖) * ((1 + massRadius μ ζ) * (1 + q)) := by
-        have := one_add_norm_le_mul_qdist h ξ ζ
-        have e1 : ‖ζ‖ ≤ ‖ξ‖ + dist ζ ξ := by
-          rw [dist_eq_norm]; exact norm_le_norm_add_norm_sub' ζ ξ
-        have e2 : massRadius μ ζ * q = dist ζ ξ := mul_div_cancel₀ _ hρ.ne'
-        have e3 : 1 + dist ζ ξ ≤ (1 + massRadius μ ζ) * (1 + q) := by nlinarith
-        refine le_trans ?_ (mul_le_mul_of_nonneg_left e3 (by positivity))
-        nlinarith [norm_nonneg ξ, dist_nonneg (x := ζ) (y := ξ)]
-      have h2 := Real.rpow_le_rpow (by positivity) h1 hN
-      rw [Real.mul_rpow (by positivity) (by positivity),
-        Real.mul_rpow (by positivity) (by positivity)] at h2
-      rw [Real.rpow_neg (by positivity), Real.rpow_neg (by positivity), ← div_eq_inv_mul,
-        le_div_iff₀ (Real.rpow_pos_of_pos (by positivity) _),
-        inv_mul_le_iff₀ (Real.rpow_pos_of_pos (by positivity) _)]
-      exact h2
-    -- the kernel
-    have hk : ‖G ξ ζ‖ ≤ C₂ * (dist ξ ζ)⁻¹ *
-        (C₃ * (1 + q) ^ (-N) * Real.exp (-(1 / 4 * d ^ ε))) := by
-      refine (H₂ μ h G hG ξ ζ hξ).trans (mul_le_mul_of_nonneg_left ?_ ?_)
-      · have e : Real.exp (-(1 / 2 * d ^ ε)) =
-            Real.exp (-(1 / 4 * d ^ ε)) * Real.exp (-(1 / 4 * d ^ ε)) := by
-          rw [← Real.exp_add]; ring_nf
-        rw [e]
-        exact mul_le_mul_of_nonneg_right (H₃ μ h ξ ζ).2 (Real.exp_pos _).le
-      · exact mul_nonneg hC₂.le (inv_nonneg.2 dist_nonneg)
-    have hmin : 1 ≤ massRadius μ ζ / min (massRadius μ ξ) (massRadius μ ζ) := by
-      rw [one_le_div (lt_min hρξ hρ)]
-      exact min_le_right _ _
-    set E := (dist ξ ζ)⁻¹ * Real.exp (-(1 / 4 * d ^ ε)) with hE
-    have hE0 : 0 ≤ E := mul_nonneg (inv_nonneg.2 dist_nonneg) (Real.exp_pos _).le
-    have hcancel : (1 + q) ^ N * (1 + q) ^ (-N) = 1 := by
-      rw [← Real.rpow_add (by positivity), add_neg_cancel, Real.rpow_zero]
-    calc (1 + ‖ξ‖) ^ (-N) * ‖G ξ ζ‖
-        ≤ ((1 + ‖ζ‖) ^ (-N) * ((1 + massRadius μ ζ) ^ N * (1 + q) ^ N)) *
-            (C₂ * (dist ξ ζ)⁻¹ * (C₃ * (1 + q) ^ (-N) * Real.exp (-(1 / 4 * d ^ ε)))) :=
-          mul_le_mul hw hk (norm_nonneg _) (by positivity)
-      _ = (1 + ‖ζ‖) ^ (-N) * (1 + massRadius μ ζ) ^ N * (C₂ * C₃) * E *
-            ((1 + q) ^ N * (1 + q) ^ (-N)) := by rw [hE]; ring
-      _ = (1 + ‖ζ‖) ^ (-N) * (1 + massRadius μ ζ) ^ N * (C₂ * C₃) * E := by
-          rw [hcancel, mul_one]
-      _ ≤ (1 + ‖ζ‖) ^ (-N) * (1 + massRadius μ ζ) ^ N * (C₂ * C₃) * E *
-            (massRadius μ ζ / min (massRadius μ ξ) (massRadius μ ζ)) :=
-          le_mul_of_one_le_right (mul_nonneg (by positivity) hE0) hmin
-      _ = D * (E / min (massRadius μ ξ) (massRadius μ ζ)) := by rw [hD]; ring
+    exact ENNReal.ofReal_le_ofReal (one_add_norm_rpow_neg_mul_norm_kernel_le h hC₂ hC₃ hN
+      (H₂ μ h G hG ξ ζ hξ) (H₃ μ h ξ ζ).2)
   refine (lintegral_mono_ae key).trans ?_
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine (mul_le_mul_right (H₄ μ h ζ) _).trans ?_
