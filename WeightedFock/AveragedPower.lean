@@ -171,7 +171,6 @@ private theorem norm_powD_le {ε a R : ℝ} (hε : 0 < ε) {y : ℂ} (hy : y ≠
     ‖powD ε a y‖ ≤ ε * R * (‖y‖ ^ (ε - 2) + (R ^ 2 + 1) ^ (ε / 2 - 1)) := by
   have h := base_rpow_le (p := ε / 2 - 1) hy hR ha ha1
   rw [show 2 * (ε / 2 - 1) = ε - 2 by ring] at h
-  have : 0 ≤ R := (norm_nonneg y).trans hR
   rw [powD, norm_smul, norm_realInner_apply, Real.norm_of_nonneg (by positivity)]
   calc ε * (‖y‖ ^ 2 + a) ^ (ε / 2 - 1) * ‖y‖
       ≤ ε * (‖y‖ ^ (ε - 2) + (R ^ 2 + 1) ^ (ε / 2 - 1)) * R := by gcongr
@@ -412,7 +411,6 @@ theorem norm_dz_avgPow_sq_le {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     exact hint _ (by linarith)
   -- the derivative is bounded by the mean of `ε |y|^{ε-1}`
   have hdz : ‖dz (cplx (avgPow ε)) x‖ ≤ 1 / 2 * ‖fderiv ℝ (avgPow ε) x‖ := by
-    have : DifferentiableAt ℝ (avgPow ε) x := (hasFDerivAt_avgPow hε x).differentiableAt
     set L := fderiv ℝ (avgPow ε) x with hL
     set v : ℂ := (L 1 : ℂ) + (L I : ℂ) * I with hv
     have hLv : L v = ‖v‖ ^ 2 := by
