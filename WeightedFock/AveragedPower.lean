@@ -5,8 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import WeightedFock.Defs
-public import AnalysisToolkit
+public import AnalysisToolkit.Complex.Wirtinger.Laplacian
 public import TauCeti.Analysis.InnerProductSpace.Harmonic.MeanValue.Basic
 public import TauCeti.MeasureTheory.Integral.NormRpow
 public import WeightedFock.AverageDeriv
@@ -14,30 +13,35 @@ public import WeightedFock.AverageDeriv
 /-!
 # The averages of `|x|^ε` over discs of radius one
 
-`avgPow ε x` is the mean of `|x - u|^ε` over `|u| < 1`.  The function `ψ` of Section 3 of the paper
-is
-`ψ(w) = avgPow ε ((w - ζ) / ρ(ζ))`.
+`avgPow ε x` is the mean of `|x - u|^ε` over `|u| < 1`.  The function `ψ` of Section 3 of
+J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the Bergman kernel of the weighted Fock
+space*, J. Geom. Anal. **19** (2009), 890–910, is `ψ(w) = avgPow ε ((w - ζ) / ρ(ζ))`.
+
+We prove that `avgPow ε` is `C²` for `ε > 0`, that `∂∂̄ avgPow ε = (ε²/4) avgPow (ε - 2)` and
+`|∂ avgPow ε|² ≤ (ε²/4) avgPow (2ε - 2)`, the bounds for `avgPow (s - 2)` used in Lemma 3.2, and
+`|x|^ε ≤ avgPow ε x ≤ |x|^ε + 1` (Lemma 3.6).  The powers are regularized to `(|y|² + a)^{ε/2}`,
+and the derivatives of the average are computed with `WeightedFock.AverageDeriv`.
 
 ## Implementation notes
 
 The approximations of `|y|^ε` and of its derivatives are one family with a parameter `a ≥ 0`,
-`t = |y|² + a`, where `a = 0` is the limit; they are taken with `a = 1 / (n + 1)` (the document has
-`1 / n²`).  One domination `t^p ≤ |y|^{2p} + (R² + 1)^p` serves all `ε > 0`, without cases
-`ε ≤ 2` and `ε > 2`.  The general lemma on averages is in `WeightedFock.AverageDeriv`.
+`t = |y|² + a`, where `a = 0` is the limit; they are taken with `a = 1 / (n + 1)`.  One domination
+`t^p ≤ |y|^{2p} + (R² + 1)^p` serves all `ε > 0`, without cases `ε ≤ 2` and `ε > 2`.
 
 NOTEBOOK: the paper uses `ψ ∈ C²` without proof, and proves the upper bound of Lemma 3.6 with
 Green's formula and a lemma of [MMO03]; the subadditivity of `t ↦ t^ε` is enough.
 -/
 
-open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
+open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit
 open scoped ENNReal NNReal ComplexConjugate
 
 @[expose] public noncomputable section
 
--- As in Mathlib: needed to find the instances on `ℂ →L[ℝ] ℂ →L[ℝ] ℝ`.
-set_option maxSynthPendingDepth 3
-
 namespace WeightedFock
+
+/-- The area of a disc of radius one. -/
+private theorem volume_real_ball_one (z : ℂ) : volume.real (ball z 1) = Real.pi := by
+  simp [measureReal_def, NNReal.coe_real_pi]
 
 /-- The mean of `|x - u|^s` over the unit disc. -/
 def avgPow (s : ℝ) (x : ℂ) : ℝ :=
@@ -50,6 +54,12 @@ private def powA (ε a : ℝ) (y : ℂ) : ℝ := (‖y‖ ^ 2 + a) ^ (ε / 2)
 
 /-- The real inner product of `ℂ`, as a continuous bilinear map. -/
 private def realInner : ℂ →L[ℝ] ℂ →L[ℝ] ℝ := innerSL ℝ
+
+-- Shortcuts: instance search does not find these two on the iterated space of linear maps.
+local instance : NormedAddCommGroup (ℂ →L[ℝ] ℂ →L[ℝ] ℝ) :=
+  ContinuousLinearMap.toNormedAddCommGroup
+
+local instance : NormedSpace ℝ (ℂ →L[ℝ] ℂ →L[ℝ] ℝ) := ContinuousLinearMap.toNormedSpace
 
 private theorem realInner_apply (y v : ℂ) : realInner y v = y.re * v.re + y.im * v.im := by
   change inner ℝ y v = _
@@ -119,7 +129,7 @@ private theorem fderiv_powD (ε : ℝ) {a : ℝ} (ha : 0 < a) : fderiv ℝ (powD
 /-! ### The values at `a = 0` -/
 
 private theorem norm_sq_rpow (y : ℂ) (p : ℝ) : (‖y‖ ^ 2) ^ p = ‖y‖ ^ (2 * p) := by
-  rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg y), Nat.cast_ofNat]
+  rw [Real.rpow_mul (norm_nonneg y), Real.rpow_two]
 
 private theorem powA_zero (ε : ℝ) (y : ℂ) : powA ε 0 y = ‖y‖ ^ ε := by
   rw [powA, add_zero, norm_sq_rpow]
@@ -210,14 +220,13 @@ private theorem locallyIntegrable_norm_rpow {q : ℝ} (hq : -2 < q) :
   simpa only [zero_sub, norm_neg] using h
 
 /-- A family dominated by `C (|y|^q + K)`, `q > -2`, and continuous at `a = 0` for `y ≠ 0` is
-locally integrable at `a = 0`, and converges in `L¹` on every disc. -/
+locally integrable at `a = 0`, and converges in `L¹` on every disc along `a = 1 / (n + 1)`. -/
 private theorem locallyIntegrable_and_tendsto {G : Type*} [NormedAddCommGroup G]
     {f : ℝ → ℂ → G} {q : ℝ} (hq : -2 < q) (C K : ℝ → ℝ)
     (hm : ∀ a, AEStronglyMeasurable (f a) volume)
     (hle : ∀ R a, ∀ y : ℂ, y ≠ 0 → ‖y‖ ≤ R → 0 ≤ a → a ≤ 1 → ‖f a y‖ ≤ C R * (‖y‖ ^ q + K R))
     (hc : ∀ y : ℂ, y ≠ 0 → ContinuousAt (fun a ↦ f a y) 0) :
     LocallyIntegrable (f 0) volume ∧
-      (∀ n : ℕ, LocallyIntegrable (f (1 / ((n : ℝ) + 1))) volume) ∧
       ∀ R : ℝ, Tendsto (fun n : ℕ ↦ ∫ y in ball (0 : ℂ) R, ‖f (1 / ((n : ℝ) + 1)) y - f 0 y‖)
         atTop (𝓝 0) := by
   have ha : ∀ n : ℕ, 0 ≤ 1 / ((n : ℝ) + 1) ∧ 1 / ((n : ℝ) + 1) ≤ 1 := fun n ↦
@@ -239,7 +248,7 @@ private theorem locallyIntegrable_and_tendsto {G : Type*} [NormedAddCommGroup G]
     obtain ⟨R, hR⟩ := hs.isBounded.subset_ball 0
     exact IntegrableOn.mono_set (Integrable.mono' (hbound R) (hm a).restrict (hae R a h0 h1)) hR
   have h0 := hint 0 le_rfl zero_le_one
-  refine ⟨h0, fun n ↦ hint _ (ha n).1 (ha n).2, fun R ↦ ?_⟩
+  refine ⟨h0, fun R ↦ ?_⟩
   have h := tendsto_integral_of_dominated_convergence
     (μ := volume.restrict (ball (0 : ℂ) R))
     (F := fun (n : ℕ) y ↦ ‖f (1 / ((n : ℝ) + 1)) y - f 0 y‖) (f := fun _ ↦ 0)
@@ -264,7 +273,6 @@ private theorem continuousAt_base_rpow {y : ℂ} (hy : y ≠ 0) (p : ℝ) :
 
 private theorem approx_powA {ε : ℝ} (hε : 0 < ε) :
     LocallyIntegrable (powA ε 0) volume ∧
-      (∀ n : ℕ, LocallyIntegrable (powA ε (1 / ((n : ℝ) + 1))) volume) ∧
       ∀ R : ℝ, Tendsto (fun n : ℕ ↦ ∫ y in ball (0 : ℂ) R,
         ‖powA ε (1 / ((n : ℝ) + 1)) y - powA ε 0 y‖) atTop (𝓝 0) := by
   refine locallyIntegrable_and_tendsto (q := ε) (by linarith) (fun _ ↦ 1)
@@ -275,7 +283,6 @@ private theorem approx_powA {ε : ℝ} (hε : 0 < ε) :
 
 private theorem approx_powD {ε : ℝ} (hε : 0 < ε) :
     LocallyIntegrable (powD ε 0) volume ∧
-      (∀ n : ℕ, LocallyIntegrable (powD ε (1 / ((n : ℝ) + 1))) volume) ∧
       ∀ R : ℝ, Tendsto (fun n : ℕ ↦ ∫ y in ball (0 : ℂ) R,
         ‖powD ε (1 / ((n : ℝ) + 1)) y - powD ε 0 y‖) atTop (𝓝 0) := by
   refine locallyIntegrable_and_tendsto (q := ε - 2) (by linarith) (fun R ↦ ε * R)
@@ -288,7 +295,6 @@ private theorem approx_powD {ε : ℝ} (hε : 0 < ε) :
 
 private theorem approx_powD2 {ε : ℝ} (hε : 0 < ε) :
     LocallyIntegrable (powD2 ε 0) volume ∧
-      (∀ n : ℕ, LocallyIntegrable (powD2 ε (1 / ((n : ℝ) + 1))) volume) ∧
       ∀ R : ℝ, Tendsto (fun n : ℕ ↦ ∫ y in ball (0 : ℂ) R,
         ‖powD2 ε (1 / ((n : ℝ) + 1)) y - powD2 ε 0 y‖) atTop (𝓝 0) := by
   refine locallyIntegrable_and_tendsto (q := ε - 2) (by linarith) (fun _ ↦ ε + ε * |ε - 2|)
@@ -310,8 +316,7 @@ private theorem approx_powD2 {ε : ℝ} (hε : 0 < ε) :
 
 private theorem avgPow_eq (s : ℝ) (x : ℂ) :
     avgPow s x = Real.pi⁻¹ * ∫ u in ball (0 : ℂ) 1, ‖x - u‖ ^ s := by
-  rw [avgPow, setAverage_eq, smul_eq_mul]
-  simp [measureReal_def, NNReal.coe_real_pi]
+  rw [avgPow, setAverage_eq, smul_eq_mul, volume_real_ball_one]
 
 private theorem avgPow_eq_powA (s : ℝ) :
     avgPow s = fun x ↦ Real.pi⁻¹ * ∫ u in ball (0 : ℂ) 1, powA s 0 (x - u) := by
@@ -320,8 +325,8 @@ private theorem avgPow_eq_powA (s : ℝ) :
 
 private theorem hasFDerivAt_avgPow {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     HasFDerivAt (avgPow ε) (Real.pi⁻¹ • ∫ u in ball (0 : ℂ) 1, powD ε 0 (x - u)) x := by
-  obtain ⟨h0, -, hlim⟩ := approx_powA hε
-  obtain ⟨h0', -, hlim'⟩ := approx_powD hε
+  obtain ⟨h0, hlim⟩ := approx_powA hε
+  obtain ⟨h0', hlim'⟩ := approx_powD hε
   have h := hasFDerivAt_setIntegral_ball_comp_sub
     (g := fun n : ℕ ↦ powA ε (1 / ((n : ℝ) + 1)))
     (fun n ↦ contDiff_powA ε (by positivity)) h0 h0' hlim
@@ -333,8 +338,8 @@ private theorem hasFDerivAt_setIntegral_powD {ε : ℝ} (hε : 0 < ε) :
     (∀ x, HasFDerivAt (fun x ↦ ∫ u in ball (0 : ℂ) 1, powD ε 0 (x - u))
       (∫ u in ball (0 : ℂ) 1, powD2 ε 0 (x - u)) x) ∧
       Continuous fun x ↦ ∫ u in ball (0 : ℂ) 1, powD2 ε 0 (x - u) := by
-  obtain ⟨h0, -, hlim⟩ := approx_powD hε
-  obtain ⟨h0', -, hlim'⟩ := approx_powD2 hε
+  obtain ⟨h0, hlim⟩ := approx_powD hε
+  obtain ⟨h0', hlim'⟩ := approx_powD2 hε
   exact hasFDerivAt_setIntegral_ball_comp_sub
     (g := fun n : ℕ ↦ powD ε (1 / ((n : ℝ) + 1)))
     (fun n ↦ contDiff_powD ε (by positivity)) h0 h0' hlim
@@ -391,7 +396,34 @@ theorem ddbar_avgPow {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     avgPow_eq]
   ring
 
-/-- The derivative of the average, with Hölder's inequality:
+/-- The Wirtinger derivative of a real function is at most half the norm of its real derivative. -/
+private theorem norm_dz_cplx_le (u : ℂ → ℝ) (x : ℂ) :
+    ‖dz (cplx u) x‖ ≤ 1 / 2 * ‖fderiv ℝ u x‖ := by
+  set L := fderiv ℝ u x with hL
+  set v : ℂ := (L 1 : ℂ) + (L I : ℂ) * I with hv
+  have hLv : L v = ‖v‖ ^ 2 := by
+    have hv' : v = (L 1) • (1 : ℂ) + (L I) • I := by simp [hv]
+    have hre : v.re = L 1 := by simp [hv]
+    have him : v.im = L I := by simp [hv]
+    rw [Complex.sq_norm, Complex.normSq_apply, hre, him]
+    conv_lhs => rw [hv']
+    rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+  have hvL : ‖v‖ ≤ ‖L‖ := by
+    have h := L.le_opNorm v
+    rw [hLv, Real.norm_of_nonneg (sq_nonneg _), sq] at h
+    rcases eq_or_lt_of_le (norm_nonneg v) with h0 | h0
+    · rw [← h0]
+      exact norm_nonneg _
+    · exact le_of_mul_le_mul_right h h0
+  have hdzv : dz (cplx u) x = 1 / 2 * conj v := by
+    rw [dz, fderiv_cplx]
+    simp only [ContinuousLinearMap.comp_apply, ofRealCLM_apply, ← hL, hv, map_add, map_mul,
+      conj_ofReal, conj_I]
+    ring
+  rw [hdzv, norm_mul, RCLike.norm_conj, norm_div, norm_one, Complex.norm_ofNat]
+  linarith
+
+/-- The derivative of the average, with Jensen's inequality:
 `|∂ avgPow ε|² ≤ mean of |∂|x|^ε|² = (ε²/4) mean of |x|^{2ε-2}`. -/
 theorem norm_dz_avgPow_sq_le {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     ‖dz (cplx (avgPow ε)) x‖ ^ 2 ≤ ε ^ 2 / 4 * avgPow (2 * ε - 2) x := by
@@ -410,31 +442,7 @@ theorem norm_dz_avgPow_sq_le {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     rw [hsq]
     exact hint _ (by linarith)
   -- the derivative is bounded by the mean of `ε |y|^{ε-1}`
-  have hdz : ‖dz (cplx (avgPow ε)) x‖ ≤ 1 / 2 * ‖fderiv ℝ (avgPow ε) x‖ := by
-    set L := fderiv ℝ (avgPow ε) x with hL
-    set v : ℂ := (L 1 : ℂ) + (L I : ℂ) * I with hv
-    have hLv : L v = ‖v‖ ^ 2 := by
-      have hv' : v = (L 1) • (1 : ℂ) + (L I) • I := by simp [hv]
-      have hre : v.re = L 1 := by simp [hv]
-      have him : v.im = L I := by simp [hv]
-      rw [Complex.sq_norm, Complex.normSq_apply, hre, him]
-      conv_lhs => rw [hv']
-      rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-    have hvL : ‖v‖ ≤ ‖L‖ := by
-      have h := L.le_opNorm v
-      rw [hLv, Real.norm_of_nonneg (sq_nonneg _), sq] at h
-      rcases eq_or_lt_of_le (norm_nonneg v) with h0 | h0
-      · rw [← h0]
-        exact norm_nonneg _
-      · exact le_of_mul_le_mul_right h h0
-    have hdzv : dz (cplx (avgPow ε)) x = 1 / 2 * conj v := by
-      rw [dz, fderiv_cplx]
-      simp only [ContinuousLinearMap.comp_apply, ofRealCLM_apply, ← hL, hv, map_add, map_mul,
-        conj_ofReal, conj_I]
-      ring
-    rw [hdzv, norm_mul, RCLike.norm_conj]
-    norm_num
-    linarith
+  have hdz := norm_dz_cplx_le (avgPow ε) x
   have hJm : ‖fderiv ℝ (avgPow ε) x‖ ≤ ε * m := by
     have h : ‖J‖ ≤ ∫ u in ball (0 : ℂ) 1, ε * f u := by
       refine norm_integral_le_of_norm_le (hfi.const_mul ε) ?_
@@ -444,33 +452,25 @@ theorem norm_dz_avgPow_sq_le {ε : ℝ} (hε : 0 < ε) (x : ℂ) :
     rw [(hasFDerivAt_avgPow hε x).fderiv, ← hJ, norm_smul,
       Real.norm_of_nonneg (by positivity), hm]
     exact (mul_le_mul_of_nonneg_left h (by positivity)).trans_eq (by ring)
-  -- Cauchy–Schwarz
+  -- Jensen's inequality
   have hCS : m ^ 2 ≤ avgPow (2 * ε - 2) x := by
-    have h0 : 0 ≤ ∫ u in ball (0 : ℂ) 1, (f u - m) ^ 2 :=
-      integral_nonneg fun u ↦ sq_nonneg _
-    have hexp : (fun u ↦ (f u - m) ^ 2) = fun u ↦ f u ^ 2 - 2 * m * f u + m ^ 2 := by
-      funext u
-      ring
-    have hI : ∫ u in ball (0 : ℂ) 1, f u = Real.pi * m := by
-      rw [hm, mul_inv_cancel_left₀ Real.pi_ne_zero]
-    have hfm : Integrable (fun u ↦ 2 * m * f u) (volume.restrict (ball (0 : ℂ) 1)) :=
-      hfi.const_mul _
-    have hc : Integrable (fun _ : ℂ ↦ m ^ 2) (volume.restrict (ball (0 : ℂ) 1)) :=
-      integrableOn_const measure_ball_lt_top.ne
-    have hvol : volume.real (ball (0 : ℂ) 1) = Real.pi := by
-      simp [measureReal_def, NNReal.coe_real_pi]
-    rw [hexp, integral_add (by exact hf2.sub hfm) hc, integral_sub hf2 hfm, integral_const_mul,
-      hI, setIntegral_const, hvol, smul_eq_mul, hsq] at h0
-    rw [avgPow_eq, le_inv_mul_iff₀ Real.pi_pos]
-    nlinarith
+    have : IsFiniteMeasure (volume.restrict (ball (0 : ℂ) 1)) :=
+      isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
+    have : NeZero (volume.restrict (ball (0 : ℂ) 1)) :=
+      ⟨by simpa using (measure_ball_pos volume (0 : ℂ) one_pos).ne'⟩
+    have h := (even_two.convexOn_pow (𝕜 := ℝ)).map_average_le (continuous_pow 2).continuousOn
+      isClosed_univ (ae_of_all _ fun _ ↦ mem_univ _) hfi hf2
+    rw [setAverage_eq, setAverage_eq, volume_real_ball_one, smul_eq_mul, smul_eq_mul, hsq, ← hm,
+      ← avgPow_eq] at h
+    exact h
   have hfin : ‖dz (cplx (avgPow ε)) x‖ ≤ ε / 2 * m := by linarith
   calc ‖dz (cplx (avgPow ε)) x‖ ^ 2 ≤ (ε / 2 * m) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) hfin 2
     _ = ε ^ 2 / 4 * m ^ 2 := by ring
     _ ≤ _ := by gcongr
 
-/-- The averages of `|x|^{s-2}`, `0 < s ≤ 2`, are largest at the centre, where the value is
-`2/s`. -/
+/-- The averages of `|x|^{s-2}`, `0 < s ≤ 2`, are largest at the centre,
+where the value is `2/s`. -/
 theorem avgPow_sub_two_le {s : ℝ} (hs : 0 < s) (hs2 : s ≤ 2) (x : ℂ) :
     avgPow (s - 2) x ≤ 2 / s := by
   set g := fun y : ℂ ↦ ‖y‖ ^ (s - 2) with hg
@@ -479,8 +479,8 @@ theorem avgPow_sub_two_le {s : ℝ} (hs : 0 < s) (hs2 : s ≤ 2) (x : ℂ) :
     (hgl.integrableOn_isCompact (isCompact_closedBall z 1)).mono_set ball_subset_closedBall
   have hvol : ∀ z : ℂ, ∫ y in ball z 1, (g y - 1) = (∫ y in ball z 1, g y) - Real.pi :=
     fun z ↦ by
-    rw [integral_sub (hgi z) (integrableOn_const measure_ball_lt_top.ne), setIntegral_const]
-    simp [measureReal_def, NNReal.coe_real_pi]
+    rw [integral_sub (hgi z) (integrableOn_const measure_ball_lt_top.ne), setIntegral_const,
+      volume_real_ball_one, smul_eq_mul, mul_one]
   have hsub : ∀ z : ℂ, IntegrableOn (fun y ↦ g y - 1) (ball z 1) := fun z ↦
     (hgi z).sub (integrableOn_const measure_ball_lt_top.ne)
   have hle : ∫ y in ball x 1, (g y - 1) ≤ ∫ y in ball (0 : ℂ) 1, (g y - 1) := by
@@ -504,7 +504,7 @@ theorem avgPow_sub_two_le {s : ℝ} (hs : 0 < s) (hs2 : s ≤ 2) (x : ℂ) :
       (by rw [Complex.finrank_real_complex]; push_cast; linarith) zero_le_one
     rw [hg, h, Complex.finrank_real_complex]
     rw [show ((2 : ℕ) : ℝ) + (s - 2) = s by push_cast; ring, Real.one_rpow]
-    simp [measureReal_def, NNReal.coe_real_pi]
+    rw [volume_real_ball_one]
     ring
   rw [avgPow_eq, setIntegral_ball_comp_sub g x, inv_mul_le_iff₀ Real.pi_pos]
   exact hle.trans_eq (h0.trans (by ring))
@@ -522,9 +522,7 @@ theorem avgPow_sub_two_le_of_two_le {s : ℝ} (hs2 : s ≤ 2) {x : ℂ} (hx : 2 
     rw [Real.div_rpow hx0.le zero_le_two, show 2 - s = -(s - 2) by ring,
       Real.rpow_neg zero_le_two, div_eq_inv_mul]
   have h := norm_setIntegral_le_of_norm_le_const (μ := volume) measure_ball_lt_top hb
-  have hvol : volume.real (ball (0 : ℂ) 1) = Real.pi := by
-    simp [measureReal_def, NNReal.coe_real_pi]
-  rw [hvol] at h
+  rw [volume_real_ball_one] at h
   rw [avgPow_eq, inv_mul_le_iff₀ Real.pi_pos, mul_comm Real.pi]
   exact (le_abs_self _).trans h
 
@@ -536,7 +534,9 @@ theorem avgPow_nonneg (s : ℝ) (x : ℂ) : 0 ≤ avgPow s x := by
 
 /-- **Lemma 3.6**, lower bound: `|x|^ε` is subharmonic. -/
 theorem rpow_le_avgPow {ε : ℝ} (hε : 0 < ε) (x : ℂ) : ‖x‖ ^ ε ≤ avgPow ε x := by
-  obtain ⟨h0, hn, hlim⟩ := approx_powA hε
+  obtain ⟨h0, hlim⟩ := approx_powA hε
+  have hn : ∀ n : ℕ, LocallyIntegrable (powA ε (1 / ((n : ℝ) + 1))) volume := fun n ↦
+    (contDiff_powA ε (by positivity) (n := 0)).continuous.locallyIntegrable
   have hmvi : ∀ n : ℕ, powA ε (1 / ((n : ℝ) + 1)) x ≤
       Real.pi⁻¹ * ∫ u in ball (0 : ℂ) 1, powA ε (1 / ((n : ℝ) + 1)) (x - u) := by
     intro n
@@ -560,8 +560,7 @@ theorem rpow_le_avgPow {ε : ℝ} (hε : 0 < ε) (x : ℂ) : ‖x‖ ^ ε ≤ av
     have h := TauCeti.le_setAverage_ball_of_laplacian_nonneg (μ := (volume : Measure ℂ))
       (f := powA ε a) (x₀ := x) (R := 1) hsm.contDiffOn hsm.continuous.continuousOn
       (fun y _ ↦ hΔ y) one_pos
-    rw [setAverage_eq, smul_eq_mul, ← setIntegral_ball_comp_sub] at h
-    simpa [measureReal_def, NNReal.coe_real_pi] using h
+    rwa [setAverage_eq, smul_eq_mul, ← setIntegral_ball_comp_sub, volume_real_ball_one] at h
   have hL : Tendsto (fun n : ℕ ↦ powA ε (1 / ((n : ℝ) + 1)) x) atTop (𝓝 (‖x‖ ^ ε)) := by
     rw [← powA_zero]
     have hc : ContinuousAt (fun a ↦ powA ε a x) 0 :=
@@ -587,9 +586,7 @@ theorem avgPow_le {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (x : ℂ) : avgPow
       _ ≤ ‖x‖ ^ ε + 1 := by
           gcongr
           exact Real.rpow_le_one (norm_nonneg _) hu1 hε.le
-  have hvol : volume.real (ball (0 : ℂ) 1) = Real.pi := by
-    simp [measureReal_def, NNReal.coe_real_pi]
-  rw [setIntegral_const, hvol, smul_eq_mul] at h
+  rw [setIntegral_const, volume_real_ball_one, smul_eq_mul] at h
   rwa [avgPow_eq, inv_mul_le_iff₀ Real.pi_pos]
 
 end WeightedFock

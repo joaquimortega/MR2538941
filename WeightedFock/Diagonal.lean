@@ -12,14 +12,25 @@ public import MarcoMassanedaOrtega.Appendix
 /-!
 # Estimates of the Bergman kernel near the diagonal (Lemma 2.8, Propositions 2.10 and 2.11)
 
+We prove the sub-mean-value estimates of Lemma 2.8 for `p = 2`, the size of the Bergman kernel on
+the diagonal, `K(z, z) ≃ e^{2φ(z)} / ρ(z)²` (Proposition 2.10), and the two estimates of
+Proposition 2.11: `|K(z, ζ)| ≤ C e^{φ(z) + φ(ζ)} / (ρ(z) ρ(ζ))` everywhere, with the reverse
+inequality when `|z - ζ| < r ρ(z)`.  These are in Section 2 of J. Marzo and J. Ortega-Cerdà,
+*Pointwise estimates for the Bergman kernel of the weighted Fock space*, J. Geom. Anal. **19**
+(2009), 890–910.
+
+The lower bound on the diagonal is obtained from the peak functions of `MMO.appendix_peak` and the
+extremal property of the kernel; the upper bounds from the sub-mean-value inequality applied to
+`K_z`; the lower bound near the diagonal from the small oscillation of `|f| e^{-φ}`.
+
 Lemma 2.8(b), an estimate of the gradient of `|f| e^{-φ}`, is false when `φ` is not smooth
 (`φ = |z|^b`, `0 < b < 1`, `f = 1`).  It is replaced by `MMO.oscillation_small`.
 
 ## Implementation notes
 
 * NOTEBOOK: Lemma 2.8(b) of the paper is false for a non-smooth weight: `Δ|z|^b = b²|z|^{b-2}` is
-  doubling and `|∇e^{-φ}| ≃ |z|^{b-1}` is unbounded at `0`, while the right-hand side stays bounded.
-  The lower estimate (9) uses `MMO.oscillation_small` instead.
+  doubling and `|∇e^{-φ}| ≃ |z|^{b-1}` is unbounded at `0`, while the right-hand
+  side stays bounded.
 * NOTEBOOK: in the proof of Proposition 2.10 of the paper the factor `C c₀²` is missing in front of
   the integral in the first bound (the next line has it), and the exponent needs `M > 1`.
 * The integral of the peak function is computed with `integrable_one_add_norm` and a change of
@@ -72,6 +83,10 @@ private theorem sq_mul_exp_neg (a t : ℝ) : (a * Real.exp (-t)) ^ 2 = a ^ 2 * R
   rw [mul_pow, ← Real.exp_natCast_mul]
   ring_nf
 
+/-- The weights `e^{2t}` and `e^{-2t}` cancel. -/
+private theorem exp_two_mul_mul_exp_neg (t : ℝ) : Real.exp (2 * t) * Real.exp (-2 * t) = 1 := by
+  rw [neg_mul, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
+
 /-- The norm of the weighted function `f e^{-φ}`. -/
 private theorem norm_mul_exp_neg (a : ℂ) (t : ℝ) :
     ‖a * (Real.exp (-t) : ℂ)‖ = ‖a‖ * Real.exp (-t) := by
@@ -80,9 +95,7 @@ private theorem norm_mul_exp_neg (a : ℂ) (t : ℝ) :
 /-- The square of an `L²` norm as an integral. -/
 private theorem eLpNorm_two_sq {g : ℂ → ℂ} {ν : Measure ℂ} (hg : AEStronglyMeasurable g ν) :
     eLpNorm g 2 ν ^ 2 = ∫⁻ w, ENNReal.ofReal (‖g w‖ ^ 2) ∂ν := by
-  have h := eLpNorm_nnreal_pow_eq_lintegral (p := 2) two_ne_zero hg
-  simp only [NNReal.coe_ofNat, ENNReal.coe_ofNat, ENNReal.rpow_ofNat] at h
-  rw [h]
+  rw [TauCeti.eLpNorm_two_sq_eq_lintegral hg]
   exact lintegral_congr fun w ↦ by rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
 
 /-- **Lemma 2.8(a)** for `p = 2` and the Lebesgue measure, for a function which is holomorphic only
@@ -179,21 +192,17 @@ private theorem norm_kernel_sq_le (Cd : ℝ≥0) :
 
 /-! ### The estimates -/
 
-/-- **Proposition 2.10**: `K(z, z) ≃ e^{2φ(z)} / ρ(z)²`. -/
-theorem proposition2_10 (Cd : ℝ≥0) :
+/-- The lower bound of Proposition 2.10, from the peak functions. -/
+private theorem le_norm_kernel_self (Cd : ℝ≥0) :
     ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ Cd →
       ∀ K, IsBergmanKernel φ K → ∀ z,
-        C⁻¹ * (Real.exp (2 * φ z) / massRadius μ z ^ 2) ≤ ‖K z z‖ ∧
-          ‖K z z‖ ≤ C * (Real.exp (2 * φ z) / massRadius μ z ^ 2) := by
+        C⁻¹ * (Real.exp (2 * φ z) / massRadius μ z ^ 2) ≤ ‖K z z‖ := by
   obtain ⟨P₀, hP₀, hpeak⟩ := appendix_peak Cd 2
-  obtain ⟨C, hC, hsq⟩ := norm_kernel_sq_le Cd
   set I := max 1 (∫ u : ℂ, (1 + ‖u‖) ^ (-4 : ℝ))
-  refine ⟨max C (P₀ ^ 2 * I), lt_max_of_lt_left hC, fun φ μ hφ hd K hK z ↦ ?_⟩
+  refine ⟨P₀ ^ 2 * I, by positivity, fun φ μ hφ hd K hK z ↦ ?_⟩
   have hρ := (hφ.isDoublingMeasure hd).massRadius_pos z
   set ρ := massRadius μ z with hρdef
-  have hE : Real.exp (2 * φ z) * Real.exp (-2 * φ z) = 1 := by
-    rw [← Real.exp_add, show 2 * φ z + -2 * φ z = 0 by ring, Real.exp_zero]
-  have hX : 0 < Real.exp (2 * φ z) / ρ ^ 2 := by positivity
+  have hE := exp_two_mul_mul_exp_neg (φ z)
   -- the lower bound, with the peak function
   obtain ⟨P, hPd, hP1, hPb⟩ := hpeak φ μ hφ hd z
   obtain ⟨hint, hval⟩ := integral_peak z hρ
@@ -238,19 +247,32 @@ theorem proposition2_10 (Cd : ℝ≥0) :
     have h := hK.norm_sq_le hPmem z
     rw [hP1, norm_one, one_pow] at h
     exact h.trans (mul_le_mul_of_nonneg_left hnorm (norm_nonneg _))
-  have hlow : (P₀ ^ 2 * I)⁻¹ * (Real.exp (2 * φ z) / ρ ^ 2) ≤ ‖K z z‖ := by
-    have hD : 0 < P₀ ^ 2 * I := by positivity
-    rw [inv_mul_eq_div, div_le_iff₀ hD, div_le_iff₀ (by positivity)]
-    calc Real.exp (2 * φ z) = Real.exp (2 * φ z) * 1 := (mul_one _).symm
-      _ ≤ Real.exp (2 * φ z) * (‖K z z‖ * (P₀ ^ 2 * I * Real.exp (-2 * φ z) * ρ ^ 2)) := by
-          gcongr
-      _ = ‖K z z‖ * (P₀ ^ 2 * I) * ρ ^ 2 * (Real.exp (2 * φ z) * Real.exp (-2 * φ z)) := by
-          ring
-      _ = ‖K z z‖ * (P₀ ^ 2 * I) * ρ ^ 2 := by rw [hE, mul_one]
-  refine ⟨le_trans (mul_le_mul_of_nonneg_right (inv_anti₀ (by positivity) (le_max_right _ _))
-    hX.le) hlow, le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_left _ _) hX.le)⟩
+  have hD : 0 < P₀ ^ 2 * I := by positivity
+  rw [inv_mul_eq_div, div_le_iff₀ hD, div_le_iff₀ (by positivity)]
+  calc Real.exp (2 * φ z) = Real.exp (2 * φ z) * 1 := (mul_one _).symm
+    _ ≤ Real.exp (2 * φ z) * (‖K z z‖ * (P₀ ^ 2 * I * Real.exp (-2 * φ z) * ρ ^ 2)) := by
+        gcongr
+    _ = ‖K z z‖ * (P₀ ^ 2 * I) * ρ ^ 2 * (Real.exp (2 * φ z) * Real.exp (-2 * φ z)) := by
+        ring
+    _ = ‖K z z‖ * (P₀ ^ 2 * I) * ρ ^ 2 := by rw [hE, mul_one]
+/-- **Proposition 2.10**: `K(z, z) ≃ e^{2φ(z)} / ρ(z)²`. -/
+theorem proposition2_10 (Cd : ℝ≥0) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ Cd →
+      ∀ K, IsBergmanKernel φ K → ∀ z,
+        C⁻¹ * (Real.exp (2 * φ z) / massRadius μ z ^ 2) ≤ ‖K z z‖ ∧
+          ‖K z z‖ ≤ C * (Real.exp (2 * φ z) / massRadius μ z ^ 2) := by
+  obtain ⟨C₀, hC₀, hlow⟩ := le_norm_kernel_self Cd
+  obtain ⟨C, hC, hsq⟩ := norm_kernel_sq_le Cd
+  refine ⟨max C C₀, lt_max_of_lt_left hC, fun φ μ hφ hd K hK z ↦ ?_⟩
+  have hρ := (hφ.isDoublingMeasure hd).massRadius_pos z
+  have hlowz := hlow φ μ hφ hd K hK z
+  set ρ := massRadius μ z with hρdef
+  have hE := exp_two_mul_mul_exp_neg (φ z)
+  have hX : 0 < Real.exp (2 * φ z) / ρ ^ 2 := by positivity
+  refine ⟨le_trans (mul_le_mul_of_nonneg_right (inv_anti₀ hC₀ (le_max_right _ _))
+    hX.le) hlowz, le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_left _ _) hX.le)⟩
   -- the upper bound, from the estimate at `ζ = z`
-  have hpos : 0 < ‖K z z‖ := lt_of_lt_of_le (mul_pos (by positivity) hX) hlow
+  have hpos : 0 < ‖K z z‖ := lt_of_lt_of_le (mul_pos (inv_pos.2 hC₀) hX) hlowz
   have h2 := hsq φ μ hφ hd K hK z z
   rw [← hρdef, sq, mul_assoc, mul_comm (C / ρ ^ 2)] at h2
   have h3 := le_of_mul_le_mul_left h2 hpos
@@ -273,8 +295,8 @@ theorem proposition2_11 (Cd : ℝ≥0) :
   set M := max C C₁
   have hM0 : 0 < M := lt_max_of_lt_left hC
   refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
-  have hE : Real.exp (-2 * φ ζ) * Real.exp (2 * φ ζ) = 1 := by
-    rw [← Real.exp_add, show -2 * φ ζ + 2 * φ ζ = 0 by ring, Real.exp_zero]
+  have hE : Real.exp (-2 * φ ζ) * Real.exp (2 * φ ζ) = 1 :=
+    (mul_comm _ _).trans (exp_two_mul_mul_exp_neg _)
   have hE2 : Real.exp (φ z + φ ζ) ^ 2 = Real.exp (2 * φ z) * Real.exp (2 * φ ζ) := by
     rw [← Real.exp_natCast_mul, ← Real.exp_add]
     ring_nf
@@ -292,24 +314,20 @@ theorem proposition2_11 (Cd : ℝ≥0) :
         rw [mul_pow, div_pow, hE2]
         field_simp
 
-/-- **Proposition 2.11**, the lower estimate (9) near the diagonal. -/
-theorem proposition2_11_lower (Cd : ℝ≥0) :
-    ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith
-      μ Cd →
-      ∀ K, IsBergmanKernel φ K → ∀ z ζ, dist z ζ < r * massRadius μ z →
-        c * (Real.exp (φ z + φ ζ) / (massRadius μ z * massRadius μ ζ)) ≤ ‖K z ζ‖ := by
+/-- Near the diagonal `|K(z, ζ)| e^{-φ(ζ)}` is at least a constant times `e^{φ(z)} / ρ(z)²`. -/
+private theorem le_norm_kernel_mul_exp_neg (Cd : ℝ≥0) :
+    ∃ δ c : ℝ, 0 < δ ∧ 0 < c ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
+      IsDoublingWith μ Cd → ∀ K, IsBergmanKernel φ K → ∀ z ζ, dist ζ z ≤ δ * massRadius μ z →
+        c * (Real.exp (φ z) / massRadius μ z ^ 2) ≤ ‖K z ζ‖ * Real.exp (-φ ζ) := by
   obtain ⟨C, hC, hdiag⟩ := proposition2_10 Cd
   obtain ⟨M, hM, hσ⟩ := setLIntegral_sigmaMeasure_le Cd 1
-  obtain ⟨A, γ, hA, -, hcor⟩ := corollary3 Cd
   set B := Real.sqrt (M * C) with hB
   have hB0 : 0 < B := Real.sqrt_pos.2 (mul_pos hM hC)
   set ε := C⁻¹ / (2 * B) with hε
   obtain ⟨δ, hδ, hosc⟩ := oscillation_small Cd 1 one_pos ε (by positivity)
-  refine ⟨min δ 1, C⁻¹ / (2 * A), lt_min hδ one_pos, by positivity,
-    fun φ μ hφ hd K hK z ζ hzζ ↦ ?_⟩
+  refine ⟨δ, C⁻¹ / 2, hδ, by positivity, fun φ μ hφ hd K hK z ζ hdist ↦ ?_⟩
   have hμ := hφ.isDoublingMeasure hd
   have hz := hμ.massRadius_pos z
-  have hζ := hμ.massRadius_pos ζ
   set ρ := massRadius μ z
   have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
   set f : ℂ → ℂ := fun w ↦ conj (K z w) with hf
@@ -336,9 +354,6 @@ theorem proposition2_11_lower (Cd : ℝ≥0) :
           rw [mul_pow, div_pow, hB, Real.sq_sqrt (by positivity), ← Real.exp_natCast_mul,
             Nat.cast_ofNat]
           ring
-  have hdist : dist ζ z ≤ δ * ρ := by
-    rw [dist_comm]
-    exact hzζ.le.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hz.le)
   have h1 := (hosc φ μ hφ hd 2 one_le_two f z hfd.differentiableOn ζ hdist).trans
     (mul_le_mul_right hN _)
   rw [← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
@@ -354,11 +369,27 @@ theorem proposition2_11_lower (Cd : ℝ≥0) :
     refine le_trans (le_of_eq ?_) h
     rw [← e]
     ring
-  have h4 : C⁻¹ / 2 * (Real.exp (φ z) / ρ ^ 2) ≤ ‖K z ζ‖ * Real.exp (-φ ζ) := by
-    have h5 := (abs_le.1 (h1.trans_eq h2)).1
-    have h6 : ‖f ζ‖ = ‖K z ζ‖ := RCLike.norm_conj _
-    rw [h6] at h5
-    linarith
+  have h5 := (abs_le.1 (h1.trans_eq h2)).1
+  have h6 : ‖f ζ‖ = ‖K z ζ‖ := RCLike.norm_conj _
+  rw [h6] at h5
+  linarith
+/-- **Proposition 2.11**, the lower estimate (9) near the diagonal. -/
+theorem proposition2_11_lower (Cd : ℝ≥0) :
+    ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
+      IsDoublingWith μ Cd → ∀ K, IsBergmanKernel φ K → ∀ z ζ, dist z ζ < r * massRadius μ z →
+        c * (Real.exp (φ z + φ ζ) / (massRadius μ z * massRadius μ ζ)) ≤ ‖K z ζ‖ := by
+  obtain ⟨δ, c, hδ, hc, hnear⟩ := le_norm_kernel_mul_exp_neg Cd
+  obtain ⟨A, γ, hA, -, hcor⟩ := corollary3 Cd
+  refine ⟨min δ 1, c / A, lt_min hδ one_pos, by positivity,
+    fun φ μ hφ hd K hK z ζ hzζ ↦ ?_⟩
+  have hμ := hφ.isDoublingMeasure hd
+  have hz := hμ.massRadius_pos z
+  have hζ := hμ.massRadius_pos ζ
+  have hdist : dist ζ z ≤ δ * massRadius μ z := by
+    rw [dist_comm]
+    exact hzζ.le.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hz.le)
+  have h4 := hnear φ μ hφ hd K hK z ζ hdist
+  set ρ := massRadius μ z
   -- comparison of the radii
   have hρζ : ρ ≤ A * massRadius μ ζ := by
     have hd1 : dist z ζ ≤ 1 * massRadius μ z :=
@@ -367,11 +398,11 @@ theorem proposition2_11_lower (Cd : ℝ≥0) :
     rwa [Real.one_rpow, mul_one, div_le_iff₀ hζ] at h
   have hE : Real.exp (-φ ζ) * Real.exp (φ ζ) = 1 := by
     rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-  calc C⁻¹ / (2 * A) * (Real.exp (φ z + φ ζ) / (ρ * massRadius μ ζ))
-      = C⁻¹ / 2 * (Real.exp (φ z) / (ρ * (A * massRadius μ ζ))) * Real.exp (φ ζ) := by
+  calc c / A * (Real.exp (φ z + φ ζ) / (ρ * massRadius μ ζ))
+      = c * (Real.exp (φ z) / (ρ * (A * massRadius μ ζ))) * Real.exp (φ ζ) := by
         rw [Real.exp_add]
         field_simp
-    _ ≤ C⁻¹ / 2 * (Real.exp (φ z) / ρ ^ 2) * Real.exp (φ ζ) := by
+    _ ≤ c * (Real.exp (φ z) / ρ ^ 2) * Real.exp (φ ζ) := by
         rw [sq]
         gcongr
     _ ≤ ‖K z ζ‖ * Real.exp (-φ ζ) * Real.exp (φ ζ) := by gcongr

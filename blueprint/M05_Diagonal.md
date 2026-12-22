@@ -11,3 +11,13 @@
 **proposition2_11_lower.** The paper uses the gradient estimate Lemma 2.8(b), which is false when `φ` is not smooth (`φ=|z|^b`, `0<b<1`, `f=1`: the gradient of `e^{-φ}` is unbounded at `0`; NOTEBOOK). It is replaced by `oscillation_small Cd 1 η`:
 for `|ζ-z| ≤ δρ(z)`, `| |K_z(ζ)|e^{-φ(ζ)} - |K_z(z)|e^{-φ(z)} | ≤ η (∫_{D(z)}|K_z|²e^{-2φ}dσ)^{1/2} ≤ η C ρ(z)⁻¹ K(z,z)^{1/2} ≤ ηC' e^{φ(z)}ρ(z)⁻²`, and `|K_z(z)|e^{-φ(z)} ≥ c e^{φ(z)}ρ(z)⁻²`. Take
 `η = c/(2C')`, `r = min(δ,1)`: `|K(z,ζ)| ≥ (c/2)e^{φ(z)+φ(ζ)}ρ(z)⁻²`, and `ρ(z) ≤ Cρ(ζ)` (`corollary3`).
+
+## Implementation notes
+
+* The upper estimate (*) is the private lemma `norm_kernel_sq_le`; the two lower bounds are cut out
+  as `le_norm_kernel_self` (diagonal, from the peak function) and `le_norm_kernel_mul_exp_neg`
+  (`|K(z,ζ)|e^{-φ(ζ)} ≥ c e^{φ(z)}ρ(z)⁻²` for `|ζ-z| ≤ δρ(z)`).
+* The integral of `(1+|ζ-z|/ρ)⁻⁴` is computed with `integrable_one_add_norm` and a change of
+  variables, not with polar coordinates.
+* NOTEBOOK: Lemma 2.8(b) of the paper is false for a non-smooth weight; `oscillation_small` replaces
+  it in the lower estimate (9).

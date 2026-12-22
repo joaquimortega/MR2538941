@@ -5,18 +5,23 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import WeightedFock.Defs
 public import MarcoMassanedaOrtega.Regularization
 
 /-!
 # The regularized weight (Proposition 2.9)
 
+For a doubling weight `(φ, μ)` there is a smooth weight `Φ` with `|φ - Φ| ≤ A` whose Laplacian is
+a doubling density with `ΔΦ ≃ ρ_Φ⁻² ≃ ρ_φ⁻²`, the constants depending only on the doubling
+constant of `μ`.  This is Proposition 2.9 of J. Marzo and J. Ortega-Cerdà, *Pointwise estimates
+for the Bergman kernel of the weighted Fock space*, J. Geom. Anal. **19** (2009), 890–910, which
+quotes Theorem 14 of [MMO03].  The properties are packaged in `IsRegularization`.
+
 ## Implementation notes
 
-* The identity `ΔΦ = w` between the Laplacian of `Φ = φ + smoothingPot μ` and the smoothed density
-  `w` is proved by testing against smooth compactly supported functions (Green's formula); all the
-  fields of `IsRegularization` then follow from `MMO.theorem14_regular`, with
-  `A = max 1 (max C (K C²))`.
+The weight is `Φ = φ + smoothingPot μ` and the density `w = smoothedDens μ` of
+`MMO.theorem14_regular`.  The identity `ΔΦ = w` is proved by testing against smooth compactly
+supported functions (Green's formula); all the fields of `IsRegularization` then follow with
+`A = max 1 (max C (K C²))`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -40,12 +45,11 @@ structure IsRegularization (φ : ℂ → ℝ) (μ : Measure ℂ) (Φ : ℂ → �
   massRadius_le : ∀ z, massRadius (densityMeasure (Laplacian.laplacian Φ)) z ≤ A * massRadius μ z
   le_massRadius : ∀ z, massRadius μ z ≤ A * massRadius (densityMeasure (Laplacian.laplacian Φ)) z
 
-/-- The Laplacian of a smooth subharmonic weight whose Riesz measure is `w dm`, with `w` continuous
+/-- The Laplacian of a `C²` subharmonic weight whose Riesz measure is `w dm`, with `w` continuous
 and nonnegative, is `w`. -/
-private theorem laplacian_eq_of_densityMeasure {Φ w : ℂ → ℝ} (hΦ : ContDiff ℝ (⊤ : ℕ∞) Φ)
+private theorem laplacian_eq_of_densityMeasure {Φ w : ℂ → ℝ} (hΦ2 : ContDiff ℝ 2 Φ)
     (hw : Continuous w) (hw0 : ∀ z, 0 ≤ w z)
     (h : IsSubharmonicWeight univ Φ (densityMeasure w)) : Laplacian.laplacian Φ = w := by
-  have hΦ2 : ContDiff ℝ 2 Φ := hΦ.of_le (WithTop.coe_le_coe.2 le_top)
   have hΔ : Continuous (Laplacian.laplacian Φ) :=
     continuousOn_univ.1 (hΦ2.contDiffOn.continuousOn_laplacian isOpen_univ)
   refine (hΔ.ae_eq_iff_eq volume hw).1 ?_
@@ -58,17 +62,16 @@ private theorem laplacian_eq_of_densityMeasure {Φ w : ℂ → ℝ} (hΦ : ContD
       (hχ.of_le (WithTop.coe_le_coe.2 le_top)) hc (subset_univ _)] at h1
   simpa only [mul_comm] using h1
 
-/-- **Proposition 2.9** ([MMO03, Theorem 14]), with constants that depend only on the doubling
-constant. -/
+/-- **Proposition 2.9** ([MMO03, Theorem 14]), with constants that depend only on
+the doubling constant. -/
 theorem proposition2_9 (Cd : ℝ≥0) :
     ∃ (Cd' : ℝ≥0) (A : ℝ), 1 ≤ A ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
-      IsDoublingWith μ
-      Cd →
-      ∃ Φ : ℂ → ℝ, IsRegularization φ μ Φ Cd' A := by
+      IsDoublingWith μ Cd → ∃ Φ : ℂ → ℝ, IsRegularization φ μ Φ Cd' A := by
   obtain ⟨Cd', K, C, h⟩ := theorem14_regular Cd
   refine ⟨Cd', max 1 (max C (K * C ^ 2)), le_max_left _ _, fun φ μ hφ hd ↦ ?_⟩
   obtain ⟨hR, hcomp, hwc, hΦc, -⟩ := h φ μ hφ hd
-  have hΔ := laplacian_eq_of_densityMeasure hΦc hwc.continuous smoothedDens_nonneg
+  have hΔ := laplacian_eq_of_densityMeasure (hΦc.of_le (WithTop.coe_le_coe.2 le_top))
+    hwc.continuous smoothedDens_nonneg
     hR.doublingWeight.weight
   set Φ : ℂ → ℝ := fun z ↦ φ z + smoothingPot μ z
   set A := max 1 (max C (K * C ^ 2))
