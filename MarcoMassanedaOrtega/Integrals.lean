@@ -206,7 +206,6 @@ private theorem ofReal_log_le_tsum_indicator (x y : ℂ) {R : ℝ} (hR : 0 < R) 
   · rw [ENNReal.ofReal_of_nonpos (Real.log_nonpos (by positivity) ((div_le_one hdpos).2 hdR))]
     exact zero_le
   rw [not_le] at hdR
-  have hq : 1 < R / dist x y := (one_lt_div hdpos).2 hdR
   set L := Real.logb 2 (R / dist x y) with hLdef
   set n := ⌈L⌉₊
   have hmem : ∀ k < n, y ∈ ball x (R / 2 ^ k) := by
