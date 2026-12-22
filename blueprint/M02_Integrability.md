@@ -45,9 +45,11 @@ for `|ζ| > 2R+1`, `|z-ζ| ≥ 1`, `1+|ζ| ≤ C_R(1+q(z,ζ))` (`ρ` is bounded 
 claim, `Integrable.prod_right_ae` the second (countable union over `R ∈ ℕ`), `Integrable.integral_prod_left` the third.
 
 ## Implementation notes
-* All statements of `WeightedFock/Integrability.lean` are proved. Those that use `d_φ` depend on `sorryAx` only through `WeightedFock/Metric.lean`.
 * Boundedness of `(1+x)^s e^{-cx^ε}` (private `exists_one_add_rpow_mul_exp_le`): explicit constant from `(cy)^n/n! ≤ e^{cy}`, `y = x^ε`, instead of continuity and the limit at `∞`.
 * SIMPLIFICATION (`lintegral_kernel_le`): one integral `∫ |a-w|⁻¹ρ(a)⁻¹e^{-c d(a,w)^ε} dm(w) ≤ A` (private `exists_lintegral_inv_dist_le`) gives both the rows (`a = z`) and the columns (`a = ζ`),
   because `‖G(z,ζ)‖/min(ρ(z),ρ(ζ))` is bounded by `C·(that integrand)` with either point as `a`. `corollary3` is not used.
 * SIMPLIFICATION (`integrable_kernelOp`): no case distinction `|ζ| ≤ 2R+1`: for `|z| < R` and every `ζ`, `1+|ζ| ≤ (1+R+P)(1+q(z,ζ))` with `P = ρ(0)+R ≥ ρ(z)`, so `‖G‖(1+|ζ|)^M ≤ B|z-ζ|⁻¹` off the diagonal.
 * `eLpNorm_kernelOp_le`: the measurability of `kernelOp φ G f e^{-φ}` is that of `∫ (G(z,ζ)/ρ(ζ)) F(ζ) dm(ζ)`; `f` itself is not needed.
+* `integrable_kernelOp` is divided into private lemmas: a nonnegative exponent for admissible data (`exists_nonneg_exponent`), measurability of `f`
+  (`aestronglyMeasurable_of_weighted`), enlarging the constant of `HasKernelBound` (`HasKernelBound.mono_const`), the bound `‖G(z,ζ)‖(1+|ζ|)^M ≤ B|ζ-z|⁻¹` for `|z| < R`
+  (`exists_norm_mul_one_add_rpow_le`) and integrability on `D(a,R) × ℂ` of a function so bounded (`integrable_prod_of_norm_le_inv_dist`).

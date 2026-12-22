@@ -39,5 +39,7 @@ NOTEBOOK. The printed upper exponent `2-δ` is false (for `μ = |z|^{10} dm`, up
   estimate on discs.
 * **phiDist_comm, phiDist_self, phiDist_triangle** hold for every measure; `comm` and `triangle` are adapted from the reviewers'
   files; `phiDist_self` uses the degenerate segment.
+* **phiDist_triangle.** The integrability of the two integrands is not used: if the integrand of the concatenated curve is not integrable, its length is `0` and there is nothing to
+  prove; otherwise the integral is split at `1/2`. Only the inequality `≤` of the lengths is stated (`curveLength_concatCurve_le`).
 * SIMPLIFICATION (not used): `continuous_phiDist` could use `d_φ ≤ segLength` and the joint
   continuity of `segLength` instead of `lemma2_6_near`.

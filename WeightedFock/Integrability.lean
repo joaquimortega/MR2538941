@@ -12,6 +12,22 @@ import AnalysisToolkit.Complex.Polar
 
 /-!
 # Integrals of `exp(-d_φ^ε)` (Lemma 2.7) and of the solution kernels
+
+This file proves Lemma 2.7 of J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the Bergman
+kernel of the weighted Fock space*, J. Geom. Anal. **19** (2009), 890–910, and the properties of
+the operators whose kernels satisfy the estimate of Theorem 1.2 (`HasKernelBound`).
+
+* `exp_neg_phiDist_le`: `exp(-c d_φ^ε)` decays faster than any power of `1 + |z - ζ|/ρ(z)`,
+  by the global lower estimate of `d_φ`; with the comparison of `ρ` at two points,
+  `massRadius_rpow_mul_exp_le` moves a power of `ρ` from one point to the other.
+* `lemma2_7`, `lemma2_7_tail`: the decay reduces the integrals for `dμ` and for `ρ⁻² dm` to those of
+  negative powers of `1 + |z - ζ|/ρ(ζ)`.
+* `lintegral_kernel_le`: the integrals of `|G(z, ζ)| / min (ρ z) (ρ ζ)` in each variable are
+  bounded: near the diagonal by `lintegral_ball_inv_dist_le`, away from it by Lemma 2.7.
+* `eLpNorm_kernelOp_le`: the `L^p` estimate, `1 ≤ p ≤ ∞`, by Schur's test (the paper interpolates
+  between `L¹` and `L^∞`).
+* `integrable_kernelOp`: `kernelOp φ G f` is defined almost everywhere and locally integrable for
+  every admissible `f`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -153,8 +169,8 @@ theorem massRadius_rpow_mul_exp_le (Cd : ℝ≥0) {ε c : ℝ} (hε : 0 < ε) (h
 
 /-- The pointwise bound of the integrand of Lemma 2.7. -/
 private theorem dist_rpow_mul_exp_le {μ : Measure ℂ} {z ζ : ℂ} {k m K E : ℝ} (hk : 0 ≤ k)
-    (hρ : 0 < massRadius μ ζ) (hE : E ≤ K * (1 + qdist μ ζ z) ^ (-(m + k))) (hE0 : 0 ≤ E := by
-      positivity) :
+    (hρ : 0 < massRadius μ ζ) (hE : E ≤ K * (1 + qdist μ ζ z) ^ (-(m + k)))
+    (hE0 : 0 ≤ E := by positivity) :
     dist z ζ ^ k * E ≤ K * massRadius μ ζ ^ k * (1 + qdist μ ζ z) ^ (-m) := by
   have hq : 0 ≤ qdist μ ζ z := qdist_nonneg μ ζ z
   have hd : dist z ζ = massRadius μ ζ * qdist μ ζ z := by
@@ -700,6 +716,125 @@ theorem isAdmissible_of_memLp_mul_massRadius {φ : ℂ → ℝ} {μ : Measure �
     push_cast
     field_simp
 
+/-- The exponent in `IsAdmissible` can be taken nonnegative. -/
+private theorem exists_nonneg_exponent {φ : ℂ → ℝ} (hφc : Continuous φ) {f : ℂ → ℂ}
+    (hf : IsAdmissible φ f) :
+    ∃ M : ℝ, 0 ≤ M ∧
+      Integrable fun ζ ↦ f ζ * ((Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) : ℝ) : ℂ) := by
+  obtain ⟨M₀, hM₀⟩ := hf
+  have : Measurable φ := hφc.measurable
+  refine ⟨max M₀ 0, le_max_right _ _, ?_⟩
+  refine (hM₀.mul_bdd (c := 1) (g := fun ζ : ℂ ↦ (((1 + ‖ζ‖) ^ (M₀ - max M₀ 0) : ℝ) : ℂ))
+    (by fun_prop : Measurable _).aestronglyMeasurable
+    (Eventually.of_forall fun ζ ↦ ?_)).congr (Eventually.of_forall fun ζ ↦ ?_)
+  · rw [Complex.norm_of_nonneg (by positivity)]
+    exact Real.rpow_le_one_of_one_le_of_nonpos (by simp) (sub_nonpos.2 (le_max_left _ _))
+  · simp only
+    rw [mul_assoc, ← ofReal_mul, mul_assoc, ← Real.rpow_add (by positivity)]
+    ring_nf
+
+/-- `f` is measurable if `f e^{-φ} (1 + |ζ|)^{-M}` is. -/
+private theorem aestronglyMeasurable_of_weighted {φ : ℂ → ℝ} (hφc : Continuous φ) {f : ℂ → ℂ}
+    {M : ℝ}
+    (hF : AEStronglyMeasurable
+      (fun ζ ↦ f ζ * ((Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) : ℝ) : ℂ)) volume) :
+    AEStronglyMeasurable f volume := by
+  have hφm : Measurable φ := hφc.measurable
+  have hm : Measurable fun ζ : ℂ ↦ ((Real.exp (φ ζ) * (1 + ‖ζ‖) ^ M : ℝ) : ℂ) := by fun_prop
+  refine (hF.mul hm.aestronglyMeasurable).congr (Eventually.of_forall fun ζ ↦ ?_)
+  have h1 : Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) * (Real.exp (φ ζ) * (1 + ‖ζ‖) ^ M) = 1 := by
+    rw [Real.exp_neg, Real.rpow_neg (by positivity)]
+    have : (1 + ‖ζ‖) ^ M ≠ 0 := (by positivity : (0 : ℝ) < (1 + ‖ζ‖) ^ M).ne'
+    field_simp
+  simp only [Pi.mul_apply]
+  rw [mul_assoc, ← ofReal_mul, h1, ofReal_one, mul_one]
+
+/-- The estimate of Theorem 1.2 holds also with a larger constant. -/
+private theorem HasKernelBound.mono_const {μ : Measure ℂ} {C C' ε : ℝ} {G : ℂ → ℂ → ℂ}
+    (h : HasKernelBound μ C ε G) (hC : C ≤ C') : HasKernelBound μ C' ε G := by
+  refine ⟨h.measurable, fun z ζ h1 h2 ↦ (h.near z ζ h1 h2).trans ?_,
+    fun z ζ h1 ↦ (h.far z ζ h1).trans ?_⟩
+  · gcongr
+  · have := massRadius_nonneg μ z
+    gcongr
+
+/-- For `z` in a bounded disc, a solution kernel times a power of `1 + |ζ|` is `O(|z - ζ|⁻¹)`,
+uniformly in `ζ`. -/
+private theorem exists_norm_mul_one_add_rpow_le {μ : Measure ℂ} {Cd : ℝ≥0}
+    (hμ : IsDoublingMeasure μ Cd) {C ε : ℝ} (hε : 0 < ε) {G : ℂ → ℂ → ℂ}
+    (hG : HasKernelBound μ C ε G) {M : ℝ} (hM : 0 ≤ M) {R : ℝ} (hR : 0 ≤ R) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ z ∈ ball (0 : ℂ) R, ∀ ζ, z ≠ ζ →
+      ‖G z ζ‖ * (1 + ‖ζ‖) ^ M ≤ B * (dist ζ z)⁻¹ := by
+  obtain ⟨C₁, hC₁, Hle⟩ := HasKernelBound.exists_le Cd
+    (lt_of_lt_of_le one_pos (le_max_right C 1)) hε
+  obtain ⟨K, hK, Hexp⟩ := exp_neg_phiDist_le Cd hε (by norm_num : (0 : ℝ) < 1 / 2) M
+  set P := massRadius μ 0 + R
+  have hP0 : 0 ≤ P := add_nonneg (massRadius_nonneg _ _) hR
+  refine ⟨C₁ * K * (1 + R + P) ^ M, by positivity, fun z hz ζ hne ↦ ?_⟩
+  have hρ := hμ.massRadius_pos z
+  have hzR : ‖z‖ < R := mem_ball_zero_iff.1 hz
+  have hρP : massRadius μ z ≤ P := by
+    refine (massRadius_le_add_dist μ z 0).trans ?_
+    rw [dist_zero_right]
+    linarith
+  have hq : 0 ≤ qdist μ z ζ := qdist_nonneg μ z ζ
+  have h1 : 1 + ‖ζ‖ ≤ (1 + R + P) * (1 + qdist μ z ζ) := by
+    have h2 : ‖ζ‖ ≤ ‖z‖ + dist z ζ := by
+      rw [dist_eq_norm']
+      exact norm_le_norm_add_norm_sub' ζ z
+    have h3 : dist z ζ ≤ qdist μ z ζ * P := by
+      have h4 : dist z ζ = qdist μ z ζ * massRadius μ z := by
+        rw [qdist, div_mul_cancel₀ _ hρ.ne']
+      rw [h4]
+      gcongr
+    nlinarith [mul_nonneg hR hq]
+  have h5 := Hle μ hμ G (hG.mono_const (le_max_left C 1)) z ζ hne
+  have h6 := (Hexp μ hμ z ζ).1
+  have h7 : (1 + ‖ζ‖) ^ M ≤ (1 + R + P) ^ M * (1 + qdist μ z ζ) ^ M := by
+    rw [← Real.mul_rpow (by positivity) (by positivity)]
+    gcongr
+  have h8 : (1 + qdist μ z ζ) ^ (-M) * (1 + qdist μ z ζ) ^ M = 1 := by
+    rw [← Real.rpow_add (by positivity), neg_add_cancel, Real.rpow_zero]
+  rw [dist_comm ζ]
+  calc ‖G z ζ‖ * (1 + ‖ζ‖) ^ M
+      ≤ C₁ * (dist z ζ)⁻¹ * (K * (1 + qdist μ z ζ) ^ (-M)) *
+          ((1 + R + P) ^ M * (1 + qdist μ z ζ) ^ M) := by
+        gcongr
+        exact h5.trans (by gcongr)
+    _ = C₁ * K * (1 + R + P) ^ M * (dist z ζ)⁻¹ *
+          ((1 + qdist μ z ζ) ^ (-M) * (1 + qdist μ z ζ) ^ M) := by ring
+    _ = _ := by rw [h8, mul_one]
+
+/-- A kernel bounded by `A |ζ - z|⁻¹ ‖F ζ‖`, with `F` integrable, is integrable on
+`D(a, R) × ℂ`. -/
+private theorem integrable_prod_of_norm_le_inv_dist {h : ℂ × ℂ → ℂ} {F : ℂ → ℂ} {a : ℂ}
+    {R A : ℝ} (hA : 0 ≤ A)
+    (hh : AEStronglyMeasurable h ((volume.restrict (ball a R)).prod volume)) (hF : Integrable F)
+    (hle : ∀ z ∈ ball a R, ∀ ζ, z ≠ ζ → ‖h (z, ζ)‖ ≤ A * (dist ζ z)⁻¹ * ‖F ζ‖) :
+    Integrable h ((volume.restrict (ball a R)).prod volume) := by
+  refine ⟨hh, ?_⟩
+  rw [hasFiniteIntegral_iff_eNorm, lintegral_prod_symm _ hh.eNorm]
+  have hin : ∀ ζ, ∫⁻ z in ball a R, ‖h (z, ζ)‖ₑ ≤
+      ENNReal.ofReal A * ENNReal.ofReal (2 * Real.pi * R) * ‖F ζ‖ₑ := by
+    intro ζ
+    calc ∫⁻ z in ball a R, ‖h (z, ζ)‖ₑ
+        ≤ ∫⁻ z in ball a R, ENNReal.ofReal A * ‖F ζ‖ₑ * ENNReal.ofReal (dist ζ z)⁻¹ := by
+          refine lintegral_mono_ae ?_
+          rw [ae_restrict_iff' measurableSet_ball]
+          filter_upwards [Measure.ae_ne volume ζ] with z hne hz
+          rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hA,
+            ← ENNReal.ofReal_mul (by positivity)]
+          exact ENNReal.ofReal_le_ofReal ((hle z hz ζ hne).trans_eq (by ring))
+      _ ≤ ENNReal.ofReal A * ‖F ζ‖ₑ * ENNReal.ofReal (2 * Real.pi * R) := by
+          rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top)]
+          gcongr
+          exact lintegral_ball_inv_dist_le _ _ _
+      _ = _ := by ring
+  refine (lintegral_mono hin).trans_lt ?_
+  rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)]
+  exact ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)
+    hF.hasFiniteIntegral
+
 /-- For admissible data the integral that defines `kernelOp` converges for almost every `z`, and
 `kernelOp φ G f` is locally integrable, with absolute convergence of the double integral on
 bounded sets. -/
@@ -711,41 +846,12 @@ theorem integrable_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
       (∀ᵐ z, Integrable fun ζ ↦ (Real.exp (φ z - φ ζ) : ℂ) * G z ζ * f ζ) ∧
         LocallyIntegrable (kernelOp φ G f) volume := by
   obtain ⟨Cd, hμ⟩ := hφ.exists_isDoublingMeasure
-  obtain ⟨M₀, hM₀⟩ := hf
-  set M := max M₀ 0
   have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
   have hφm : Measurable φ := hφc.measurable
+  obtain ⟨M, hM, hFi⟩ := exists_nonneg_exponent hφc hf
   set F : ℂ → ℂ := fun ζ ↦ f ζ * ((Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) : ℝ) : ℂ) with hF
-  have hFi : Integrable F := by
-    refine (hM₀.mul_bdd (c := 1) (g := fun ζ : ℂ ↦ (((1 + ‖ζ‖) ^ (M₀ - M) : ℝ) : ℂ))
-      (by fun_prop : Measurable _).aestronglyMeasurable
-      (Eventually.of_forall fun ζ ↦ ?_)).congr (Eventually.of_forall fun ζ ↦ ?_)
-    · rw [Complex.norm_of_nonneg (by positivity)]
-      exact Real.rpow_le_one_of_one_le_of_nonpos (by simp) (sub_nonpos.2 (le_max_left _ _))
-    · simp only [hF]
-      rw [mul_assoc, ← ofReal_mul, mul_assoc, ← Real.rpow_add (by positivity)]
-      ring_nf
-  have hfm : AEStronglyMeasurable f volume := by
-    have hm : Measurable fun ζ : ℂ ↦ ((Real.exp (φ ζ) * (1 + ‖ζ‖) ^ M : ℝ) : ℂ) := by fun_prop
-    refine (hFi.aestronglyMeasurable.mul hm.aestronglyMeasurable).congr
-      (Eventually.of_forall fun ζ ↦ ?_)
-    have h1 : Real.exp (-φ ζ) * (1 + ‖ζ‖) ^ (-M) * (Real.exp (φ ζ) * (1 + ‖ζ‖) ^ M) = 1 := by
-      rw [Real.exp_neg, Real.rpow_neg (by positivity)]
-      have : (1 + ‖ζ‖) ^ M ≠ 0 := (by positivity : (0 : ℝ) < (1 + ‖ζ‖) ^ M).ne'
-      field_simp
-    simp only [hF, Pi.mul_apply]
-    rw [mul_assoc, ← ofReal_mul, h1, ofReal_one, mul_one]
-  have hG' : HasKernelBound μ (max C 1) ε G := by
-    refine ⟨hG.measurable, fun z ζ h1 h2 ↦ (hG.near z ζ h1 h2).trans ?_,
-      fun z ζ h1 ↦ (hG.far z ζ h1).trans ?_⟩
-    · gcongr
-      exact le_max_left _ _
-    · have := massRadius_nonneg μ z
-      gcongr
-      exact le_max_left _ _
-  obtain ⟨C₁, hC₁, Hle⟩ := HasKernelBound.exists_le Cd
-    (lt_of_lt_of_le one_pos (le_max_right C 1)) hε
-  obtain ⟨K, hK, Hexp⟩ := exp_neg_phiDist_le Cd hε (by norm_num : (0 : ℝ) < 1 / 2) M
+  have hfm : AEStronglyMeasurable f volume :=
+    aestronglyMeasurable_of_weighted hφc hFi.aestronglyMeasurable
   set h : ℂ × ℂ → ℂ := fun p ↦ (Real.exp (φ p.1 - φ p.2) : ℂ) * G p.1 p.2 * f p.2 with hh
   have hint : ∀ R : ℝ, Integrable h ((volume.restrict (ball 0 R)).prod volume) := by
     intro R
@@ -758,80 +864,20 @@ theorem integrable_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoubl
     obtain ⟨E, hE⟩ := (isCompact_closedBall (0 : ℂ) R).exists_bound_of_continuousOn
       (f := fun z ↦ Real.exp (φ z)) (Real.continuous_exp.comp hφc).continuousOn
     have hE0 : 0 ≤ E := (norm_nonneg _).trans (hE 0 (mem_closedBall_self hR.le))
-    set P := massRadius μ 0 + R
-    have hP0 : 0 ≤ P := add_nonneg (massRadius_nonneg _ _) hR.le
-    set B := C₁ * K * (1 + R + P) ^ M with hB
-    have key : ∀ z ∈ ball (0 : ℂ) R, ∀ ζ, z ≠ ζ →
-        ‖h (z, ζ)‖ ≤ E * B * (dist ζ z)⁻¹ * ‖F ζ‖ := by
-      intro z hz ζ hne
-      have hρ := hμ.massRadius_pos z
-      have hzR : ‖z‖ < R := mem_ball_zero_iff.1 hz
-      have hρP : massRadius μ z ≤ P := by
-        refine (massRadius_le_add_dist μ z 0).trans ?_
-        rw [dist_zero_right]
-        linarith
-      have hq : 0 ≤ qdist μ z ζ := qdist_nonneg μ z ζ
-      have h1 : 1 + ‖ζ‖ ≤ (1 + R + P) * (1 + qdist μ z ζ) := by
-        have h2 : ‖ζ‖ ≤ ‖z‖ + dist z ζ := by
-          rw [dist_eq_norm']
-          exact norm_le_norm_add_norm_sub' ζ z
-        have h3 : dist z ζ ≤ qdist μ z ζ * P := by
-          have h4 : dist z ζ = qdist μ z ζ * massRadius μ z := by
-            rw [qdist, div_mul_cancel₀ _ hρ.ne']
-          rw [h4]
-          gcongr
-        nlinarith [mul_nonneg hR.le hq]
-      have h5 : ‖G z ζ‖ * (1 + ‖ζ‖) ^ M ≤ B * (dist ζ z)⁻¹ := by
-        have h6 := Hle μ hμ G hG' z ζ hne
-        have h7 := (Hexp μ hμ z ζ).1
-        have h8 : (1 + ‖ζ‖) ^ M ≤ (1 + R + P) ^ M * (1 + qdist μ z ζ) ^ M := by
-          rw [← Real.mul_rpow (by positivity) (by positivity)]
-          gcongr
-        have h9 : (1 + qdist μ z ζ) ^ (-M) * (1 + qdist μ z ζ) ^ M = 1 := by
-          rw [← Real.rpow_add (by positivity), neg_add_cancel, Real.rpow_zero]
-        rw [dist_comm ζ]
-        calc ‖G z ζ‖ * (1 + ‖ζ‖) ^ M
-            ≤ C₁ * (dist z ζ)⁻¹ * (K * (1 + qdist μ z ζ) ^ (-M)) *
-                ((1 + R + P) ^ M * (1 + qdist μ z ζ) ^ M) := by
-              gcongr
-              exact h6.trans (by gcongr)
-          _ = B * (dist z ζ)⁻¹ * ((1 + qdist μ z ζ) ^ (-M) * (1 + qdist μ z ζ) ^ M) := by
-              rw [hB]; ring
-          _ = _ := by rw [h9, mul_one]
-      have h10 : ‖h (z, ζ)‖ = Real.exp (φ z) * (‖G z ζ‖ * (1 + ‖ζ‖) ^ M) * ‖F ζ‖ := by
-        have h11 : (1 + ‖ζ‖) ^ M ≠ 0 := (by positivity : (0 : ℝ) < (1 + ‖ζ‖) ^ M).ne'
-        simp only [hh, hF, norm_mul]
-        rw [Complex.norm_of_nonneg (Real.exp_pos _).le,
-          Complex.norm_of_nonneg (by positivity), sub_eq_add_neg, Real.exp_add,
-          Real.rpow_neg (by positivity)]
-        field_simp
-      have h12 : Real.exp (φ z) ≤ E :=
-        (le_abs_self _).trans (hE z (ball_subset_closedBall hz))
-      rw [h10, mul_assoc E]
-      gcongr
-    refine ⟨hhm, ?_⟩
-    rw [hasFiniteIntegral_iff_eNorm, lintegral_prod_symm _ hhm.eNorm]
-    have hin : ∀ ζ, ∫⁻ z in ball 0 R, ‖h (z, ζ)‖ₑ ≤
-        ENNReal.ofReal (E * B) * ENNReal.ofReal (2 * Real.pi * R) * ‖F ζ‖ₑ := by
-      intro ζ
-      calc ∫⁻ z in ball 0 R, ‖h (z, ζ)‖ₑ
-          ≤ ∫⁻ z in ball 0 R, ENNReal.ofReal (E * B) * ‖F ζ‖ₑ *
-              ENNReal.ofReal (dist ζ z)⁻¹ := by
-            refine lintegral_mono_ae ?_
-            rw [ae_restrict_iff' measurableSet_ball]
-            filter_upwards [Measure.ae_ne volume ζ] with z hne hz
-            rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity),
-              ← ENNReal.ofReal_mul (by positivity)]
-            exact ENNReal.ofReal_le_ofReal ((key z hz ζ hne).trans_eq (by ring))
-        _ ≤ ENNReal.ofReal (E * B) * ‖F ζ‖ₑ * ENNReal.ofReal (2 * Real.pi * R) := by
-            rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top)]
-            gcongr
-            exact lintegral_ball_inv_dist_le _ _ _
-        _ = _ := by ring
-    refine (lintegral_mono hin).trans_lt ?_
-    rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)]
-    exact ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)
-      hFi.hasFiniteIntegral
+    obtain ⟨B, hB0, hB⟩ := exists_norm_mul_one_add_rpow_le hμ hε hG hM hR.le
+    refine integrable_prod_of_norm_le_inv_dist (mul_nonneg hE0 hB0) hhm hFi fun z hz ζ hne ↦ ?_
+    have h1 : ‖h (z, ζ)‖ = Real.exp (φ z) * (‖G z ζ‖ * (1 + ‖ζ‖) ^ M) * ‖F ζ‖ := by
+      have h2 : (1 + ‖ζ‖) ^ M ≠ 0 := (by positivity : (0 : ℝ) < (1 + ‖ζ‖) ^ M).ne'
+      simp only [hh, hF, norm_mul]
+      rw [Complex.norm_of_nonneg (Real.exp_pos _).le,
+        Complex.norm_of_nonneg (by positivity), sub_eq_add_neg, Real.exp_add,
+        Real.rpow_neg (by positivity)]
+      field_simp
+    have h3 : Real.exp (φ z) ≤ E :=
+      (le_abs_self _).trans (hE z (ball_subset_closedBall hz))
+    rw [h1, mul_assoc E]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul h3 (hB z hz ζ hne) (by positivity) hE0)
+      (norm_nonneg _)
   refine ⟨hint, ?_, ?_⟩
   · have hn : ∀ n : ℕ, ∀ᵐ z, z ∈ ball (0 : ℂ) n → Integrable fun ζ ↦ h (z, ζ) := fun n ↦
       (ae_restrict_iff' measurableSet_ball).1 (hint n).prod_right_ae
