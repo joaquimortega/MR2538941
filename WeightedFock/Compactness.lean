@@ -228,7 +228,8 @@ private theorem hasKernelBound_indicator {μ : Measure ℂ} {C ε : ℝ} {G : �
     (hG : HasKernelBound μ C ε G) {S : Set (ℂ × ℂ)} (hS : MeasurableSet S) :
     HasKernelBound μ C ε (Function.curry (S.indicator (Function.uncurry G))) where
   measurable := hG.measurable.indicator hS
-  near z ζ h h' := (norm_indicator_le_norm_self (Function.uncurry G) (z, ζ)).trans (hG.near z ζ h h')
+  near z ζ h h' :=
+    (norm_indicator_le_norm_self (Function.uncurry G) (z, ζ)).trans (hG.near z ζ h h')
   far z ζ h := (norm_indicator_le_norm_self (Function.uncurry G) (z, ζ)).trans (hG.far z ζ h)
 
 /-- Schur's test for the operator with kernel `e^{φ(z) - φ(ζ)} G(z, ζ)` on `L²(e^{-2φ})`. -/
@@ -243,7 +244,7 @@ private theorem opNorm_le_of_schur {φ : ℂ → ℝ} (hφ : Continuous φ) {G :
   set g : ℂ → ℝ≥0∞ := fun ζ ↦ ‖f ζ * (Real.exp (-φ ζ) : ℂ)‖ₑ with hg
   have hle : eLpNorm (fun z ↦ D f z * (Real.exp (-φ z) : ℂ)) 2 volume ≤
       eLpNorm (fun z ↦ ∫⁻ ζ, ‖G z ζ‖ₑ * g ζ) 2 volume := by
-    refine eLpNorm_mono_enorm_ae (memLp_coeFn_mul_exp hφ (D f)).aestronglyMeasurable ?_
+    refine eLpNorm_mono_eNorm_ae (memLp_coeFn_mul_exp hφ (D f)).aestronglyMeasurable ?_
     filter_upwards [hD f] with z hz
     have e : kernelOp φ G f z * (Real.exp (-φ z) : ℂ) =
         ∫ ζ, G z ζ * (f ζ * (Real.exp (-φ ζ) : ℂ)) := by
@@ -253,16 +254,19 @@ private theorem opNorm_le_of_schur {φ : ℂ → ℝ} (hφ : Continuous φ) {G :
         rw [← Real.exp_add]; ring_nf
       simp only [← this, ofReal_mul]
       ring
-    rw [hz, e, enorm_eq_self]
-    exact (enorm_integral_le_lintegral_enorm _).trans_eq (by simp only [enorm_mul, hg])
+    rw [hz, e, eNorm_eq_self]
+    exact (eNorm_integral_le_lintegral_eNorm _).trans_eq (by simp only [eNorm_mul, hg])
   have hschur := TauCeti.eLpNorm_lintegral_mul_le (μ := volume) (ν := volume)
-    (k := fun z ζ ↦ ‖G z ζ‖ₑ) hG.enorm.aemeasurable (g := g) hf.aestronglyMeasurable.enorm
+    (k := fun z ζ ↦ ‖G z ζ‖ₑ) hG.eNorm.aemeasurable (g := g) hf.aestronglyMeasurable.eNorm
     (p := 2) one_le_two (.of_forall hrow) (.of_forall hcol)
   have hpow : ENNReal.ofReal η ^ (1 - (2 : ℝ≥0∞).toReal⁻¹) *
       ENNReal.ofReal η ^ (2 : ℝ≥0∞).toReal⁻¹ = ENNReal.ofReal η := by
     rw [← ENNReal.rpow_add_of_nonneg _ _ (by norm_num) (by positivity), sub_add_cancel,
       ENNReal.rpow_one]
-  rw [hpow, hg, eLpNorm_enorm hf.aestronglyMeasurable] at hschur
+  have hgf : eLpNorm g 2 volume =
+      eLpNorm (fun ζ ↦ f ζ * (Real.exp (-φ ζ) : ℂ)) 2 volume :=
+    eLpNorm_eNorm _ hf.aestronglyMeasurable
+  rw [hpow, hgf] at hschur
   rw [norm_eq_toReal_eLpNorm hφ, norm_eq_toReal_eLpNorm hφ f]
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hf.eLpNorm_ne_top)
     (hle.trans hschur)).trans_eq ?_
@@ -276,7 +280,6 @@ private theorem isCompactOperator_of_lintegral_sq {φ : ℂ → ℝ} (hφ : Cont
     (hT : ∀ f, (T f : ℂ → ℂ) =ᵐ[volume] kernelOp φ G f)
     (hfin : ∫⁻ z, ∫⁻ ζ, ‖G z ζ‖ₑ ^ 2 < ∞) : IsCompactOperator T := by
   have : SigmaFinite (fockMeasure φ) := by unfold fockMeasure; infer_instance
-  set ν := fockMeasure φ with hν
   set h : ℂ × ℂ → ℂ := fun p ↦ (Real.exp (φ p.1 + φ p.2) : ℂ) * G p.1 p.2 with hh
   have hhm : Measurable h := by
     have : Measurable fun p : ℂ × ℂ ↦ G p.1 p.2 := hG
@@ -285,49 +288,52 @@ private theorem isCompactOperator_of_lintegral_sq {φ : ℂ → ℝ} (hφ : Cont
   have hdm : Measurable fun z ↦ ENNReal.ofReal (Real.exp (-2 * φ z)) := by
     have := hφ.measurable
     fun_prop
-  have hmem : MemLp h 2 (ν.prod ν) := by
+  have hmem : MemLp h 2 ((fockMeasure φ).prod (fockMeasure φ)) := by
     refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_
-    refine (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
+    refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
       hhm.aestronglyMeasurable).2 ?_
     simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
     rw [lintegral_prod _ (by fun_prop)]
     refine lt_of_eq_of_lt ?_ hfin
-    rw [hν, fockMeasure, lintegral_withDensity_eq_lintegral_mul _ hdm
-      (Measurable.lintegral_prod_right' (by fun_prop))]
+    have hsq : Measurable fun p : ℂ × ℂ ↦ ‖h p‖ₑ ^ 2 := by fun_prop
+    rw [fockMeasure, lintegral_withDensity_eq_lintegral_mul _ hdm
+      hsq.lintegral_prod_right']
     refine lintegral_congr fun z ↦ ?_
     rw [Pi.mul_apply, lintegral_withDensity_eq_lintegral_mul _ hdm (by fun_prop),
       ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     refine lintegral_congr fun ζ ↦ ?_
     have e : Real.exp (-2 * φ z) * (Real.exp (-2 * φ ζ) * Real.exp (φ z + φ ζ) ^ 2) = 1 := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add, ← Real.exp_zero]
+      rw [← Real.exp_natCast_mul, ← Real.exp_add, ← Real.exp_add, ← Real.exp_zero]
       push_cast; ring_nf
     have e' : ‖h (z, ζ)‖ₑ = ENNReal.ofReal (Real.exp (φ z + φ ζ)) * ‖G z ζ‖ₑ := by
-      rw [hh, enorm_mul, ← ofReal_norm, norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
+      rw [hh, eNorm_mul, ← ofReal_norm, norm_real,
+        Real.norm_of_nonneg (Real.exp_pos _).le]
     simp only [Pi.mul_apply, e', mul_pow]
-    rw [← ENNReal.ofReal_pow (Real.exp_pos _).le, ← mul_assoc (ENNReal.ofReal (Real.exp (-2 * φ ζ))),
-      ← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+    rw [← ENNReal.ofReal_pow (Real.exp_pos _).le,
+      ← mul_assoc (ENNReal.ofReal (Real.exp (-2 * φ ζ))), ← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
       ← ENNReal.ofReal_mul (Real.exp_pos _).le, e, ENNReal.ofReal_one, one_mul]
-  have e : T = TauCeti.integralOperatorL2 ν ν (hmem.toLp h) := by
+  have e : T = TauCeti.integralOperatorL2 (fockMeasure φ) (fockMeasure φ) (hmem.toLp h) := by
     refine ContinuousLinearMap.ext fun f ↦ Lp.ext ?_
     have h1 := (fockMeasure_absolutelyContinuous φ).ae_eq (hT f)
-    have h2 := TauCeti.coeFn_integralOperatorL2 (μ := ν) (ν := ν) (hmem.toLp h) f
+    have h2 := TauCeti.coeFn_integralOperatorL2 (μ := fockMeasure φ) (ν := fockMeasure φ)
+      (hmem.toLp h) f
     filter_upwards [h1, h2, Measure.ae_ae_of_ae_prod hmem.coeFn_toLp] with z a b c
     rw [a, b, integral_congr_ae (g := fun ζ ↦ h (z, ζ) * f ζ)
-      (by filter_upwards [c] with ζ c; rw [c]), hν, integral_fockMeasure hφ, kernelOp]
+      (by filter_upwards [c] with ζ c; rw [c]), integral_fockMeasure hφ, kernelOp]
     refine integral_congr_ae (.of_forall fun ζ ↦ ?_)
     have : Real.exp (φ z + φ ζ) * Real.exp (-2 * φ ζ) = Real.exp (φ z - φ ζ) := by
       rw [← Real.exp_add]; ring_nf
     simp only [hh, ← this, ofReal_mul]
     ring
   rw [e]
-  exact isCompactOperator_integralOperatorL2 ν ν _
+  exact isCompactOperator_integralOperatorL2 (fockMeasure φ) (fockMeasure φ) _
 
 /-- Where `d_φ(z, ζ)` is small, `ζ` is close to `z` in the scale of `ρ(z)`. -/
 private theorem exists_dist_le_of_phiDist_le (Cd : ℝ≥0) :
     ∃ δ₀ A : ℝ, 0 < δ₀ ∧ 0 < A ∧ ∀ μ : Measure ℂ, IsDoublingMeasure μ Cd → ∀ z ζ : ℂ,
       ∀ δ ≤ δ₀, phiDist μ z ζ ≤ δ →
         dist z ζ ≤ massRadius μ z ∧ dist z ζ ≤ A * δ * massRadius μ z := by
-  obtain ⟨e, -, -, hfar⟩ := lemma2_6_far Cd
+  obtain ⟨e, he, -, hfar⟩ := lemma2_6_far Cd
   obtain ⟨C₁, hC₁, h1⟩ := hfar 1 one_pos
   obtain ⟨C₂, hC₂, h2⟩ := lemma2_6_near Cd 1
   refine ⟨C₁⁻¹ / 2, C₂, by positivity, hC₂, fun μ hμ z ζ δ hδ hd ↦ ?_⟩
@@ -336,7 +342,7 @@ private theorem exists_dist_le_of_phiDist_le (Cd : ℝ≥0) :
     by_contra! h
     have h' := (h1 μ hμ z ζ (by rwa [one_mul])).1
     have : 1 ≤ (dist z ζ / massRadius μ z) ^ e :=
-      Real.one_le_rpow ((one_le_div hρ).2 h.le) (by positivity)
+      Real.one_le_rpow ((one_le_div hρ).2 h.le) he.le
     have : C₁⁻¹ * 1 ≤ C₁⁻¹ * (dist z ζ / massRadius μ z) ^ e := by gcongr
     have : 0 < C₁⁻¹ := inv_pos.2 hC₁
     linarith
@@ -356,7 +362,7 @@ private theorem exists_lintegral_near_le (Cd : ℝ≥0) {C ε B : ℝ} (hC : 0 <
   obtain ⟨δ₀, A, hδ₀, hA, h⟩ := exists_dist_le_of_phiDist_le Cd
   set L := C * (2 * Real.pi * (A * B + 1)) with hL
   have hL0 : 0 < L := by positivity
-  set δ := min δ₀ (min 1 (η / L)) with hδdef
+  set δ := min δ₀ (min 1 (η / L))
   have hδ : 0 < δ := lt_min hδ₀ (lt_min one_pos (by positivity))
   set r := (A * B + 1) * δ with hr
   refine ⟨δ, hδ, fun μ hμ hρB G hG ↦ ?_⟩
@@ -394,11 +400,11 @@ private theorem exists_lintegral_near_le (Cd : ℝ≥0) {C ε B : ℝ} (hC : 0 <
       _ ≤ ENNReal.ofReal η := le_trans (by gcongr; exact lintegral_ball_inv_dist_le a a r) hfinal
   constructor
   · intro z
-    refine key z _ fun ζ hζ ↦ indicator_apply_le fun hd ↦ ?_
+    refine key z _ fun ζ hζ ↦ indicator_apply_le' (fun hd ↦ ?_) fun _ ↦ zero_le
     obtain ⟨h1, h2⟩ := hsmall z ζ hζ.symm hd
     rwa [indicator_of_mem (mem_ball'.2 h1)]
   · intro ζ
-    refine key ζ _ fun z hz ↦ indicator_apply_le fun hd ↦ ?_
+    refine key ζ _ fun z hz ↦ indicator_apply_le' (fun hd ↦ ?_) fun _ ↦ zero_le
     obtain ⟨h1, h2⟩ := hsmall z ζ hz hd
     rwa [indicator_of_mem (mem_ball.2 h1), dist_comm ζ]
 
@@ -430,12 +436,16 @@ private theorem exists_lintegral_far_le (Cd : ℝ≥0) {C ε : ℝ} (hC : 0 < C)
     rw [← ENNReal.ofReal_mul (by positivity), div_mul_cancel₀ _ hA.ne']
   constructor
   · intro z
-    refine le_trans (lintegral_mono fun ζ ↦ indicator_apply_le fun hz ↦ hpt z ζ hz) ?_
+    refine le_trans (lintegral_mono (g := fun ζ ↦ ENNReal.ofReal (η / A) *
+      ENNReal.ofReal (‖G z ζ‖ / min (massRadius μ z) (massRadius μ ζ))) fun ζ ↦
+      indicator_apply_le' (fun hz ↦ hpt z ζ hz) fun _ ↦ zero_le) ?_
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← hfinal]
     gcongr
     exact hrow z
   · intro ζ
-    refine le_trans (lintegral_mono fun z ↦ indicator_apply_le fun hz ↦ hpt z ζ hz) ?_
+    refine le_trans (lintegral_mono (g := fun z ↦ ENNReal.ofReal (η / A) *
+      ENNReal.ofReal (‖G z ζ‖ / min (massRadius μ z) (massRadius μ ζ))) fun z ↦
+      indicator_apply_le' (fun hz ↦ hpt z ζ hz) fun _ ↦ zero_le) ?_
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← hfinal]
     gcongr
     exact hcol ζ
@@ -456,7 +466,7 @@ private theorem lintegral_sq_indicator_lt_top {μ : Measure ℂ} {Cd : ℝ≥0}
       hx (mem_closedBall_zero_iff.2 (hz.le.trans (le_max_left _ _)))⟩
   set c := min 1 (δ / C₂)
   have hc : 0 < c := lt_min one_pos (by positivity)
-  set L := max (C / (c * m) * Real.exp (C₂ ^ ε)) (C / m) with hL
+  set L := max (C / (c * m) * Real.exp (C₂ ^ ε)) (C / m)
   have hbound : ∀ z ζ : ℂ, ‖z‖ < R → δ < phiDist μ z ζ →
       ‖G z ζ‖ ≤ L * Real.exp (-phiDist μ z ζ ^ ε) := by
     intro z ζ hz hd
@@ -517,9 +527,10 @@ private theorem lintegral_sq_indicator_lt_top {μ : Measure ℂ} {Cd : ℝ≥0}
         exact pow_le_pow_left₀ hρ.le (hB ζ) 2
       have h2 : ‖G z ζ‖ ^ 2 ≤ L ^ 2 * Real.exp (-(2 * phiDist μ z ζ ^ ε)) := by
         refine (pow_le_pow_left₀ (norm_nonneg _) (hbound z ζ hz h) 2).trans_eq ?_
-        rw [mul_pow, ← Real.exp_nat_mul]
+        rw [mul_pow, ← Real.exp_natCast_mul]
         push_cast; ring_nf
-      rw [indicator_of_mem ⟨hz, h⟩, Function.uncurry_apply_pair, ← ofReal_norm,
+      rw [indicator_of_mem (show (z, ζ) ∈ {p : ℂ × ℂ | ‖p.1‖ < R ∧ δ < phiDist μ p.1 p.2} from
+        ⟨hz, h⟩), Function.uncurry_apply_pair, ← ofReal_norm,
         ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity),
         ← ENNReal.ofReal_mul (by positivity), Real.rpow_zero, one_mul, phiDist_comm μ ζ z]
       refine ENNReal.ofReal_le_ofReal (h2.trans ?_)
@@ -557,7 +568,7 @@ theorem isCompactOperator_of_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
   have hdm : Measurable fun p : ℂ × ℂ ↦ phiDist μ p.1 p.2 := (continuous_phiDist hμ).measurable
   suffices M ∈ closure {T : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ) |
       IsCompactOperator T} by
-    rwa [isClosed_setOf_isCompactOperator.closure_eq] at this
+    rwa [isClosed_setOfPred_isCompactOperator.closure_eq] at this
   refine Metric.mem_closure_iff.2 fun e he ↦ ?_
   obtain ⟨δ, hδ, hnear⟩ := exists_lintegral_near_le (ε := ε) Cd hC hB0 (e / 4) (by positivity)
   obtain ⟨s, hs, hfar⟩ := exists_lintegral_far_le Cd hC hε (e / 4) (by positivity)
@@ -566,7 +577,7 @@ theorem isCompactOperator_of_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
     rw [← Metric.cobounded_eq_cocompact] at h
     obtain ⟨R, -, hR⟩ := (hasBasis_cobounded_norm (E := ℂ)).eventually_iff.1 h
     exact ⟨R, fun z hz ↦ hR hz⟩
-  set S : Set (ℂ × ℂ) := {p | ‖p.1‖ < R ∧ δ < phiDist μ p.1 p.2} with hSdef
+  set S : Set (ℂ × ℂ) := {p | ‖p.1‖ < R ∧ δ < phiDist μ p.1 p.2}
   have hS : MeasurableSet S :=
     (measurableSet_lt measurable_fst.norm measurable_const).inter
       (measurableSet_lt measurable_const hdm)
@@ -604,7 +615,7 @@ theorem isCompactOperator_of_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
       exact le_add_self
   have hsum : ENNReal.ofReal (e / 4) + ENNReal.ofReal (e / 4) = ENNReal.ofReal (e / 2) := by
     rw [← ENNReal.ofReal_add (by positivity) (by positivity)]; ring_nf
-  have hgm : Measurable fun p : ℂ × ℂ ↦ ‖G p.1 p.2‖ₑ := hG.measurable.enorm
+  have hgm : Measurable fun p : ℂ × ℂ ↦ ‖G p.1 p.2‖ₑ := hG.measurable.eNorm
   have hnm := hgm.indicator (measurableSet_le hdm (measurable_const (a := δ)))
   have hle : ‖M - TH‖ ≤ e / 2 := by
     refine opNorm_le_of_schur hc hD.measurable _ hdiff (by positivity) (fun z ↦ ?_) fun ζ ↦ ?_
@@ -614,7 +625,7 @@ theorem isCompactOperator_of_kernelOp {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ
     · refine (lintegral_mono fun z ↦ hpt (z, ζ)).trans ?_
       rw [lintegral_add_left (by exact hnm.comp measurable_prodMk_right), ← hsum]
       exact add_le_add ((hnear μ hμ hB G hG).2 ζ) ((hfar μ hμ G hG R hR).2 ζ)
-  exact ⟨TH, hcompact, by rw [dist_eq_norm]; linarith⟩
+  exact ⟨TH, hcompact, by rw [_root_.dist_eq_norm]; linarith⟩
 
 /-- The canonical solution operator is bounded on `L²(e^{-2φ})` if and only if `ρ` is bounded. -/
 theorem bounded_canonicalOperator_iff (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight φ μ) :
@@ -667,13 +678,14 @@ theorem tendsto_massRadius_of_isCompactOperator {φ : ℂ → ℝ} {μ : Measure
       IsCanonicalSolution φ f (T f)) : Tendsto (massRadius μ) (cocompact ℂ) (𝓝 0) := by
   have hc' := continuous_weight hφ
   obtain ⟨Cd, hd⟩ := hφ.doubling
-  have hμ := hφ.isDoublingMeasure hd
   by_contra hcon
   obtain ⟨c, hc0, hfreq⟩ : ∃ c : ℝ, 0 < c ∧ ∃ᶠ z in cocompact ℂ, c ≤ massRadius μ z := by
     by_contra! h
     refine hcon (Metric.tendsto_nhds.2 fun e he ↦ ?_)
     refine (h e he).mono fun z hz ↦ ?_
     rwa [Real.dist_0_eq_abs, abs_of_nonneg (AnalysisToolkit.massRadius_nonneg μ z)]
+  have : (cocompact ℂ).IsCountablyGenerated := by
+    rw [← Metric.cobounded_eq_cocompact]; infer_instance
   obtain ⟨w, hw, hwc⟩ := exists_seq_forall_of_frequently hfreq
   obtain ⟨K, hK, -⟩ := existsUnique_isBergmanKernel hc'
   obtain ⟨C, hC, hnorm⟩ := eLpNorm_testSolution Cd
@@ -691,8 +703,8 @@ theorem tendsto_massRadius_of_isCompactOperator {φ : ℂ → ℝ} {μ : Measure
     have h2 : C⁻¹ * b ≤ ‖T (f j)‖ :=
       le_norm_of_ae_eq_testSolution hφ (hnorm φ μ hφ hd K hK _).1 (hf j)
     have h3 : ‖inner ℂ (T (f i)) (T (f j))‖ ≤ (C⁻¹) ^ 2 / 2 * (b * a) := by
-      have hb' := hfar j i hij.symm
-      rw [dist_comm] at hb'
+      have ha' := hfar i j hij
+      rw [dist_comm] at ha'
       have e : inner ℂ (T (f i)) (T (f j)) = ∫ z, testSolution K (w (n j)) z *
           conj (testSolution K (w (n i)) z) * (Real.exp (-2 * φ z) : ℂ) := by
         have := inner_toLp_fockMeasure hc' (Lp.memLp (T (f i))) (Lp.memLp (T (f j)))
@@ -702,9 +714,8 @@ theorem tendsto_massRadius_of_isCompactOperator {φ : ℂ → ℝ} {μ : Measure
         filter_upwards [hf i, hf j] with z hi hj
         rw [hi, hj]
       rw [e]
-      exact horth φ μ hφ hd K hK _ _ hb' (hfar i j hij)
+      exact horth φ μ hφ hd K hK _ _ (hfar j i hij.symm) ha'
     have hsq : (C⁻¹ * c) ^ 2 ≤ ‖T (f i) - T (f j)‖ ^ 2 := by
-      have hC' : 0 < C⁻¹ := inv_pos.2 hC
       have ha0 : 0 ≤ a := hc0.le.trans ha
       have hb0 : 0 ≤ b := hc0.le.trans hb
       have h1' := pow_le_pow_left₀ (by positivity) h1 2
@@ -721,7 +732,7 @@ theorem tendsto_massRadius_of_isCompactOperator {φ : ℂ → ℝ} {μ : Measure
   obtain ⟨u, -, m, hm, hlim⟩ := (hc.isCompact_closure_image_closedBall 1).tendsto_subseq hmem
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hlim.cauchySeq (C⁻¹ * c) (by positivity)
   have h := hN N le_rfl (N + 1) N.le_succ
-  rw [dist_eq_norm] at h
+  rw [_root_.dist_eq_norm] at h
   exact (hsep _ _ (hm N.lt_succ_self).ne).not_gt h
 
 /-- **Theorem 1.3.**  The canonical solution operator is a bounded compact operator from
