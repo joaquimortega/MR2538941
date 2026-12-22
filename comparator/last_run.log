@@ -1,29 +1,29 @@
 Resolving dependencies
 Building WeightedFockChallenge
 ⚠ [18399/18401] Replayed WeightedFockChallenge
-warning: WeightedFockChallenge.lean:280:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:310:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:349:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:357:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:364:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:393:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:401:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:430:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:461:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:471:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:507:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:542:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:550:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:558:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:567:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:597:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:608:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:615:8: declaration uses `sorry`
-warning: WeightedFockChallenge.lean:644:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:278:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:306:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:345:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:353:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:360:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:388:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:396:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:425:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:456:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:465:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:500:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:535:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:543:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:551:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:560:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:589:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:600:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:607:8: declaration uses `sorry`
+warning: WeightedFockChallenge.lean:636:8: declaration uses `sorry`
 Build completed successfully (18401 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, WeightedFock.existsUnique_isBergmanKernel, WeightedFock.lemma2_6_near, WeightedFock.lemma2_6_far, WeightedFock.proposition2_10, WeightedFock.proposition2_11, WeightedFock.proposition2_11_lower, WeightedFock.theorem1_1, WeightedFock.theorem1_1_phiDist, WeightedFock.theorem1_2, WeightedFock.bounded_canonicalOperator_iff, WeightedFock.theorem1_3, WeightedFock.proposition1_4, WeightedFock.proposition1_4_bounded, WeightedFock.proposition1_4_not_compact, WeightedFock.lemma2_7, WeightedFock.berndtsson_of_bounded, WeightedFock.tendsto_massRadius_of_isCompactOperator, WeightedFock.exists_le_measure_ball_of_bounded, WeightedFock.canonicalOperator_norm_sq, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from WeightedFockChallenge
 Building WeightedFockSolution
-Build completed successfully (20981 jobs).
+Build completed successfully (20165 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, WeightedFock.existsUnique_isBergmanKernel, WeightedFock.lemma2_6_near, WeightedFock.lemma2_6_far, WeightedFock.proposition2_10, WeightedFock.proposition2_11, WeightedFock.proposition2_11_lower, WeightedFock.theorem1_1, WeightedFock.theorem1_1_phiDist, WeightedFock.theorem1_2, WeightedFock.bounded_canonicalOperator_iff, WeightedFock.theorem1_3, WeightedFock.proposition1_4, WeightedFock.proposition1_4_bounded, WeightedFock.proposition1_4_not_compact, WeightedFock.lemma2_7, WeightedFock.berndtsson_of_bounded, WeightedFock.tendsto_massRadius_of_isCompactOperator, WeightedFock.exists_le_measure_ball_of_bounded, WeightedFock.canonicalOperator_norm_sq, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from WeightedFockSolution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution

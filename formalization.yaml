@@ -65,7 +65,7 @@ status:
   scope: >-
     Everything the paper proves, and the quoted results that its proofs use, without literature
     hypotheses. Not formalized: quoted facts and remarks that no proof uses (NOTEBOOK.md, section 5).
-    7448 lines in WeightedFock/ (20 files), and 7753 lines of vendored files; no sorry, axiom or
+    7840 lines in WeightedFock/ (20 files), and 7753 lines of vendored files; no sorry, axiom or
     native_decide; no linter warning with the Mathlib standard set; 19 theorems checked by lake comparator.
   sorry_count: 0
   sorry_in_definitions: 0

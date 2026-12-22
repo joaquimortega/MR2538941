@@ -46,7 +46,10 @@ A corrected version of the paper is [`fixed/bergman_fock_fixed.pdf`](fixed/bergm
 
 ## Status
 
-@STATUS@
+**No `sorry`.** The main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`. 19 theorems are accepted by
+[comparator](https://github.com/leanprover/comparator) against the self-contained file [`WeightedFockChallenge.lean`](WeightedFockChallenge.lean)
+(see [`comparator/README.md`](comparator/README.md)). The library (7840 lines, 20 files, and 7753 lines of vendored files) builds without warnings with the Mathlib standard linter set;
+see [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
 
 ## Building
 
