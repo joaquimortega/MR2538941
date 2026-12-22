@@ -9,7 +9,7 @@ Let `g = ∂̄w = e^{2ψ}(∂̄v₀+2v₀∂̄ψ)`, continuous. `∫|g|²m⁻¹e
 `Z² = ∫4|v₀|²|∂̄ψ|²m⁻¹e^{-2φ+2ψ} ≤ (a²/A)X²`, as `|∂̄ψ| = |∂ψ|` (`ψ` real). So it is finite and `hsol` gives `v`, `∂̄v = g`, `∫|v|²e^{-2φ-2ψ} ≤ A(Y+aX/√A)²`. Now `w - v = h` a.e. with `h` entire (Weyl), in `L²(e^{-2φ-2ψ})`, so in `F²_φ`; and
 `∫w h̄ e^{-2φ-2ψ} = ∫v₀h̄e^{-2φ} = 0`. Hence `∫|v|² = ∫|w|²+∫|h|² ≥ X²` in that weight. So `X ≤ √A Y + aX`, `X ≤ √A Y/(1-a)`.
 
-**berndtsson.** For `N ≥ 1` let `ψ_N = N(1-e^{-ψ/N})`: `C²`, `0 ≤ ψ_N ≤ min(N,ψ)`, increasing to `ψ` as `N → ∞` (`N(1-e^{-t/N})` increases in `N` by concavity; only the limit and `≤ ψ` are needed, with Fatou). The formula for `∂∂̄ψ_N` is proved as `ddbar_trunc` in `scratch/rv2.lean`: copy it. `∂ψ_N = e^{-ψ/N}∂ψ`,
+**berndtsson.** For `N ≥ 1` let `ψ_N = N(1-e^{-ψ/N})`: `C²`, `0 ≤ ψ_N ≤ min(N,ψ)`, increasing to `ψ` as `N → ∞` (`N(1-e^{-t/N})` increases in `N` by concavity; only the limit and `≤ ψ` are needed, with Fatou). The formula for `∂∂̄ψ_N` is `ddbar_trunc` in `WeightedFock/Berndtsson.lean`. `∂ψ_N = e^{-ψ/N}∂ψ`,
 `∂∂̄ψ_N = e^{-ψ/N}(∂∂̄ψ - |∂ψ|²/N) ≥ -|∂ψ|²`. Let `m = ∂∂̄Φ > 0`. As `B ≥ 0`, `|∂ψ|² ≤ m/16`. The weight `2Φ+2ψ_N` has `∂∂̄ ≥ 2m - 2|∂ψ|² ≥ m`. Hörmander with `Λ = m`: for every `g` with `∫|g|²m⁻¹e^{-2Φ-2ψ_N} < ∞` there is `v`,
 `∂̄v = g`, `∫|v|²e^{-2Φ-2ψ_N} ≤ ∫|g|²m⁻¹e^{-2Φ-2ψ_N}`. As `|φ-Φ| ≤ B`, `e^{-2φ} ≤ e^{2B}e^{-2Φ} ≤ e^{4B}e^{-2φ}`: `hsol` holds with `A = e^{4B}`. With `a = 1/2`: `4A|∂ψ_N|² ≤ 4e^{4B}|∂ψ|² ≤ m/4 = a²m`. So
 `∫|v₀|²e^{-2φ+2ψ_N} ≤ 4e^{4B}∫|∂̄v₀|²m⁻¹e^{-2φ+2ψ_N} ≤ 4e^{4B}∫|∂̄v₀|²m⁻¹e^{-2φ+2ψ}`; `N → ∞` with Fatou (`lintegral_liminf_le`).

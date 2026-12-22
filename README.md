@@ -22,7 +22,9 @@ constant of `μ`. `d_φ` is the distance of the metric `ρ(z)⁻² dz ⊗ dz̄`.
 | Existence and uniqueness of the Bergman kernel | `existsUnique_isBergmanKernel` |
 | **Lemmas 2.6 (corrected) and 2.7** | `lemma2_6_near`, `lemma2_6_far`, `lemma2_7` |
 | **Propositions 2.10 and 2.11**: size of `K` on the diagonal and near it | `proposition2_10`, `proposition2_11`, `proposition2_11_lower` |
-| **Theorem 3.5** (Berndtsson), corrected | `berndtsson_of_bounded` |
+| **Lemma 2.8** (a), (c), **Proposition 2.9** (regularization of the weight) | `lemma2_8a`, `lemma2_8c`, `proposition2_9` |
+| **Lemmas 3.1–3.3 and 3.6**: the auxiliary function `ψ` | `contDiff_avgPow`, `norm_dz_avgPow_sq_le`, `lemma3_2`, `lemma3_3`, `rpow_le_avgPow`, `avgPow_le` |
+| **Theorem 3.5** (Berndtsson), corrected, for bounded `ψ` and for the unbounded `ψ` of the paper | `berndtsson_of_bounded`, `berndtsson` |
 | **Example** `φ = \|z\|²`: `N` is bounded and not compact | `canonicalOperator_norm_sq` |
 
 The definitions used in these statements are in [`WeightedFock/Defs.lean`](WeightedFock/Defs.lean) and [`MarcoMassanedaOrtega/Defs.lean`](MarcoMassanedaOrtega/Defs.lean). `φ` is assumed continuous, and `Δφ = μ` is
@@ -37,7 +39,7 @@ were formalized before (MR2006561); the files needed are copied in `MarcoMassane
 
 Theorems 1.1, 1.2, 1.3 and Proposition 1.4 are correct. [`NOTEBOOK.md`](NOTEBOOK.md) has 19 entries on errors and gaps; the main ones:
 
-- **Theorem 3.5** (1, 2): false as printed; the condition must control `4|∂ψ|²` and the constant of the estimate (13), and the function `ψ` of the paper is unbounded, so an approximation is needed. The proof of Theorem 1.1 is repaired with a smaller `ε`.
+- **Theorem 3.5** (1, 2): false as printed (by a counterexample done by hand, not formalized); the condition must control `4|∂ψ|²` and the constant of the estimate (13), and the function `ψ` of the paper is unbounded, so an approximation is needed. The proof of Theorem 1.1 is repaired with a smaller `ε`.
 - **Lemma 2.6** (4): the upper exponent `2-δ` is false; `1/δ` is right.
 - **Lemma 2.8 (b)** (5): the gradient estimate is false if `φ` is not smooth; an estimate of the oscillation is enough.
 - **Theorem 1.2** (13): for which data the integral converges and gives the canonical solution.

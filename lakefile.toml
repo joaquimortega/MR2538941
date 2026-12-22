@@ -20,7 +20,7 @@ weak.linter.mathlibStandardSet = true
 weak.linter.unusedVariables.analyzeTactics = true
 weak.linter.style.longFile = 1500
 
-# Adapted from MR2006561 (Marco, Massaneda, Ortega-Cerdà 2003), see MarcoMassanedaOrtega/VENDORED.md.
+# Adapted from MR2006561 (Marco, Massaneda, Ortega-Cerdà 2003), see MarcoMassanedaOrtega/VENDORED_A.md and VENDORED_B.md.
 [[lean_lib]]
 name = "MarcoMassanedaOrtega"
 [lean_lib.leanOptions]
