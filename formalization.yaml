@@ -1,0 +1,246 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Pointwise estimates for the Bergman kernel of the weighted Fock space (Marzo–Ortega-Cerdà 2009)"
+  description: >-
+    A Lean 4 / Mathlib formalization of J. Marzo, J. Ortega-Cerdà, "Pointwise estimates for the Bergman
+    kernel of the weighted Fock space", J. Geom. Anal. 19 (2009), 890–910 (MR2538941).
+
+    Setting. The weighted Fock spaces of entire functions with weight exp(-2 phi), where phi is subharmonic
+    and its Laplacian is a doubling measure.
+
+    Main results formalized: Theorem 1.1 (pointwise estimate of the Bergman kernel off the diagonal);
+    Theorem 1.2 (kernels of a solution operator and of the canonical solution operator of the
+    inhomogeneous Cauchy-Riemann equation); Theorem 1.3 (the canonical operator is compact if and only
+    if the radius rho tends to 0 at infinity); Proposition 1.4 (weighted L^p estimates).
+
+    Techniques. Doubling measures and the metric that they define; regularization of the weight;
+    Hoermander's theorem and a corrected form of a theorem of Berndtsson; Schur's test; kernels in L^2.
+
+    The formalization was directed by an author of the paper (J. Ortega-Cerdà). NOTEBOOK.md records 19
+    errors and gaps, and the changes and simplifications; a corrected version of the paper is
+    fixed/bergman_fock_fixed.pdf.
+  authors:
+    - "Claude Opus 5.6 and Claude Sonnet 5.6 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Pointwise estimates for the Bergman kernel of the weighted Fock space"
+    authors: ["Jordi Marzo", "Joaquim Ortega-Cerdà"]
+    id: "J. Geom. Anal. 19 (2009), 890–910; MR2538941"
+    type: "article"
+    location: "the whole paper"
+    relationship: "formalizes"
+    note: >-
+      The gaps and errors found, and how they are repaired, are in NOTEBOOK.md.
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "MR2006561: N. Marco, X. Massaneda, J. Ortega-Cerdà, Interpolating and sampling sequences for entire functions"
+    relationship: "builds-on"
+    note: >-
+      The files needed are copied in MarcoMassanedaOrtega/ and adapted to this version of Lean
+      (VENDORED_A.md, VENDORED_B.md).
+  - id: "https://github.com/joaquimortega/AnalysisToolkit"
+    relationship: "builds-on"
+    note: "Dependency (v0.2.0, private): Hoermander's theorem, weak d-bar equation; it fixes the versions of Mathlib and Tau Ceti."
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: "Dependency (commit b1f62893): Bergman kernels, Schur's test, integral operators in L^2."
+
+classification:
+  arxiv: ["math.CV", "math.FA"]
+  msc2020: ["30D15", "32A25", "46E15", "32W05"]
+
+status:
+  scope: >-
+    Everything the paper proves, and the quoted results that its proofs use, without literature
+    hypotheses. Not formalized: quoted facts and remarks that no proof uses (NOTEBOOK.md, section 5).
+    7448 lines in WeightedFock/ (20 files), and 7753 lines of vendored files; no sorry, axiom or
+    native_decide; no linter warning with the Mathlib standard set; 19 theorems checked by lake comparator.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "WeightedFock.existsUnique_isBergmanKernel"
+      file: "WeightedFock/BergmanSpace.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.lemma2_6_near"
+      file: "WeightedFock/Metric.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.lemma2_6_far"
+      file: "WeightedFock/Metric.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.proposition2_10"
+      file: "WeightedFock/Diagonal.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.proposition2_11"
+      file: "WeightedFock/Diagonal.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.proposition2_11_lower"
+      file: "WeightedFock/Diagonal.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.theorem1_1"
+      file: "WeightedFock/MainEstimate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.theorem1_1_phiDist"
+      file: "WeightedFock/MainEstimate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.theorem1_2"
+      file: "WeightedFock/CanonicalKernel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.bounded_canonicalOperator_iff"
+      file: "WeightedFock/Compactness.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.theorem1_3"
+      file: "WeightedFock/Compactness.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.proposition1_4"
+      file: "WeightedFock/Weighted.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.proposition1_4_bounded"
+      file: "WeightedFock/Weighted.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.proposition1_4_not_compact"
+      file: "WeightedFock/Weighted.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.lemma2_7"
+      file: "WeightedFock/Integrability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.berndtsson_of_bounded"
+      file: "WeightedFock/Berndtsson.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.berndtsson"
+      file: "WeightedFock/Berndtsson.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "WeightedFock.tendsto_massRadius_of_isCompactOperator"
+      file: "WeightedFock/Compactness.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.exists_le_measure_ball_of_bounded"
+      file: "WeightedFock/Compactness.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "WeightedFock.canonicalOperator_norm_sq"
+      file: "WeightedFock/Examples.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One coordinator session: definitions, statements, a proof document per module, merging, the
+        corrected paper. Three independent referee agents reviewed the statements and the proof
+        documents. Each agent worked in its own git worktree with a memory-capped build wrapper; a
+        script listed at every merge the statements that had changed. Further agents did the quality
+        pass (blueprint/QUALITY_PASS.md).
+      cost:
+        wall_time: "one day (22 December 2026)"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only; Lean builds on one Linux workstation"
+      prompting_notes: >-
+        Guides for implementers and reviewers (blueprint/GUIDE_*.md); statements frozen after review.
+    - method: "agent"
+      models: ["claude-sonnet-5-6"]
+      framework: "Claude Code"
+      tool_setup: "Implementers: proofs of the reviewed scaffold from the module documents."
+      cost:
+        wall_time: "included above"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only"
+  spend_usd: "subscription-based usage"
+
+fidelity:
+  divergences: >-
+    phi is assumed continuous and its Laplacian is taken in the sense of distributions. Theorem 1.2 names the data f
+    for which it holds (IsAdmissible) and states that the integrals converge. Theorem 1.3 is stated
+    for a bounded operator that gives the canonical solution for every datum. The upper exponent of Lemma 2.6 is
+    corrected; Lemma 2.8 (b) is replaced by an estimate of the oscillation; Theorem 3.5 has the condition
+    with the factor 4 and the constant of (13), and a truncation when psi is unbounded. The list of changes is in
+    NOTEBOOK.md, section 2.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent referee agents (reviews/rv1, rv2, rv3)"
+    - "Joaquim Ortega-Cerdà (author of the source; direction)"
+  notes: >-
+    Definitions, statements and proof documents were reviewed before the implementation. The few statements
+    added or strengthened in answer to the reviews were not reviewed again. The main statements are checked
+    by lake comparator against the self-contained WeightedFockChallenge.lean.
+
+alignment:
+  namespace: "WeightedFock"
+  note: "Definitions: WeightedFock/Defs.lean and MarcoMassanedaOrtega/Defs.lean. Correspondence with the paper: README.md."
+
+acknowledgements: >-
+  Mathlib; Tau Ceti (TauCetiProject); leanprover/comparator; the formalization.yaml schema of the
+  mathlib-initiative.
