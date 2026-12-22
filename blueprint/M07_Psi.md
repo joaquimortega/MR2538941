@@ -17,3 +17,8 @@ Take `ε₀ < min(1, δ)` with `2ε₀B² ≤ κ`, `4A²ε₀² ≤ κ`. (Paper:
   `ε₀ < 1` and `s ≤ 2`.
 * NOTEBOOK: in Case 2 of the proof of Lemma 3.2 the paper writes `D(0,ρ(ζ))` where `D(ζ,ρ(ζ))` is
   meant (typo).
+* The proof of `lemma3_2` is cut into `massRadius_le_of_dist_lt` (the comparison of radii near `ζ`),
+  `sq_mul_avgPow_sub_two_le` (the estimate for both `s = ε` and `s = 2ε`) and the chain rules
+  `norm_dz_psi_sq`, `ddbar_psi`; that of `lemma3_3` into `laplacian_sub_mem` and
+  `exists_isDoublingWeight_of_laplacian_mem` (a `C²` function with `½ΔΦ ≤ Δϱ ≤ ΔΦ` is a doubling
+  weight with `ρ_Φ ≤ ρ_ϱ ≤ Bρ_Φ`). All are private, in `WeightedFock/Psi.lean`.
