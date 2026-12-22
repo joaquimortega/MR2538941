@@ -310,7 +310,8 @@ private theorem isCompactOperator_of_lintegral_sq {φ : ℂ → ℝ} (hφ : Cont
         Real.norm_of_nonneg (Real.exp_pos _).le]
     simp only [Pi.mul_apply, e', mul_pow]
     rw [← ENNReal.ofReal_pow (Real.exp_pos _).le,
-      ← mul_assoc (ENNReal.ofReal (Real.exp (-2 * φ ζ))), ← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+      ← mul_assoc (ENNReal.ofReal (Real.exp (-2 * φ ζ))), ← mul_assoc,
+      ← ENNReal.ofReal_mul (Real.exp_pos _).le,
       ← ENNReal.ofReal_mul (Real.exp_pos _).le, e, ENNReal.ofReal_one, one_mul]
   have e : T = TauCeti.integralOperatorL2 (fockMeasure φ) (fockMeasure φ) (hmem.toLp h) := by
     refine ContinuousLinearMap.ext fun f ↦ Lp.ext ?_
