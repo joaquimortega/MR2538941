@@ -13,3 +13,10 @@ Let `g = ∂̄w = e^{2ψ}(∂̄v₀+2v₀∂̄ψ)`, continuous. `∫|g|²m⁻¹e
 `∂∂̄ψ_N = e^{-ψ/N}(∂∂̄ψ - |∂ψ|²/N) ≥ -|∂ψ|²`. Let `m = ∂∂̄Φ > 0`. As `B ≥ 0`, `|∂ψ|² ≤ m/16`. The weight `2Φ+2ψ_N` has `∂∂̄ ≥ 2m - 2|∂ψ|² ≥ m`. Hörmander with `Λ = m`: for every `g` with `∫|g|²m⁻¹e^{-2Φ-2ψ_N} < ∞` there is `v`,
 `∂̄v = g`, `∫|v|²e^{-2Φ-2ψ_N} ≤ ∫|g|²m⁻¹e^{-2Φ-2ψ_N}`. As `|φ-Φ| ≤ B`, `e^{-2φ} ≤ e^{2B}e^{-2Φ} ≤ e^{4B}e^{-2φ}`: `hsol` holds with `A = e^{4B}`. With `a = 1/2`: `4A|∂ψ_N|² ≤ 4e^{4B}|∂ψ|² ≤ m/4 = a²m`. So
 `∫|v₀|²e^{-2φ+2ψ_N} ≤ 4e^{4B}∫|∂̄v₀|²m⁻¹e^{-2φ+2ψ_N} ≤ 4e^{4B}∫|∂̄v₀|²m⁻¹e^{-2φ+2ψ}`; `N → ∞` with Fatou (`lintegral_liminf_le`).
+
+## Implementation notes
+Both theorems are proved as written above, in `WeightedFock/Berndtsson.lean`.
+* The norms of `berndtsson_of_bounded` are `eLpNorm`s of the real functions `|v₀|e^{-φ+ψ}`, `|∂̄v₀|e^{-φ+ψ}/√m` and `|g|e^{-φ-ψ}/√m`; Minkowski is `eLpNorm_add_le`.
+* Instead of `∫|v|² = ∫|w|²+∫|h|²` only the inequality `∫|w|² ≤ ∫|w-h|²` is proved.
+* No result of `BergmanSpace` is used: only `MemFock` and `horth`.
+* NOTEBOOK: Theorem 3.5 of the paper is false as printed (normalization of the smallness condition), and its proof needs `v₀e^{ψ} ∈ L²(e^{-2φ})` (see "Why the printed Theorem 3.5 is wrong" above).
