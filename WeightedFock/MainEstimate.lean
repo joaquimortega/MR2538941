@@ -42,7 +42,8 @@ theorem norm_sq_le_exp_neg_psi (Cd : ℝ≥0) :
 /-- **Theorem 1.1.**  There are `C, ε > 0`, depending only on the doubling constant of `Δφ`, with
 `|K(z, ζ)| ≤ C (ρ(z) ρ(ζ))⁻¹ e^{φ(z)+φ(ζ)} / exp((|z - ζ|/ρ(z))^ε)`. -/
 theorem theorem1_1 (Cd : ℝ≥0) :
-    ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith
+    ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ε < 1 ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
+      IsDoublingWith
       μ Cd →
       ∀ K, IsBergmanKernel φ K → ∀ z ζ,
         ‖K z ζ‖ ≤ C * (1 / (massRadius μ z * massRadius μ ζ)) *

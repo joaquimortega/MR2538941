@@ -19,7 +19,8 @@ nonempty: segments; bounded below by 0).
 `≤`: `phiDist a b ≤ segLength a b` (the segment `γ t = a + t(b-a)`, whose length is `segLength`), and induction over the list of vertices with `phiDist_triangle` gives
 `phiDist z ζ ≤ polyLength (z :: (l ++ [ζ]))` for every `l`; `le_ciInf`.
 
-**phiDist_comm, phiDist_self, lemma2_6_near, lemma2_6_far**: from `rhoDist_comm`, `rhoDist_self`, `lemma4a`, `lemma4b`; `qdist μ z ζ = dist z ζ / massRadius μ z` by definition.
+**phiDist_comm, phiDist_self** hold for every `μ`: reversal `t ↦ γ(1-t)`, and the constant curve (`sInf` of a set with least element `0`). **phiDist_triangle** also for every `μ`: if one of the integrands is not integrable its `curveLength` is the junk value `0`; proofs without `h` are in `scratch/rv1_a.lean`, `scratch/rv1_b.lean`.
+**lemma2_6_near, lemma2_6_far**: from `lemma4a`, `lemma4b`; `qdist μ z ζ = dist z ζ / massRadius μ z` by definition.
 
 **phiDist_global.** Take `δ` of `lemma2_6_far`, the constant `C₁` of `lemma2_6_near` with `r=1` and `C₂` of `lemma2_6_far` with `r = 1`. If `q ≤ 1`: `(1+q)^δ ≤ 2 ≤ 2(1+d)`,
 `1+d ≤ 1+C₁ ≤ (1+C₁)(1+q)^{1/δ}`. If `q > 1`: `(1+q)^δ ≤ (2q)^δ ≤ 2 q^δ ≤ 2 C₂ d`, `1 + d ≤ 1 + C₂ q^{1/δ} ≤ (1+C₂)(1+q)^{1/δ}`.

@@ -4,7 +4,7 @@ Replace the `sorry`s of your files by proofs, following `blueprint/Mxx_*.md`. St
 split files. If a frozen statement is false, unprovable or has an unused hypothesis, stop on it and report precisely; never weaken it.
 No sorry left in what you report as done, no axiom, admit, native_decide, `maxHeartbeats` above 800000, no linter suppression
 (`set_option linter…`, `have _ := h`, `_h`): fix the code. Search Mathlib and `.lake/packages/TauCeti` first; sibling projects
-(the finished projects MR2086705, MR2036925, MR2218984, MR2006561, MR1612330; Apache-2.0) may be copied with a provenance line.
+(only finished projects: MR2006561, MR2500512; Apache-2.0) may be copied with a provenance line.
 Record deviations in "Implementation notes" at the end of the module document; mistakes of the *paper* there too, tagged NOTEBOOK.
 Mechanics: work only in your own worktree and branch; build single modules with `scripts/lbuild WeightedFock.Name` (memory-capped,
 waits for a free slot; never plain `lake build`, never `lake update/clean/cache`); never modify `.lake/packages`, `Defs.lean` or sibling
@@ -26,3 +26,5 @@ Practical notes.
   wrong or not reasonably formalizable, and describe the shorter one in "Implementation notes" (tag SIMPLIFICATION).
 * The `.lean` files are the source of the statements; `blueprint/Mxx_*.md` were generated from them once. Do not run `scratch/` generators.
 * Work in pieces: put each hard lemma in its own scratch file importing only what it needs, so that independent pieces are checked separately and quickly.
+* Vendored results: `MarcoMassanedaOrtega/` (namespace `MMO`); common library: `.lake/packages/AnalysisToolkit/INDEX.md`. Files of the reviewers with proofs that can be copied: `/data/lean/papers-lean/wt-MR2538941/lead/scratch/` and `reviews/` (read only).
+* `IsSubharmonicWeight.continuousOn`, … with `Ω = univ`: `continuousOn_univ.1`. `eLpNorm` is `∞` on functions that are not a.e. strongly measurable; `MemLp` through `memLp_iff_eLpNorm_of_ne_zero`.

@@ -14,8 +14,8 @@ of the numbers `m₀` of `lemma5b` and `lemma5b_sigma`, `e^{-c d^ε} ≤ C(1+q')
 
 **lemma2_7_tail.** On the complement of `D^R(ζ)` one has `1 + q' ≥ R`, so `e^{-cd^ε} ≤ C (1+q')^{-m₀-k-1} ≤ C R⁻¹ (1+q')^{-m₀-k}`; choose `R ≥ C C'/η`.
 
-**lintegral_ball_inv_dist_le.** `1/|z-ζ|` is radially decreasing around `z`. Let `D = D(a,r)`, `D' = D(z,r)`, of equal measure; on `D \ D'` the integrand is `≤ 1/r`, on `D' \ D` it is `≥ 1/r`,
-and `m(D\D') = m(D'\D) < ∞`; so `∫_D ≤ ∫_{D'} = 2πr` (polar coordinates, toolkit `Integration`).
+**lintegral_ball_inv_dist_le.** `1/|z-ζ|` is radially decreasing around `z`. Let `D = D(a,r)`, `D' = D(z,r)`, of equal measure; on `D \ D'` the integrand is `≤ 1/r`, on `D' \ D` it is `≥ 1/r` for `ζ ≠ z` (at `ζ = z` Lean's integrand is `0`; so a.e.),
+and `m(D\D') = m(D'\D) < ∞`; so `∫_D ≤ ∫_{D'} = 2πr` (polar coordinates, `AnalysisToolkit.Complex.Polar`; for `r ≤ 0` the disc is empty).
 
 **hasKernelBound_of_le.** Near: `e^{-d^ε} ≤ 1` (`d ≥ 0`, `Real.rpow_nonneg`). Far: `|z-ζ|⁻¹ ≤ ρ(z)⁻¹` (`z ≠ ζ` because `ρ(z) > 0`).
 
@@ -27,7 +27,7 @@ and `m(D\D') = m(D'\D) < ∞`; so `∫_D ≤ ∫_{D'} = 2πr` (polar coordinates
 **HasKernelBound.mono.** `e^{-d^ε} ≤ e · e^{-d^{ε'}}`: for `d ≥ 1`, `d^{ε'} ≤ d^ε`; for `d < 1`, `e^{-d^{ε'}} ≥ e⁻¹`. The near estimate: `C ≤ eC ≤ C'`.
 
 **lintegral_kernel_le.** `1/min(a,b) ≤ 1/a + 1/b`. First the denominator `ρ(ζ)`. By `exists_le`, `‖G(z,ζ)‖/ρ(ζ) ≤ C'|z-ζ|⁻¹ρ(ζ)⁻¹ e^{-d^ε/2}` off the diagonal (null for each variable). *In `ζ`.* Over `D(z)`: `ρ(ζ)⁻¹ ≤ Cρ(z)⁻¹` there (`corollary3`, `r=1`), so
-the integral is `≤ C ρ(z)⁻¹ · 2πρ(z)`. Outside `D(z)`: `|z-ζ|⁻¹ ≤ ρ(z)⁻¹` and `ρ(ζ)⁻¹ dm(ζ) = ρ(ζ) dσ(ζ)`; `ρ(ζ)e^{-d^ε/2} ≤ Cρ(z)e^{-d^ε/4}`; `lemma2_7` with `k = 0` for `σ`. *In `z`.* Over `D(ζ)`:
+the integral is `≤ C ρ(z)⁻¹ · 2πρ(z)`. Outside `D(z)`: `|z-ζ|⁻¹ ≤ ρ(z)⁻¹` and `ρ(ζ)⁻¹ dm(ζ) = ρ(ζ) dσ(ζ)`; `ρ(ζ)e^{-d^ε/2} ≤ Cρ(z)e^{-d^ε/4}`; `lemma2_7` with `k = 0` for `σ`. *In `z`* (`phiDist_comm`; the integral is split with `lintegral_add_compl`, the functions are measurable by `continuous_phiDist`). Over `D(ζ)`:
 `ρ(ζ)⁻¹∫_{D(ζ)}|z-ζ|⁻¹dm(z) = 2π`. Outside `D(ζ)`: `|z-ζ|⁻¹ρ(ζ)⁻¹ ≤ ρ(ζ)⁻²` and `dm(z) = ρ(z)²dσ(z)`, `ρ(z)²e^{-d^ε/2} ≤ Cρ(ζ)²e^{-d^ε/4}`; `lemma2_7`.
 The denominator `ρ(z)` is reduced to `ρ(ζ)`: `ρ(z)⁻¹e^{-d^ε/2} ≤ Cρ(ζ)⁻¹e^{-d^ε/4}` (`massRadius_rpow_mul_exp_le`, `s = -1`), and the same argument with `1/4` in place of `1/2` (prove it for a general `c > 0`).
 
@@ -39,7 +39,7 @@ The denominator `ρ(z)` is reduced to `ρ(ζ)`: `ρ(z)⁻¹e^{-d^ε/2} ≤ Cρ(�
 
 **isAdmissible_of_memLp_mul_massRadius.** `ρ(ζ)⁻¹ ≤ C(1+|ζ|)^η`: `remark1_five` for `|ζ| > 1`, continuity and positivity of `ρ` for `|ζ| ≤ 1`. So `(1+|ζ|)^{-3-η}ρ⁻¹ ≤ C(1+|ζ|)^{-3}`; Hölder.
 
-**integrable_kernelOp.** Let `M` be the exponent of `f`, `M ≥ 0` w.l.o.g., `F = |f|e^{-φ}(1+|ζ|)^{-M} ∈ L¹`. If `C < 0` then `G = 0` off the diagonal and all is trivial; or replace `C` by `max C 1`, with
+**integrable_kernelOp.** Let `M` be the exponent of `f`, `M ≥ 0` w.l.o.g., `F = |f|e^{-φ}(1+|ζ|)^{-M} ∈ L¹`. Replace `C` by `max C 1`, with
 which `HasKernelBound` still holds. For `|z|<R`: `e^{φ(z)} ≤ C_R`, and `∫_{|z|<R}|G(z,ζ)|(1+|ζ|)^M dm(z) ≤ C_R` uniformly in `ζ`: for `|ζ| ≤ 2R+1`, `|G| ≤ C'|z-ζ|⁻¹` and `lintegral_ball_inv_dist_le`;
 for `|ζ| > 2R+1`, `|z-ζ| ≥ 1`, `1+|ζ| ≤ C_R(1+q(z,ζ))` (`ρ` is bounded above on `D(0,R)`), so `|G|(1+|ζ|)^M ≤ C'C_R^M (1+q)^M e^{-d^ε/2} ≤ C`. Tonelli gives the first
 claim, `Integrable.prod_right_ae` the second (countable union over `R ∈ ℕ`), `Integrable.integral_prod_left` the third.

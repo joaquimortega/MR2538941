@@ -11,7 +11,7 @@ Near, `ρ(z)⁻¹ ≤ |z-ζ|⁻¹`. Add the estimate of `G` (`mono`).
 So `v - Pv = kernelOp φ (canonicalKernel φ K G) f` for almost every `z` (where the integral of `v` converges), and `IsCanonicalSolution` does not change on null sets.
 
 **isCanonicalSolution_kernelOp_of_exists.** Let `f` be admissible with exponent `M`, `v₁ = kernelOp φ G f`.
-(a) *Weighted integrability.* For `N` large `∫(1+|ξ|)^{-N}‖G(ξ,ζ)‖dm(ξ) ≤ C(1+|ζ|)^{-M}`: on `|ξ| ≥ |ζ|/2`, `(1+|ξ|)^{-N} ≤ C(1+|ζ|)^{-N}` and `∫‖G(ξ,ζ)‖dm(ξ) ≤ Aρ(ζ) ≤ C(1+|ζ|)`; on `|ξ| < |ζ|/2`, `|ξ-ζ| ≥ |ζ|/2` and `e^{-d^ε/2} ≤ C(1+q')^{-N'}`, `q' = |ξ-ζ|/ρ(ζ) ≥ c(1+|ζ|)^{1-β}` for
+(a) *Weighted integrability* (w.l.o.g. `M ≥ 0`; for `|ζ| ≤ 1` the whole integral is `≤ Aρ(ζ) ≤ C` by `lintegral_kernel_le`). For `N` large `∫(1+|ξ|)^{-N}‖G(ξ,ζ)‖dm(ξ) ≤ C(1+|ζ|)^{-M}`: on `|ξ| ≥ |ζ|/2`, `(1+|ξ|)^{-N} ≤ C(1+|ζ|)^{-N}` and `∫‖G(ξ,ζ)‖dm(ξ) ≤ Aρ(ζ) ≤ C(1+|ζ|)`; on `|ξ| < |ζ|/2`, `|ξ-ζ| ≥ |ζ|/2` and `e^{-d^ε/2} ≤ C(1+q')^{-N'}`, `q' = |ξ-ζ|/ρ(ζ) ≥ c(1+|ζ|)^{1-β}` for
 `|ζ| ≥ 1` (`remark1_five`). So `∫|v₁|e^{-φ}(1+|ξ|)^{-N} < ∞`, also with the absolute values inside. And for every `z`, locally uniformly, `|K(z,ξ)|e^{-φ(ξ)} ≤ C_z(1+|ξ|)^{-N}` (`theorem1_1_phiDist`, `exp_neg_phiDist_le`, `ρ⁻¹ ≤ C(1+|ξ|)^η`).
 (b) So `h₁(z) = ∫K(z,ξ)v₁(ξ)e^{-2φ(ξ)}dm(ξ)` converges absolutely, `kernelOp φ (canonicalKernel φ K G) f = v₁ - h₁` a.e. (Fubini), and `∂̄h₁ = 0` weakly: `∫h₁∂̄α = ∫v₁e^{-2φ}(∫K(z,ξ)∂̄α(z)dm(z))dm(ξ) = 0`, `z ↦ K(z,ξ)` being entire. First claim.
 (c) Let `v ∈ L²(e^{-2φ})` with `∂̄v = f`; `v₁ - v = h` a.e., `h` entire (Weyl), `∫|h|e^{-φ}(1+|ξ|)^{-N} < ∞` (`N` larger). By `lemma19a` with `p = 1` and `ρ⁻² ≤ C(1+|·|)^{2η}`: `|h(ζ)|e^{-φ(ζ)} ≤ C(1+|ζ|)^{N'}`. *Claim:* `h(z) = ∫K(z,ξ)h(ξ)e^{-2φ(ξ)}` for a.e. `z`. For `R ∈ ℕ` let `χ_R` be the cutoff of
@@ -19,4 +19,4 @@ So `v - Pv = kernelOp φ (canonicalKernel φ K G) f` for almost every `z` (where
 `e^{φ(z)}∫_{R≤|ζ|≤2R}‖canonicalKernel(z,ζ)‖(C/R)(1+|ζ|)^{N'}dm(ζ) → 0`, by `hasKernelBound_canonicalKernel` and `exp_neg_phiDist_le`. The left side tends to `h(z) - ∫K(z,ξ)h(ξ)e^{-2φ}` by dominated convergence. Claim proved.
 (d) `v₁ - h₁ = (v+h) - (Pv+h) = v - Pv` a.e., canonical by M03.
 
-**theorem1_2.** `exists_solutionKernel`, `hasKernelBound_canonicalKernel` (the kernel `K` from `existsUnique_isBergmanKernel`), common constants by `HasKernelBound.mono`.
+**theorem1_2.** Convergence: `integrable_kernelOp` for both kernels. `exists_solutionKernel`, `hasKernelBound_canonicalKernel` (the kernel `K` from `existsUnique_isBergmanKernel`), common constants by `HasKernelBound.mono`.

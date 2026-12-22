@@ -58,12 +58,15 @@ and `C_φ` with `|G(z, ζ)| ≤ C |z - ζ|⁻¹` for `|z - ζ| ≤ ρ(z)` and
 `|G(z, ζ)| ≤ C ρ(z)⁻¹ exp(-d_φ(z, ζ)^ε)` for `|z - ζ| ≥ ρ(z)`, and the same for `C_φ`, such that
 `u(z) = ∫ e^{φ(z)-φ(ζ)} G(z, ζ) f(ζ) dm(ζ)` solves `∂̄u = f`, and with `C_φ` instead of `G` it is
 the
-canonical solution whenever there is a solution in `L²(e^{-2φ})`. -/
+canonical solution whenever there is a solution in `L²(e^{-2φ})`.  The data are
+the admissible `f`: for them the two integrals converge for almost every `z`. -/
 theorem theorem1_2 (Cd : ℝ≥0) :
     ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith
       μ Cd →
       ∃ G Cφ : ℂ → ℂ → ℂ, HasKernelBound μ C ε G ∧ HasKernelBound μ C ε Cφ ∧
         ∀ f, IsAdmissible φ f →
+          (∀ᵐ z, Integrable fun ζ ↦ (Real.exp (φ z - φ ζ) : ℂ) * G z ζ * f ζ) ∧
+          (∀ᵐ z, Integrable fun ζ ↦ (Real.exp (φ z - φ ζ) : ℂ) * Cφ z ζ * f ζ) ∧
           IsWeakDbarSol univ (kernelOp φ G f) f ∧ IsWeakDbarSol univ (kernelOp φ Cφ f) f ∧
             ((∃ v : ℂ → ℂ, IsWeakDbarSol univ v f ∧
                 MemLp (fun z ↦ v z * (Real.exp (-φ z) : ℂ)) 2 volume) →

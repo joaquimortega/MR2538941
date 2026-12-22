@@ -36,7 +36,8 @@ structure IsRegularization (φ : ℂ → ℝ) (μ : Measure ℂ) (Φ : ℂ → �
 /-- **Proposition 2.9** ([MMO03, Theorem 14]), with constants that depend only on the doubling
 constant. -/
 theorem proposition2_9 (Cd : ℝ≥0) :
-    ∃ (Cd' : ℝ≥0) (A : ℝ), ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ → IsDoublingWith μ
+    ∃ (Cd' : ℝ≥0) (A : ℝ), 1 ≤ A ∧ ∀ (φ : ℂ → ℝ) (μ : Measure ℂ), IsDoublingWeight φ μ →
+      IsDoublingWith μ
       Cd →
       ∃ Φ : ℂ → ℝ, IsRegularization φ μ Φ Cd' A := by
   sorry

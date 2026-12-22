@@ -36,7 +36,7 @@ theorem sub_le_curveLength {μ : Measure ℂ} {Cd : ℝ≥0} (h : IsDoublingMeas
   sorry
 
 /-- The triangle inequality for `d_φ`, by concatenation of curves. -/
-theorem phiDist_triangle {μ : Measure ℂ} {Cd : ℝ≥0} (h : IsDoublingMeasure μ Cd) (z w ζ : ℂ) :
+theorem phiDist_triangle (μ : Measure ℂ) (z w ζ : ℂ) :
     phiDist μ z ζ ≤ phiDist μ z w + phiDist μ w ζ := by
   sorry
 
@@ -46,13 +46,12 @@ theorem phiDist_eq_rhoDist {μ : Measure ℂ} {Cd : ℝ≥0} (h : IsDoublingMeas
   sorry
 
 /-- `d_φ` is symmetric. -/
-theorem phiDist_comm {μ : Measure ℂ} {Cd : ℝ≥0} (h : IsDoublingMeasure μ Cd) (z ζ : ℂ) :
+theorem phiDist_comm (μ : Measure ℂ) (z ζ : ℂ) :
     phiDist μ z ζ = phiDist μ ζ z := by
   sorry
 
 /-- `d_φ(z, z) = 0`. -/
-theorem phiDist_self {μ : Measure ℂ} {Cd : ℝ≥0} (h : IsDoublingMeasure μ Cd) (z : ℂ) :
-    phiDist μ z z = 0 := by
+theorem phiDist_self (μ : Measure ℂ) (z : ℂ) : phiDist μ z z = 0 := by
   sorry
 
 /-- **Lemma 2.6**, first part: `d_φ(z, ζ) ≃ |z - ζ| / ρ(z)` for `ζ ∈ D^r(z)`. -/

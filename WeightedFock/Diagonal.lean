@@ -11,6 +11,9 @@ public import MarcoMassanedaOrtega.Appendix
 
 /-!
 # Estimates of the Bergman kernel near the diagonal (Lemma 2.8, Propositions 2.10 and 2.11)
+
+Lemma 2.8(b), an estimate of the gradient of `|f| e^{-φ}`, is false when `φ` is not smooth
+(`φ = |z|^b`, `0 < b < 1`, `f = 1`).  It is replaced by `MMO.oscillation_small`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO

@@ -71,6 +71,11 @@ theorem IsBergmanKernel.eLpNorm_bergmanProj_le (hφ : Continuous φ) (hK : IsBer
       eLpNorm (fun z ↦ g z * (Real.exp (-φ z) : ℂ)) 2 volume := by
   sorry
 
+/-- `IsCanonicalSolution` depends only on the classes of `f` and `u` modulo null sets. -/
+theorem IsCanonicalSolution.congr_ae {f g u v : ℂ → ℂ} (h : IsCanonicalSolution φ f u)
+    (hf : f =ᵐ[volume] g) (hu : u =ᵐ[volume] v) : IsCanonicalSolution φ g v := by
+  sorry
+
 /-- The canonical solution is the solution in `L²(e^{-2φ})` which is orthogonal to `F²_φ`. -/
 theorem isCanonicalSolution_iff (hφ : Continuous φ) {f u : ℂ → ℂ} :
     IsCanonicalSolution φ f u ↔ IsWeakDbarSol univ u f ∧

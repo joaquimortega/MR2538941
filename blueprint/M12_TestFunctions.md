@@ -1,5 +1,5 @@
 # M12 TestFunctions (the functions `u_w`)
-**isCanonicalSolution_testSolution.** `u_w` is `C^∞`, `∂̄u_w = k_w` classically, so weakly (toolkit). `∫|u_w|²e^{-2φ} ≤ C∫|z-w|²ρ(z)⁻²e^{-2d^ε}dm(z) = C∫|z-w|²e^{-2d^ε}dσ ≤ Cρ(w)²` (`norm_normKernel_le`, `lemma2_7`, `k=2`). *Orthogonality:* for every `b`, `(z-w)K_b(z) ∈ F²_φ` (same estimate), so
+**isCanonicalSolution_testSolution.** `u_w` is `C^∞`, `∂̄u_w = k_w` classically, so weakly (toolkit). `∫|u_w|²e^{-2φ} ≤ C∫|z-w|²ρ(z)⁻²e^{-2d^ε}dm(z) = C∫|z-w|²e^{-2d^ε}dσ ≤ Cρ(w)²` (`norm_normKernel_le`, `lemma2_7`, `k=2`). *Orthogonality:* for every `b`, `(z-w)K_b(z) ∈ F²_φ` (`|z-w|² ≤ 2|z-b|²+2|b-w|²`, `lemma2_7` with `k=2` and `k=0`), so
 `∫(z-w)K_b(z)conj(k_w(z))e^{-2φ} = 0`, the value at `w` of `(z-w)K_b`, up to a factor. Conjugating, `∫K(b,z)u_w(z)e^{-2φ(z)}dm(z) = 0`: `P u_w = 0`. By `integral_sub_bergmanProj_mul_conj`, `u_w ⊥ F²_φ`. (The density of the kernels, in the paper, is this argument.) `isCanonicalSolution_iff`.
 
 **eLpNorm_testSolution.** Upper: above. Lower: `lemma2_8c` with `r = 1/2`, `s = 1` for `k_w` at `w`: `∫|u_w|²e^{-2φ} ≥ ¼ρ(w)²∫_{D(w)\D^{1/2}(w)}|k_w|²e^{-2φ} ≥ cρ(w)⁴|k_w(w)|²e^{-2φ(w)} = cρ(w)⁴K(w,w)e^{-2φ(w)} ≥ c'ρ(w)²`.

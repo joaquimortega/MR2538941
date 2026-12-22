@@ -11,10 +11,12 @@ public import AnalysisToolkit
 /-!
 # The theorems of Hörmander and Berndtsson (Theorems 3.4 and 3.5)
 
-Theorem 3.5 is not correct as printed.  For weights `e^{-2φ}` one has `∂̄(v₀ e^{2ψ}) =
+Theorem 3.5 is false as printed: for weights `e^{-2φ}` one has `∂̄(v₀ e^{2ψ}) =
 e^{2ψ}(∂̄v₀ + 2 v₀ ∂̄ψ)`, so the condition is `4 A |∂ψ|² ≤ a² m` with `a < 1`, where `A` is the
 constant
-in the estimate (13); and `ψ` has to be bounded, or a limit of bounded functions.
+in the estimate (13).  Moreover the proof needs `v₀ e^ψ ∈ L²(e^{-2φ})`, which is not known when `ψ`
+is
+unbounded; this gap is filled by truncation.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -30,7 +32,7 @@ can be solved with `∫ |v|² e^{-2φ-2ψ} ≤ A ∫ |g|² m⁻¹ e^{-2φ-2ψ}` 
 then `∫ |v₀|² e^{-2φ+2ψ} ≤ A (1 - a)⁻² ∫ |∂̄v₀|² m⁻¹ e^{-2φ+2ψ}` for every `v₀ ∈ L²(e^{-2φ})` which
 is
 orthogonal to `F²_φ`. -/
-theorem berndtsson_of_bounded {φ ψ m : ℂ → ℝ} (hφ : Continuous φ) (hψ : ContDiff ℝ 2 ψ)
+theorem berndtsson_of_bounded {φ ψ m : ℂ → ℝ} (hφ : Continuous φ) (hψ : ContDiff ℝ 1 ψ)
     {B : ℝ} (hB : ∀ z, |ψ z| ≤ B) (hm : Continuous m) (hm0 : ∀ z, 0 < m z) {A a : ℝ} (hA : 0 < A)
     (ha : 0 ≤ a) (ha1 : a < 1) (hgrad : ∀ z, 4 * A * ‖dz (cplx ψ) z‖ ^ 2 ≤ a ^ 2 * m z)
     (hsol : ∀ g : ℂ → ℂ, AEStronglyMeasurable g volume →

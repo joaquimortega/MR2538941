@@ -23,3 +23,5 @@ Otherwise `h ∈ F²_φ`, `u ⊥ h`, `‖v‖² = ‖u‖²+‖h‖² ≥ ‖u�
 `u = u - Pu` is orthogonal to `F²_φ`.
 
 **ae_eq.** `u - v = h` a.e., `h ∈ F²_φ`, `h ⊥ h`. **isCanonicalSolution_sub_bergmanProj.** From the characterization and the two properties of `P`.
+
+Measurability: `eLpNorm` is `∞` for functions that are not a.e. strongly measurable, so the passage between `eLpNorm … 2` and `∫‖·‖²` needs `AEStronglyMeasurable` (entire functions; locally integrable solutions). The same in M05.

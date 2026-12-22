@@ -7,6 +7,7 @@ module
 
 public import WeightedFock.Metric
 public import MarcoMassanedaOrtega.Integrals
+public import TauCeti.MeasureTheory.Integral.SchurTest
 
 /-!
 # Integrals of `exp(-d_φ^ε)` (Lemma 2.7) and of the solution kernels
@@ -54,7 +55,7 @@ theorem lemma2_7_tail (Cd : ℝ≥0) {ε c k η : ℝ} (hε : 0 < ε) (hc : 0 < 
   sorry
 
 /-- `∫_{D(a, r)} dm(ζ) / |z - ζ| ≤ 2πr` for every `z`; equality for `z = a`. -/
-theorem lintegral_ball_inv_dist_le (z a : ℂ) {r : ℝ} (hr : 0 ≤ r) :
+theorem lintegral_ball_inv_dist_le (z a : ℂ) (r : ℝ) :
     ∫⁻ ζ in ball a r, ENNReal.ofReal (dist z ζ)⁻¹ ≤ ENNReal.ofReal (2 * Real.pi * r) := by
   sorry
 
