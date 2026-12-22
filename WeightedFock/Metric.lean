@@ -11,9 +11,20 @@ public import MarcoMassanedaOrtega.Metric
 /-!
 # The distance `d_φ` (Lemma 2.6)
 
-The infimum over piecewise `C¹` curves is equal to the infimum over polygonal paths, `MMO.rhoDist`,
-for which the two-sided estimates are known.  The upper exponent `2 - δ` printed in Lemma 2.6 is
-false; the correct one is `1/δ`.
+`phiDist μ` is a symmetric, continuous distance, and it satisfies the two estimates of Lemma 2.6 of
+J. Marzo and J. Ortega-Cerdà, *Pointwise estimates for the Bergman kernel of the weighted Fock
+space*, J. Geom. Anal. **19** (2009), 890–910: `d_φ(z, ζ) ≃ |z - ζ| / ρ(z)` for `ζ` in a disc
+`D^r(z)`, and powers of `|z - ζ| / ρ(z)` bound `d_φ` from both sides outside it.  The upper
+exponent `2 - δ` printed in Lemma 2.6 is false; the correct one is `1/δ`.
+
+The estimates are known for the infimum over polygonal paths, `MMO.rhoDist`, so the main step is
+that the infimum over piecewise `C¹` curves is the same number (`phiDist_eq_rhoDist`):
+
+* a segment is a `C¹` curve, and curves can be concatenated, so `d_φ` is at most the length of
+  every polygonal path;
+* a function which is `1`-Lipschitz for the lengths of segments is `1`-Lipschitz for the lengths of
+  piecewise `C¹` curves (`sub_le_curveLength`): first on a `C¹` piece, by comparing derivatives,
+  then by induction on the finite set of breakpoints.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology AnalysisToolkit MMO
@@ -40,9 +51,10 @@ private theorem continuous_meanInvRadius {μ : Measure ℂ} {Cd : ℝ≥0}
     Continuous fun p : ℂ × ℂ ↦
       ∫ t in (0 : ℝ)..1, (massRadius μ (p.1 + (t : ℂ) * (p.2 - p.1)))⁻¹ := by
   refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 1
-  exact ((continuous_massRadius_any μ).comp (by fun_prop)).inv₀
+  exact ((continuous_massRadius μ).comp (by fun_prop)).inv₀
     fun _ ↦ (h.massRadius_pos _).ne'
 
+/-- `segLength μ p q` depends continuously on `(p, q)`. -/
 private theorem continuous_segLength {μ : Measure ℂ} {Cd : ℝ≥0} (h : IsDoublingMeasure μ Cd) :
     Continuous fun p : ℂ × ℂ ↦ segLength μ p.1 p.2 :=
   (continuous_snd.sub continuous_fst).norm.mul (continuous_meanInvRadius h)
@@ -75,7 +87,7 @@ private theorem sub_le_integral_of_contDiffOn {μ : Measure ℂ} {Cd : ℝ≥0}
   set v : ℝ → ℝ := fun t ↦ ‖derivWithin γ (Icc a b) t‖ / massRadius μ (γ t) with hv
   have hvc : ContinuousOn v (Icc a b) :=
     (hγ.continuousOn_derivWithin (uniqueDiffOn_Icc hab) le_rfl).norm.div
-      ((continuous_massRadius_any μ).comp_continuousOn hγ.continuousOn)
+      ((continuous_massRadius μ).comp_continuousOn hγ.continuousOn)
       fun _ _ ↦ (h.massRadius_pos _).ne'
   set w : ℝ → ℝ := IccExtend hab.le ((Icc a b).domRestrict v) with hw
   have hwc : Continuous w := hvc.domRestrict.Icc_extend'
@@ -155,8 +167,7 @@ private theorem sub_le_integral_of_finset {μ : Measure ℂ} {Cd : ℝ≥0}
     · exact ih a b hab (hsub a b le_rfl le_rfl hs)
 
 /-- A function which is `1`-Lipschitz for the lengths of segments is `1`-Lipschitz for the lengths
-of
-piecewise `C¹` curves. -/
+of piecewise `C¹` curves. -/
 theorem sub_le_curveLength {μ : Measure ℂ} {Cd : ℝ≥0} (h : IsDoublingMeasure μ Cd) {F : ℂ → ℝ}
     (hF : ∀ a b, F b - F a ≤ segLength μ a b) {γ : ℝ → ℂ} (hγ : IsPiecewiseC1 γ) :
     F (γ 1) - F (γ 0) ≤ curveLength μ γ := by
@@ -175,7 +186,6 @@ private theorem concatCurve_right {γ₁ γ₂ : ℝ → ℂ} (h : γ₁ 1 = γ�
 
 private theorem isPiecewiseC1_concatCurve {γ₁ γ₂ : ℝ → ℂ} (h₁ : IsPiecewiseC1 γ₁)
     (h₂ : IsPiecewiseC1 γ₂) (h : γ₁ 1 = γ₂ 0) : IsPiecewiseC1 (concatCurve γ₁ γ₂) := by
-  classical
   obtain ⟨c₁, S₁, H₁⟩ := h₁
   obtain ⟨c₂, S₂, H₂⟩ := h₂
   have e1 : EqOn (concatCurve γ₁ γ₂) (fun t ↦ γ₁ (2 * t)) (Icc 0 (1 / 2)) := fun t ht ↦ by
@@ -345,7 +355,6 @@ theorem phiDist_eq_rhoDist {μ : Measure ℂ} {Cd : ℝ≥0} (h : IsDoublingMeas
 
 private theorem isPiecewiseC1_reverse {γ : ℝ → ℂ} (h : IsPiecewiseC1 γ) :
     IsPiecewiseC1 fun t ↦ γ (1 - t) := by
-  classical
   obtain ⟨hc, S, hS⟩ := h
   refine ⟨hc.comp (by fun_prop) fun t ht ↦ ⟨by linarith [ht.2], by linarith [ht.1]⟩,
     S.image (fun s ↦ 1 - s), fun a b ha hab hb hd ↦ ?_⟩
