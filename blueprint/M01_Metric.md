@@ -37,7 +37,7 @@ NOTEBOOK. The printed upper exponent `2-δ` is false (for `μ = |z|^{10} dm`, up
   that `B` is differentiable everywhere. Continuity of `F` and the limit of the slopes both come from
   the joint continuity of `(p,q) ↦ ∫₀¹ ρ(p + x(q-p))⁻¹ dx` (parametric integral), with no uniform
   estimate on discs.
-* **phiDist_comm, phiDist_self, phiDist_triangle** hold for every measure; adapted from the reviewers'
-  files.
+* **phiDist_comm, phiDist_self, phiDist_triangle** hold for every measure; `comm` and `triangle` are adapted from the reviewers'
+  files; `phiDist_self` uses the degenerate segment.
 * SIMPLIFICATION (not used): `continuous_phiDist` could use `d_φ ≤ segLength` and the joint
   continuity of `segLength` instead of `lemma2_6_near`.
