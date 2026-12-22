@@ -197,7 +197,7 @@ theorem lap_log_one_add_sq_norm_sub_div {c : ℝ} (hc : c ≠ 0) (η z : ℂ) :
 
 /-! ## The choice of `R` -/
 
-/-- The elementary inequality behind the choice of `R` (blueprint §2.3): if
+/-- The elementary inequality behind the choice of `R`: if
 `r ≤ A ρ (1 + R s)^{1-δ}`, `R ≥ 1` and `16 K (2 + N) A² ≤ R^{2δ}`, then
 `4 K (2 + N) r² ≤ R² ρ² (1 + s²)²`. -/
 theorem four_mul_sq_le_of_le_rpow {A δ K N R ρ r s : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hδ1 : δ < 1)

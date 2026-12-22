@@ -5,7 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import MarcoMassanedaOrtega.Doubling.Basic
+public import MarcoMassanedaOrtega.Integrals
 public import AnalysisToolkit.Complex.Polar
 public import AnalysisToolkit.Complex.WeakLaplacian
 public import AnalysisToolkit.Complex.Wirtinger.Laplacian
@@ -33,6 +33,7 @@ namespace MMO.Calc
 
 /-! ### Helpers -/
 
+/-- Replaces `OC.hasCompactSupport_laplacian` of MR1949832. -/
 private theorem hasCompactSupport_laplacian {f : ℂ → ℝ} (hf : HasCompactSupport f) :
     HasCompactSupport (Laplacian.laplacian f) := by
   have e : Laplacian.laplacian f = fun z ↦ 4 * ddbar f z := by
@@ -41,6 +42,7 @@ private theorem hasCompactSupport_laplacian {f : ℂ → ℝ} (hf : HasCompactSu
   rw [e]
   exact (hasCompactSupport_ddbar hf).mul_left
 
+/-- Replaces `OC.laplacian_eq_zero_of_notMem_tsupport` of MR1949832. -/
 private theorem laplacian_eq_zero_of_notMem_tsupport {f : ℂ → ℝ} {z : ℂ} (hz : z ∉ tsupport f) :
     Laplacian.laplacian f z = 0 := by
   have h : ddbar f z = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hz (tsupport_ddbar_subset _ h)
@@ -411,12 +413,6 @@ end MMO.Calc
 
 namespace MMO.ExMeasure
 
-private theorem volume_ball_complex (a : ℂ) {r : ℝ} (hr : 0 ≤ r) :
-    volume (ball a r) = ENNReal.ofReal (Real.pi * r ^ 2) := by
-  rw [Complex.volume_ball, ← ENNReal.ofReal_pow hr, ENNReal.ofReal_mul Real.pi_pos.le, mul_comm]
-  congr 1
-  rw [← ENNReal.ofReal_coe_nnreal, NNReal.coe_real_pi]
-
 /-! ## Real-variable inequalities -/
 
 /-- If `a ≤ x ≤ a⁻¹` (`0 < a`), then `a^{|γ|} ≤ x^γ ≤ (a⁻¹)^{|γ|}`. -/
@@ -609,7 +605,7 @@ private theorem volume_ball_inter_le {z : ℂ} {r : ℝ} (hr : 0 < r) :
     calc volume (ball z r ∩ ball (0 : ℂ) (max ‖z‖ r / 4))
         ≤ volume (ball (0 : ℂ) (max ‖z‖ r / 4)) := measure_mono inter_subset_right
       _ = ENNReal.ofReal (Real.pi * (max ‖z‖ r / 4) ^ 2) :=
-          volume_ball_complex 0 (by positivity)
+          volume_ball_eq_ofReal 0 (by positivity)
       _ ≤ ENNReal.ofReal (Real.pi * r ^ 2 / 4) := by
           refine ENNReal.ofReal_le_ofReal ?_
           have : (max ‖z‖ r / 4) ^ 2 ≤ r ^ 2 / 4 := by nlinarith
@@ -620,7 +616,7 @@ private theorem volume_ball_sdiff_ge {z : ℂ} {r : ℝ} (hr : 0 < r) :
     ENNReal.ofReal (3 / 4 * Real.pi * r ^ 2) ≤
       volume (ball z r \ ball (0 : ℂ) (max ‖z‖ r / 4)) := by
   have hvolball : volume (ball z r) = ENNReal.ofReal (Real.pi * r ^ 2) :=
-    volume_ball_complex z hr.le
+    volume_ball_eq_ofReal z hr.le
   have hsplit := measure_inter_add_sdiff (μ := volume) (ball z r)
     (measurableSet_ball (x := (0 : ℂ)) (ε := max ‖z‖ r / 4))
   rw [hvolball] at hsplit
@@ -683,7 +679,7 @@ private theorem lintegral_inter_small_le {W : ℂ → ℝ} {γ C : ℝ} (hγ : -
         field_simp
         ring
 
-/-- **Key estimate** (blueprint §2.2): for a density `W` with `c|ζ|^γ ≤ W(ζ) ≤ C|ζ|^γ`
+/-- **Key estimate**: for a density `W` with `c|ζ|^γ ≤ W(ζ) ≤ C|ζ|^γ`
 (`ζ ≠ 0`, `γ > -2`), `μ(D(z, r)) ≃ r² max(|z|, r)^γ` for all `z` and `r > 0`. -/
 theorem measure_ball_rpow_bounds {W : ℂ → ℝ} {γ c C : ℝ} (hγ : -2 < γ) (hc : 0 < c)
     (hW : Measurable W) (hWb : ∀ z : ℂ, z ≠ 0 → c * ‖z‖ ^ γ ≤ W z ∧ W z ≤ C * ‖z‖ ^ γ) :
@@ -735,7 +731,7 @@ theorem measure_ball_rpow_bounds {W : ℂ → ℝ} {γ c C : ℝ} (hγ : -2 < γ
         _ = C * b₄ * M ^ γ := by ring
   -- the volume of `D(z, r) ∩ B` and of `S`
   have hvolball : volume (ball z r) = ENNReal.ofReal (Real.pi * r ^ 2) :=
-    volume_ball_complex z hr.le
+    volume_ball_eq_ofReal z hr.le
   have hvolS : ENNReal.ofReal (3 / 4 * Real.pi * r ^ 2) ≤ volume S := volume_ball_sdiff_ge hr
   constructor
   · -- lower bound
@@ -774,7 +770,7 @@ theorem measure_ball_rpow_bounds {W : ℂ → ℝ} {γ c C : ℝ} (hγ : -2 < γ
 
 /-! ## Doubling and `ρ(z) ≃ (1 + |z|)^{-γ/2}` -/
 
-/-- **Blueprint §2.2** (the statement of `MMO.isDoublingMeasure_of_rpow_comparable`): a density
+/-- The statement of `MMO.isDoublingMeasure_of_rpow_comparable`: a density
 comparable to `|z|^γ`, `γ > -2`, is doubling with `ρ(z) ≃ (1 + |z|)^{-γ/2}`. -/
 theorem isDoublingMeasure_of_rpow_bounds {W : ℂ → ℝ} {γ c C : ℝ} (hγ : -2 < γ) (hc : 0 < c)
     (hW : Measurable W) (hWb : ∀ z : ℂ, z ≠ 0 → c * ‖z‖ ^ γ ≤ W z ∧ W z ≤ C * ‖z‖ ^ γ) :

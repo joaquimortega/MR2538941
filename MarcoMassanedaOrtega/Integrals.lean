@@ -194,7 +194,9 @@ theorem le_sigmaMeasure_ball {μ : Measure ℂ} {z : ℂ} {R c : ℝ} (hR : 0 �
 
 /-! ## Lemma 5 (a): the logarithmic integral -/
 
-/-- Pointwise dyadic bound behind [Chr91, Lemma 2.3]. -/
+/-- Pointwise dyadic bound behind [Chr91, Lemma 2.3].  Copied from
+`OrtegaCerdaMultipliers/Doubling/Abstract.lean` of MR2006561
+(`OC.ofReal_log_le_tsum_indicator`). -/
 private theorem ofReal_log_le_tsum_indicator (x y : ℂ) {R : ℝ} (hR : 0 < R) :
     ENNReal.ofReal (Real.log (R / dist x y)) ≤
       ∑' k : ℕ, (ball x (R / 2 ^ k)).indicator (fun _ ↦ ENNReal.ofReal (Real.log 2)) y := by

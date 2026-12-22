@@ -416,6 +416,8 @@ end IsDoublingMeasure
 
 /-! ## Lemma 1 and its consequences (uniform constants) -/
 
+/-- `a ^ log₂ q = q ^ log₂ a`.  Copied from `OrtegaCerdaMultipliers/Doubling/Abstract.lean` of
+MR2006561 (`OC.rpow_logb_comm`). -/
 private theorem rpow_logb_comm {a q : ℝ} (ha : 0 < a) (hq : 0 < q) :
     a ^ Real.logb 2 q = q ^ Real.logb 2 a := by
   rw [Real.rpow_def_of_pos ha, Real.rpow_def_of_pos hq, Real.logb, Real.logb]
