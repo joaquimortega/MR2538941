@@ -1,3 +1,4 @@
 module
 
-public import MarcoMassanedaOrtega.Defs
+public import MarcoMassanedaOrtega.Appendix
+public import MarcoMassanedaOrtega.Examples

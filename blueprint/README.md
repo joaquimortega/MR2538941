@@ -19,6 +19,7 @@ the documents `Mxx_*.md` contain the proofs. Reference [MMO03] of the paper is t
 | M12 | `TestFunctions` | the functions `u_j` of Section 4 | M11 |
 | M13 | `Compactness` | Theorem 1.3 | M12, Tau Ceti Hilbert-Schmidt |
 | M14 | `Weighted` | Proposition 1.4 | M13 |
+| M15 | `Examples` | the weight `|z|²` | M13, MMO.Examples |
 
 Conventions. `Δ` is the standard Laplacian, `μ = Δφ`; `ddbar = ∂∂̄ = Δ/4`. `ρ = massRadius μ`, `q(z,ζ) = qdist μ z ζ = |z-ζ|/ρ(z)`, `d = phiDist μ`,
 `σ = sigmaMeasure μ = ρ⁻² dm`, `D^r(z) = rhoBall μ z r`. Every constant depends only on the doubling constant `Cd` (and on the listed parameters):

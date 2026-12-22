@@ -51,6 +51,14 @@ theorem bounded_canonicalOperator_iff (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ
           ≤ B := by
   sorry
 
+/-- If the canonical solution operator is bounded then the condition (1) of Christ holds:
+`inf_z μ(D(z, 1)) > 0`. -/
+theorem exists_le_measure_ball_of_bounded {φ : ℂ → ℝ} {μ : Measure ℂ} (hφ : IsDoublingWeight φ μ)
+    (T : Lp ℂ 2 (fockMeasure φ) →L[ℂ] Lp ℂ 2 (fockMeasure φ))
+    (hT : ∀ f : Lp ℂ 2 (fockMeasure φ), IsCanonicalSolution φ f (T f)) :
+    ∃ c : ℝ, 0 < c ∧ ∀ z, ENNReal.ofReal c ≤ μ (ball z 1) := by
+  sorry
+
 /-- **Theorem 1.3.**  The canonical solution operator is a bounded compact operator from
 `L²(e^{-2φ})` to itself if and only if `ρ(z) → 0` when `|z| → ∞`. -/
 theorem theorem1_3 (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsDoublingWeight φ μ) :

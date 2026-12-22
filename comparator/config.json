@@ -1,0 +1,13 @@
+{
+  "challenge_module": "WeightedFockChallenge",
+  "solution_module": "WeightedFock",
+  "theorem_names": [
+    "WeightedFock.existsUnique_isBergmanKernel",
+    "WeightedFock.lemma2_6_near", "WeightedFock.lemma2_6_far",
+    "WeightedFock.proposition2_10", "WeightedFock.proposition2_11", "WeightedFock.proposition2_11_lower",
+    "WeightedFock.theorem1_1", "WeightedFock.theorem1_1_phiDist", "WeightedFock.theorem1_2",
+    "WeightedFock.bounded_canonicalOperator_iff", "WeightedFock.theorem1_3",
+    "WeightedFock.proposition1_4", "WeightedFock.proposition1_4_bounded", "WeightedFock.proposition1_4_not_compact"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
