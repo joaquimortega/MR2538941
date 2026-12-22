@@ -48,3 +48,22 @@ No change except the header and docstrings.
 |---|---|
 | `OC.lintegral_ball_eq_lintegral_circle` | `setLIntegral_ball_eq_lintegral_circleMap` |
 | `OC.norm_circleMap_sub_center` | `circleMap_sub_center`, `norm_circleMap_zero` |
+
+## `LocalPotential.lean` (from `LocalPotential.lean`)
+
+Kept: everything from `localPotential` on, including `lemma13*` and `norm_mul_exp_le_of_sphere`.
+Dropped: the API of `fockNorm` and `seqNorm`; the import of `Foundations/NormalFamily` (unused).
+
+| source | replacement |
+|---|---|
+| `OC.integral_logPotential_mul_laplacian` | `integral_integral_log_norm_sub_mul_laplacian` |
+| `OC.continuous_laplacian`, `OC.hasCompactSupport_laplacian` | `ContDiff.continuous_laplacian`, `HasCompactSupport.laplacian` |
+| `OC.harmonicOnNhd_of_weakHarmonic` | `harmonicOnNhd_of_integral_laplacian_smul_eq_zero` |
+| `IsSubharmonicWeight.laplacian_eq` | `integral_mul_laplacian` |
+
+## `Local.lean` (from `Local.lean`)
+
+Kept: `lemma19c`, `lemma19a`, `lemma19a_pow`, `abs_exp_sub_one_le_exp_abs_mul`, `oscillation`,
+`oscillation_small` and their private helpers. Dropped: everything else (`lemma20_radius`,
+`lemma20`, inclusions, Bessel, completeness, normal families). No `OC` name is used.
+`Foundations/NormalFamily.lean` is not ported.
