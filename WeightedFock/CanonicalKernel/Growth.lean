@@ -150,7 +150,7 @@ theorem exists_lintegral_weight_kernel_le (h : IsDoublingMeasure μ Cd) {C ε : 
       ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖) ^ (-N) * ‖G ξ ζ‖) ≤
         ENNReal.ofReal (C' * (1 + ‖ζ‖) ^ (-M)) := by
   obtain ⟨B, β, hB, hβ, hβ1, hρB⟩ := exists_one_add_massRadius_le h
-  set N : ℝ := (M + β) / (1 - β) with hNdef
+  set N : ℝ := (M + β) / (1 - β)
   have h1β : 0 < 1 - β := by linarith
   have hN : 0 ≤ N := div_nonneg (by linarith) h1β.le
   have hNM : -N + β * (N + 1) = -M := by
@@ -171,7 +171,7 @@ theorem exists_lintegral_weight_kernel_le (h : IsDoublingMeasure μ Cd) {C ε : 
     rw [← ENNReal.ofReal_mul hD0]
     refine ENNReal.ofReal_le_ofReal ?_
     have hρξ := h.massRadius_pos ξ
-    set q := qdist μ ζ ξ with hq
+    set q := qdist μ ζ ξ
     have hq0 : 0 ≤ q := div_nonneg dist_nonneg hρ.le
     set d := phiDist μ ξ ζ
     -- the weight

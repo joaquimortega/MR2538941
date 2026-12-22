@@ -20,3 +20,11 @@ So `v - Pv = kernelOp φ (canonicalKernel φ K G) f` for almost every `z` (where
 (d) `v₁ - h₁ = (v+h) - (Pv+h) = v - Pv` a.e., canonical by M03.
 
 **theorem1_2.** Convergence: `integrable_kernelOp` for both kernels. `exists_solutionKernel`, `hasKernelBound_canonicalKernel` (the kernel `K` from `existsUnique_isBergmanKernel`), common constants by `HasKernelBound.mono`.
+
+## Implementation notes
+Files: `CanonicalKernel/Bound.lean` (the definition of `canonicalKernel`, the column integral, the splitting of the exponentials), `CanonicalKernel/Growth.lean` (admissible data, decay of `G` and `K`), `CanonicalKernel/Projection.lean` (Bergman projection of admissible data, `C = G - PG`), `CanonicalKernel.lean` (the frozen theorems and step (c)).
+SIMPLIFICATION (same argument, shorter):
+* The column integral is obtained from `lintegral_kernel_le` for the kernel `|ξ-ζ|⁻¹e^{-d^{ε/2}}`, not by splitting `ℂ` into `D(ζ)` and its complement. The composition estimate uses one pointwise inequality, with no splitting of the domain.
+* (a) is proved without the regions `|ξ| ≷ |ζ|/2`: `1+|ζ| ≤ (1+|ξ|)(1+ρ(ζ))(1+|ξ-ζ|/ρ(ζ))`, the last factor being absorbed by the exponential.
+* One Fubini lemma (`kernelOp_canonicalKernel_ae`, for admissible `f`) serves both theorems; the Schur argument for absolute convergence is not needed.
+* (c) does not use `lemma19a` or a pointwise bound of `h`: the right side is bounded by `(C_z/R)∫|h|e^{-φ}(1+|ζ|)^{-N}`, finite because `h` is admissible. The cutoffs have radius `2(n+1)`.

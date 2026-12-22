@@ -31,7 +31,7 @@ theorem exists_integrable_weight_prod (hφ : IsDoublingWeight φ μ) (hC : 0 < C
   have h := hφ.isDoublingMeasure hd
   have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
   obtain ⟨M, hM0, hM⟩ := hf.exists_integrable hφc
-  obtain ⟨N₀, C', hN₀, hC', H⟩ := exists_lintegral_weight_kernel_le h hC hε hG hM0
+  obtain ⟨N₀, C', hN₀, -, H⟩ := exists_lintegral_weight_kernel_le h hC hε hG hM0
   refine ⟨N₀, hN₀, fun N hN ↦ ?_⟩
   have hfm := hf.aestronglyMeasurable hφc
   have hGm : Measurable fun p : ℂ × ℂ ↦ G p.1 p.2 := hG.measurable
@@ -107,7 +107,7 @@ theorem integrable_bergmanProj (hφ : IsDoublingWeight φ μ) (hK : IsBergmanKer
     Integrable fun ξ ↦ K z ξ * g ξ * (Real.exp (-2 * φ ξ) : ℂ) := by
   have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
   obtain ⟨N, hN, H⟩ := hg.exists_integrable hφc
-  obtain ⟨B, -, hB0, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
+  obtain ⟨B, -, -, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
   have hKc : Continuous fun ξ ↦ K z ξ :=
     (hK.continuous hφc).comp (continuous_const.prodMk continuous_id)
   refine ((H N le_rfl).const_mul (B z)).mono' ?_ (.of_forall fun ξ ↦ ?_)
@@ -123,7 +123,7 @@ theorem isWeakDbarSol_bergmanProj (hφ : IsDoublingWeight φ μ) (hK : IsBergman
     (hg : IsAdmissible φ g) : IsWeakDbarSol univ (bergmanProj φ K g) 0 := by
   have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
   obtain ⟨N, hN, H⟩ := hg.exists_integrable hφc
-  obtain ⟨B, hBc, hB0, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
+  obtain ⟨B, hBc, -, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
   have hgm := hg.aestronglyMeasurable hφc
   have hKc := hK.continuous hφc
   have hec : Continuous fun ξ ↦ (Real.exp (-2 * φ ξ) : ℂ) :=
@@ -158,8 +158,9 @@ theorem isWeakDbarSol_bergmanProj (hφ : IsDoublingWeight φ μ) (hK : IsBergman
       · exact hKc.aestronglyMeasurable.mul hgm.comp_snd
       · exact (hec.comp continuous_snd).aestronglyMeasurable
       · exact (hdc.comp continuous_fst).aestronglyMeasurable
-    · change ‖F p.1 p.2‖ ≤ B p.1 * ‖dbar α p.1‖ * w p.2
-      rw [norm_mul, mul_right_comm]
+    · change ‖K p.1 p.2 * g p.2 * (Real.exp (-2 * φ p.2) : ℂ) * dbar α p.1‖ ≤
+        B p.1 * ‖dbar α p.1‖ * w p.2
+      rw [norm_mul, mul_right_comm (B p.1)]
       exact mul_le_mul_of_nonneg_right (hbound _ _) (norm_nonneg _)
   have hentire : ∀ ξ, Differentiable ℂ fun z ↦ K z ξ := by
     intro ξ
@@ -187,7 +188,7 @@ theorem kernelOp_canonicalKernel_ae (hφ : IsDoublingWeight φ μ) (hK : IsBergm
       fun z ↦ kernelOp φ G f z - bergmanProj φ K (kernelOp φ G f) z := by
   have hφc : Continuous φ := continuousOn_univ.1 hφ.weight.continuousOn
   obtain ⟨N, hN, H⟩ := exists_integrable_weight_prod hφ hC hε hG hf
-  obtain ⟨B, -, hB0, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
+  obtain ⟨B, -, -, hB⟩ := exists_norm_bergmanKernel_le hφ hK hN
   have hfm := hf.aestronglyMeasurable hφc
   have hKc := hK.continuous hφc
   have hGm : Measurable fun p : ℂ × ℂ ↦ G p.1 p.2 := hG.measurable
